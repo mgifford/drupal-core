@@ -1,0 +1,126 @@
+name: Accessibility infrastructure
+
+# Task inventory, fixture workflows and the date-picker laboratory. These jobs
+# need no Drupal site, Docker or DDEV. Drupal-site task bindings remain manual /
+# opt-in and are not a pull-request gate.
+
+on:
+  push:
+    paths:
+      - '.github/workflows/accessibility-infrastructure.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'config/accessibility/**'
+      - 'schemas/accessibility-*.schema.json'
+      - 'schemas/quality-evidence.schema.json'
+      - 'scripts/accessibility/**'
+      - 'tests/playwright/lib/a11y/**'
+      - 'tests/playwright/observatory/**'
+      - 'tests/playwright/playwright.observatory.config.ts'
+      - 'tests/playwright/package.json'
+      - 'tests/playwright/package-lock.json'
+      - 'tests/playwright/scripts/serve-reports.mjs'
+      - 'config/components/**'
+      - 'scripts/components/**'
+      - 'schemas/component-*.schema.json'
+      - 'reports/components/**'
+      - 'reports/experiments/observatory-fixtures/**'
+      - 'reports/experiments/date-picker-lab/**'
+      - 'reports/experiments/form-outline/**'
+      - 'reports/experiments/contextual-alt-text/**'
+  pull_request:
+    paths:
+      - '.github/workflows/accessibility-infrastructure.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'config/accessibility/**'
+      - 'schemas/accessibility-*.schema.json'
+      - 'schemas/quality-evidence.schema.json'
+      - 'scripts/accessibility/**'
+      - 'tests/playwright/lib/a11y/**'
+      - 'tests/playwright/observatory/**'
+      - 'tests/playwright/playwright.observatory.config.ts'
+      - 'tests/playwright/package.json'
+      - 'tests/playwright/package-lock.json'
+      - 'tests/playwright/scripts/serve-reports.mjs'
+      - 'config/components/**'
+      - 'scripts/components/**'
+      - 'schemas/component-*.schema.json'
+      - 'reports/components/**'
+      - 'reports/experiments/observatory-fixtures/**'
+      - 'reports/experiments/date-picker-lab/**'
+      - 'reports/experiments/form-outline/**'
+      - 'reports/experiments/contextual-alt-text/**'
+  workflow_dispatch:
+
+concurrency:
+  group: accessibility-infrastructure-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Validate inventory and bindings
+        run: npm run a11y:inventory
+      - name: Generate coverage
+        run: npm run a11y:coverage
+      - name: Validate component registry
+        run: npm run components:validate
+      - name: Check pinned upstream (offline)
+        run: node scripts/components/check-upstream.mjs --offline
+      - name: Build component comparison page
+        run: npm run components:build
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-coverage
+          path: |
+            reports/accessibility-coverage.json
+            docs/testing/ACCESSIBILITY-COVERAGE.md
+            reports/components/date-picker/registry.json
+            reports/components/date-picker/coverage.json
+            reports/components/date-picker/upstream-candidates.json
+          if-no-files-found: error
+
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/playwright/package-lock.json
+      - name: Install root metadata dependencies
+        run: npm ci --ignore-scripts
+      - name: Install Playwright package dependencies
+        run: npm ci --prefix tests/playwright --ignore-scripts
+      - name: Install Chromium
+        working-directory: tests/playwright
+        run: npx playwright install --with-deps chromium
+      - name: Build component comparison page
+        run: npm run components:build
+      - name: Run task and component fixtures
+        run: npm run test:observatory
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-infrastructure-failure-artifacts
+          path: |
+            tests/playwright/reports/observatory-test-results/
+            tests/playwright/reports/observatory-results.json
+          if-no-files-found: ignore
+          retention-days: 7

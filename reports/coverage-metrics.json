@@ -32,5 +32,8 @@
     "core/tests/playwright/tests/a11y-label-in-name-contract.spec.ts",
     "core/tests/playwright/tests/a11y-lighthouse.spec.ts",
     "core/tests/playwright/tests/a11y-regressions.spec.ts"
-  ]
+  ],
+  "historical": true,
+  "supersededBy": "docs/testing/ACCESSIBILITY-COVERAGE.md",
+  "warning": "The 18 automated-story count references a removed core Playwright suite and is not current evidence."
 }

@@ -1,0 +1,98 @@
+schema_version: 1
+updated: '2026-12-05'
+description: Initial reusable component inventory. Presence here is not test coverage.
+components:
+  - id: date_time_inputs
+    name: Date and datetime inputs
+    drupal_areas: ['core/modules/datetime', 'core/modules/datetime_range', 'Claro']
+    configurations: ['required', 'optional', 'min/max', 'date-only', 'date-and-time', 'timezone']
+    representative_tasks: ['date.enter_and_correct']
+    notes: Native browser calendar popups may not be observable through Playwright or DOM scanners.
+  - id: text_inputs
+    name: Text inputs
+    drupal_areas: ['Drupal Form API', 'Claro']
+    configurations: ['required', 'optional', 'disabled', 'read-only', 'autocomplete', 'error']
+    representative_tasks: ['form.recover_from_validation_error', 'media.insert_existing_image']
+  - id: textareas
+    name: Textareas
+    drupal_areas: ['Drupal Form API', 'Claro']
+    configurations: ['required', 'optional', 'plain', 'formatted']
+    representative_tasks: ['form.recover_from_validation_error']
+  - id: select_controls
+    name: Select controls
+    drupal_areas: ['Drupal Form API', 'Claro']
+    configurations: ['single', 'multiple', 'required', 'disabled']
+    representative_tasks: ['form.navigate_complex_form']
+  - id: autocomplete
+    name: Autocomplete
+    drupal_areas: ['core/modules/system', 'Claro']
+    configurations: ['single', 'tags', 'AJAX', 'no results']
+    representative_tasks: []
+    notes: Requires a running Drupal site; not in the first fixture milestone.
+  - id: checkbox_switch
+    name: Checkboxes and switches
+    drupal_areas: ['Drupal Form API', 'Claro', 'Navigation']
+    configurations: ['checkbox', 'radio', 'switch-like visual treatment']
+    representative_tasks: []
+  - id: radio_group
+    name: Radio groups
+    drupal_areas: ['Drupal Form API', 'Claro']
+    configurations: ['required', 'inline', 'nested']
+    representative_tasks: []
+  - id: details_disclosure
+    name: Details and disclosure controls
+    drupal_areas: ['Drupal Form API', 'Claro']
+    configurations: ['open', 'closed', 'nested', 'summary with errors']
+    representative_tasks: ['form.navigate_complex_form', 'form.recover_from_validation_error']
+  - id: vertical_tabs
+    name: Vertical tabs
+    drupal_areas: ['Drupal Form API', 'Claro']
+    configurations: ['default tab', 'tab with error', 'keyboard tab list', 'collapsed fieldset']
+    representative_tasks: ['form.navigate_complex_form']
+  - id: dialogs
+    name: Dialogs
+    drupal_areas: ['Drupal Dialog API', 'Media Library', 'Claro']
+    configurations: ['modal', 'nested', 'media selection', 'confirmation', 'error']
+    representative_tasks: ['media.insert_existing_image', 'date.enter_and_correct']
+  - id: tables
+    name: Tables
+    drupal_areas: ['Drupal Render API', 'Claro', 'Views']
+    configurations: ['static', 'sortable', 'selectable', 'responsive', 'empty']
+    representative_tasks: []
+  - id: drag_drop
+    name: Drag-and-drop interfaces
+    drupal_areas: ['Claro', 'media library', 'paragraphs/field UI if present']
+    configurations: ['reorder', 'move between regions', 'touch']
+    representative_tasks: []
+    notes: Requires a non-drag keyboard alternative; not exercised in the first fixture milestone.
+  - id: rich_text
+    name: Rich-text editing controls
+    drupal_areas: ['CKEditor 5', 'Claro']
+    configurations: ['source', 'toolbar', 'link dialog', 'image dialog', 'keyboard shortcuts']
+    representative_tasks: []
+    notes: Requires a running Drupal site and CKEditor 5; native fixture textarea is not equivalent.
+  - id: media_library
+    name: Media selection
+    drupal_areas: ['core/modules/media', 'Media Library', 'Claro']
+    configurations: ['existing asset', 'upload', 'required alt', 'replace', 'no results']
+    representative_tasks: ['media.insert_existing_image']
+  - id: file_upload
+    name: File uploads
+    drupal_areas: ['Drupal Form API', 'Media Library']
+    configurations: ['single', 'multiple', 'required', 'error', 'progress']
+    representative_tasks: []
+  - id: validation_summary
+    name: Validation summaries
+    drupal_areas: ['Drupal Form API', 'Claro']
+    configurations: ['single error', 'multiple errors', 'after AJAX', 'focus target']
+    representative_tasks: ['form.recover_from_validation_error', 'media.insert_existing_image']
+  - id: status_messages
+    name: Status messages
+    drupal_areas: ['Drupal messenger', 'Claro']
+    configurations: ['status', 'warning', 'error', 'AJAX insertion']
+    representative_tasks: ['media.insert_existing_image', 'form.recover_from_validation_error']
+  - id: pagination
+    name: Pagination
+    drupal_areas: ['Drupal Render API', 'Views']
+    configurations: ['first', 'middle', 'last', 'single page', 'empty']
+    representative_tasks: []

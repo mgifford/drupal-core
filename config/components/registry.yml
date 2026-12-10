@@ -1,0 +1,22 @@
+schema_version: 1
+updated: '2026-12-06'
+description: |
+  Living cross-project component registry. Each implementation is pinned and
+  evaluated separately. Component fixtures are not Drupal results; a packaged
+  upstream component is not a complete application.
+components:
+  - id: date_time_inputs
+    title: Date and datetime inputs
+    task_ids: [date.enter_and_correct]
+    description: Day/month/year, date-only, date-and-time and calendar-selection inputs.
+    procedures: [keyboard, validation, display, locale, mobile, manual_at]
+    implementations:
+      - native-html-date
+      - govuk-date-input
+      - duet-date-picker
+      - uswds-date-picker
+      - observatory-lab
+    candidates:
+      - drupal-datetime-element
+      - wagtail-datetime-widget
+      - react-spectrum-datepicker

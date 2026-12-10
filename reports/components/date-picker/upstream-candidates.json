@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-05T18:49:25.375Z",
+  "registry_updated": "2026-12-06",
+  "policy": "Candidates are not installed automatically. Update the manifest, rerun applicable regression tests and preserve prior evidence.",
+  "results": [
+    {
+      "implementation_id": "native-html-date",
+      "package": null,
+      "current": "Browser-native (Baseline: date April 2021; datetime-local October 2021)",
+      "latest": null,
+      "status": "NO_PACKAGE",
+      "candidate": false,
+      "checked_at": "2026-12-05T18:49:21.823Z"
+    },
+    {
+      "implementation_id": "govuk-date-input",
+      "package": "govuk-frontend",
+      "current": "6.6.0",
+      "latest": "6.6.0",
+      "status": "CURRENT",
+      "candidate": false,
+      "checked_at": "2026-12-05T18:49:23.898Z",
+      "note": "No newer release detected."
+    },
+    {
+      "implementation_id": "duet-date-picker",
+      "package": "@duetds/date-picker",
+      "current": "1.4.0",
+      "latest": "1.4.0",
+      "status": "CURRENT",
+      "candidate": false,
+      "checked_at": "2026-12-05T18:49:24.654Z",
+      "note": "No newer release detected."
+    },
+    {
+      "implementation_id": "uswds-date-picker",
+      "package": "@uswds/uswds",
+      "current": "3.14.0",
+      "latest": "3.14.0",
+      "status": "CURRENT",
+      "candidate": false,
+      "checked_at": "2026-12-05T18:49:25.374Z",
+      "note": "No newer release detected."
+    },
+    {
+      "implementation_id": "observatory-lab",
+      "package": null,
+      "current": "local prototype 2026-12-05",
+      "latest": null,
+      "status": "NO_PACKAGE",
+      "candidate": false,
+      "checked_at": "2026-12-05T18:49:25.375Z"
+    }
+  ]
+}

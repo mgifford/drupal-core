@@ -1,0 +1,126 @@
+{
+  "generated_at": "2026-12-05T18:49:21.785Z",
+  "component_id": "date_time_inputs",
+  "disclaimer": "Component evidence is not conformance. Browser automation is not AT evidence. Blocked/candidate implementations are not coverage.",
+  "implementations": [
+    {
+      "id": "native-html-date",
+      "fidelity": "native_browser_control",
+      "release": "Browser-native (Baseline: date April 2021; datetime-local October 2021)",
+      "license": "Platform/browser; no bundled code",
+      "evidence_status": "VERIFIED_BROWSER_PARTIAL",
+      "tasks": [
+        "date.enter_and_correct"
+      ],
+      "procedures": [
+        "keyboard",
+        "validation",
+        "display",
+        "locale",
+        "mobile",
+        "manual_at"
+      ],
+      "browser": "chromium",
+      "assistive_technology": []
+    },
+    {
+      "id": "govuk-date-input",
+      "fidelity": "extracted_upstream_component",
+      "release": "6.6.0",
+      "license": "MIT",
+      "evidence_status": "VERIFIED_BROWSER_PARTIAL",
+      "tasks": [
+        "date.enter_and_correct"
+      ],
+      "procedures": [
+        "keyboard",
+        "validation",
+        "display",
+        "manual_at"
+      ],
+      "browser": "chromium",
+      "assistive_technology": []
+    },
+    {
+      "id": "duet-date-picker",
+      "fidelity": "packaged_library",
+      "release": "1.4.0",
+      "license": "MIT",
+      "evidence_status": "VERIFIED_BROWSER_PARTIAL",
+      "tasks": [
+        "date.enter_and_correct"
+      ],
+      "procedures": [
+        "keyboard",
+        "validation",
+        "display",
+        "manual_at"
+      ],
+      "browser": "chromium",
+      "assistive_technology": []
+    },
+    {
+      "id": "uswds-date-picker",
+      "fidelity": "packaged_library",
+      "release": "3.14.0",
+      "license": "See LICENSE.md (USWDS)",
+      "evidence_status": "VERIFIED_BROWSER_PARTIAL",
+      "tasks": [
+        "date.enter_and_correct"
+      ],
+      "procedures": [
+        "keyboard",
+        "validation",
+        "display",
+        "locale",
+        "mobile",
+        "manual_at"
+      ],
+      "browser": "chromium",
+      "assistive_technology": []
+    },
+    {
+      "id": "observatory-lab",
+      "fidelity": "locally_adapted",
+      "release": "local prototype 2026-12-05",
+      "license": "Repository prototype; see repository license/terms",
+      "evidence_status": "VERIFIED_BROWSER_PARTIAL",
+      "tasks": [
+        "date.enter_and_correct"
+      ],
+      "procedures": [
+        "keyboard",
+        "validation",
+        "display",
+        "manual_at"
+      ],
+      "browser": "chromium",
+      "assistive_technology": []
+    }
+  ],
+  "candidates": [
+    {
+      "id": "drupal-datetime-element",
+      "status": "BLOCKED_ENVIRONMENT",
+      "reason": "No Drupal site/PHP runtime was available in this session."
+    },
+    {
+      "id": "wagtail-datetime-widget",
+      "status": "BLOCKED_ENVIRONMENT",
+      "reason": "No Wagtail/Django environment was installed; upstream decision open."
+    },
+    {
+      "id": "react-spectrum-datepicker",
+      "status": "CANDIDATE_NOT_INSTALLED",
+      "reason": "React/build adapter is out of the initial subset; no local build."
+    }
+  ],
+  "procedures": [
+    "keyboard",
+    "validation",
+    "display",
+    "locale",
+    "mobile",
+    "manual_at"
+  ]
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Duet Date Picker — component laboratory</title>
+  <meta name="description" content="Pinned archived Duet Date Picker component inside the Observatory comparison laboratory.">
+  <link rel="stylesheet" href="duet/assets/duet.css">
+  <style>
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1d2327; background: #f6f7f7; }
+    .skip-link { position: absolute; inset-block-start: 0; inset-inline-start: 0; transform: translateY(-200%); padding: .75rem 1rem; background: #000; color: #fff; }
+    .skip-link:focus { transform: translateY(0); }
+    .lab-banner { padding: 1rem; background: #0b1b33; color: #fff; }
+    .lab-banner a { color: #fff; }
+    main { max-inline-size: 44rem; margin-inline: auto; padding: 2rem 1rem 4rem; background: #fff; }
+    .lab-meta { margin-block: 1rem; padding: 1rem; border-left: 4px solid #1d70b8; background: #f0f6fc; }
+    .lab-status { min-block-size: 1.5rem; font-weight: 700; }
+    .lab-status[data-tone="error"] { color: #b32d2e; }
+    :focus-visible { outline: 3px solid #1d70b8; outline-offset: 3px; }
+    @media (forced-colors: active) { .lab-meta, main { border: 1px solid CanvasText; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="lab-banner">
+    <p><a href="../">Component laboratory</a> / Duet Date Picker</p>
+    <p><strong>Pinned archived component:</strong> @duetds/date-picker 1.4.0, MIT. The component assets are upstream; the page adds labels, constraints and a local status region.</p>
+  </header>
+  <main id="main">
+    <h1>Duet Date Picker</h1>
+    <p>The Duet web component is a packaged upstream library. The upstream repository is archived; this is a historical comparison, not a recommendation.</p>
+    <div class="lab-meta">
+      <p><strong>Task:</strong> <code>date.enter_and_correct</code>. <strong>Fidelity:</strong> packaged library, unmodified assets.</p>
+      <p><a href="../../../../docs/testing/DATE-PICKER-LAB.md">Shared procedures</a> · <a href="../">Comparison</a></p>
+    </div>
+    <form id="duet-form">
+      <label for="course-date">Course date</label>
+      <p id="date-hint">Choose a date in 2026 or 2027. Type a date or open the calendar.</p>
+      <duet-date-picker identifier="course-date" name="course_date" min="2026-01-01" max="2027-12-31" required></duet-date-picker>
+      <p><button type="submit">Check date</button></p>
+      <p id="duet-status" class="lab-status" role="status" aria-live="polite"></p>
+    </form>
+    <p><small>Component version and provenance are recorded in <code>config/components/date-picker/manifests/duet-date-picker.yml</code>.</small></p>
+  </main>
+  <script type="module" src="duet/assets/duet/duet.esm.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById('duet-form');
+      var picker = document.querySelector('duet-date-picker');
+      var status = document.getElementById('duet-status');
+      if (!picker) return;
+      picker.addEventListener('duetChange', function (event) {
+        status.textContent = 'Selected: ' + event.detail.value + '.';
+        status.dataset.tone = 'ok';
+      });
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!picker.value) {
+          status.textContent = 'Enter or choose a course date.';
+          status.dataset.tone = 'error';
+          picker.setFocus && picker.setFocus();
+          return;
+        }
+        status.textContent = 'Valid date value: ' + picker.value + '. No data was submitted.';
+        status.dataset.tone = 'ok';
+      });
+    })();
+  </script>
+</body>
+</html>

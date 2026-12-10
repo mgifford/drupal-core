@@ -1,0 +1,34 @@
+schema_version: 1
+id: native-html-date
+component_id: date_time_inputs
+title: Native HTML date and datetime-local
+provenance:
+  kind: native_browser_control
+  project: HTML Living Standard / browser platform
+  repository: https://html.spec.whatwg.org/multipage/input.html#date-state-(type=date)
+  package: null
+  release: 'Browser-native (Baseline: date April 2021; datetime-local October 2021)'
+  commit: null
+  license: 'Platform/browser; no bundled code'
+  tarball: null
+  integrity: null
+  acquired_at: '2026-12-06'
+dependencies: []
+build:
+  instructions: 'No build. Open the Observatory date-picker lab in a browser.'
+  artifacts:
+    - reports/experiments/date-picker-lab/index.html
+  local_modifications: []
+supported_tasks: [date.enter_and_correct]
+procedures: [keyboard, validation, display, locale, mobile, manual_at]
+evidence:
+  - path: reports/experiments/date-picker-lab/evidence/measurements.json
+    status: VERIFIED_BROWSER_PARTIAL
+    note: 'Chromium fixture; native picker UI not observed; no AT.'
+limitations:
+  - 'Native picker UI and mobile behavior are platform-owned and not observable through DOM automation.'
+  - 'Displayed format and AT behavior vary by browser/OS/AT pair.'
+  - 'datetime-local is a local time and can represent ambiguous/non-existent DST instants.'
+upstream_issues:
+  - https://github.com/wagtail/wagtail/issues/12487
+  - https://github.com/wagtail/wagtail/issues/8056

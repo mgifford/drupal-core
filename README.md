@@ -186,6 +186,8 @@ More detailed information is available in the project documentation:
 - [Capability inventory](docs/architecture/CAPABILITY-INVENTORY.md)
 - [Migration and development plan](docs/architecture/MIGRATION-PLAN.md)
 - [Playwright testing](docs/testing/PLAYWRIGHT.md)
+- [Authoring experiments and lessons learned](docs/experiments/README.md)
+- [Accessibility testing infrastructure](docs/testing/ACCESSIBILITY-INFRASTRUCTURE.md)
 - [Upstream sources: fetch, pin and compare](docs/testing/SOURCES.md)
 - [Optional server tracing for test runs (pilot)](docs/observability/README.md)
 - [Accessibility testing process](A11Y-PROCESS.md)

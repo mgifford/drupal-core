@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-theme="system" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shortcut tester | Keyboard access prototype</title>
+  <link rel="stylesheet" href="../form-outline/form-outline.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="shortcuts.js" defer></script>
+  <script src="tester.js" defer></script>
+</head>
+<body class="experiment-page" data-page="tester">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="admin-header">
+    <div class="admin-header__inner">
+      <p class="wordmark"><span class="wordmark__drop" aria-hidden="true"></span> Drupal <span class="wordmark__product">Keyboard access</span></p>
+      <p class="prototype-badge">Independent prototype</p>
+    </div>
+  </header>
+  <div class="breadcrumb-bar">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="index.html">Keyboard demo</a></li>
+        <li><a href="preferences.html">Keyboard preferences</a></li>
+        <li aria-current="page">Shortcut tester</li>
+      </ol>
+    </nav>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <div class="page-heading">
+      <div>
+        <h1>Record and test a shortcut</h1>
+        <p class="page-subtitle">Press the combination you want. Recording is temporary and never captures ordinary typing outside the recorder.</p>
+      </div>
+      <p class="prototype-note" role="note">This records keyboard events in your browser only. Nothing is stored or sent until you confirm a personal binding in this demonstration.</p>
+    </div>
+
+    <nav class="content-tabs" aria-label="Experiment pages">
+      <ul>
+        <li><a href="index.html">Demo</a></li>
+        <li><a href="preferences.html">Keyboard preferences</a></li>
+        <li><a href="shortcut-tester.html" aria-current="page">Shortcut tester</a></li>
+        <li><a href="documentation.html">Documentation</a></li>
+      </ul>
+    </nav>
+
+    <p id="shortcut-status" class="demo-status" role="status" aria-live="polite" data-shortcut-status></p>
+
+    <section class="form-section form-section--static" aria-labelledby="target-heading">
+      <h2 id="target-heading">Command to test</h2>
+      <div class="form-item form-item--compact">
+        <label for="tester-command">Command</label>
+        <select id="tester-command"></select>
+        <p id="tester-current" class="description"></p>
+      </div>
+    </section>
+
+    <section class="form-section form-section--static" aria-labelledby="recorder-heading">
+      <h2 id="recorder-heading">Recorder</h2>
+      <p class="description">Start recording, press one combination, then confirm or cancel. Escape cancels. Modifier-only presses are shown but not saved.</p>
+      <div id="recorder" class="recorder" data-recording="false">
+        <div class="button-row">
+          <button type="button" id="record-start" class="button button--primary">Start recording</button>
+          <button type="button" id="record-cancel" class="button" disabled>Cancel recording</button>
+          <button type="button" id="record-clear" class="button">Clear</button>
+        </div>
+        <div id="recorder-display" class="recorder__display" aria-live="polite">No keys recorded.</div>
+        <p id="recorder-status" class="description">Recording is off.</p>
+      </div>
+
+      <dl class="event-grid">
+        <dt>Normalized binding</dt><dd id="result-binding">None</dd>
+        <dt>Modifiers</dt><dd id="result-modifiers">None</dd>
+        <dt>Key</dt><dd id="result-key">None</dd>
+        <dt>Physical code</dt><dd id="result-code">None</dd>
+        <dt>Event received</dt><dd id="result-received">No</dd>
+        <dt>Registered commands</dt><dd id="result-matches">None</dd>
+        <dt>Selected command available</dt><dd id="result-available">Not checked</dd>
+        <dt>Page default suppressed</dt><dd id="result-suppressed">No</dd>
+        <dt>Potential internal conflicts</dt><dd id="result-conflicts">None</dd>
+        <dt>Known external warnings</dt><dd id="result-external">None</dd>
+      </dl>
+      <p class="description">“Page default suppressed” means this recorder called <code>preventDefault()</code> while recording. It does not tell you whether the browser, operating system or assistive technology intercepted the event before the page saw it.</p>
+
+      <div class="button-row">
+        <button type="button" id="confirm-binding" class="button button--primary" disabled>Confirm binding</button>
+        <a id="back-to-prefs" class="button" href="preferences.html">Back to preferences</a>
+      </div>
+    </section>
+
+    <section class="form-section form-section--static" aria-labelledby="manual-heading">
+      <h2 id="manual-heading">Cannot use the recorder?</h2>
+      <p class="description">Enter a binding manually. This is the non-recording alternative and does not capture keyboard events.</p>
+      <div class="form-item form-item--compact">
+        <label for="manual-binding">Binding</label>
+        <input id="manual-binding" type="text" autocomplete="off" placeholder="Alt+Shift+K" aria-describedby="manual-help">
+        <p id="manual-help" class="description">Use one or more of Ctrl, Alt, Shift or Meta, then one letter or digit. Control+Alt and character-only shortcuts are not supported.</p>
+      </div>
+      <button type="button" id="manual-save" class="button">Save manual binding</button>
+    </section>
+
+    <section class="prose-card" aria-labelledby="conflict-heading">
+      <h2 id="conflict-heading">What this test can and cannot tell you</h2>
+      <ul>
+        <li>It can show whether the page received the event, how it normalized it, what command matched and whether an internal conflict exists.</li>
+        <li>It cannot show whether your browser, operating system, assistive technology, extension or keyboard layout intercepted the event first.</li>
+        <li>A saved binding is not guaranteed to work in every environment. Keep an alternative control and test with your own tools.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>Shortcut tester prototype. No event data is transmitted. Independent experiment, not an official Drupal feature.</p>
+  </footer>
+</body>
+</html>

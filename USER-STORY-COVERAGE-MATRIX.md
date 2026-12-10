@@ -1,3 +1,5 @@
+> **HISTORICAL / SUPERSEDED (2026-12-05):** This generated matrix counted 18 automated stories from `core/tests/playwright/accessibility-workflows.spec.js`, which is not present in this checkout. Those rows are not current evidence. Use [ACCESSIBILITY-COVERAGE.md](docs/testing/ACCESSIBILITY-COVERAGE.md) and [config/accessibility/inventory.yml](config/accessibility/inventory.yml) instead. Coverage is not conformance.
+
 # User Story Coverage Matrix
 
 <!-- GENERATED FILE — DO NOT EDIT. -->

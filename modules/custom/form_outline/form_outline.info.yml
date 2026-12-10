@@ -1,0 +1,6 @@
+name: 'Form Outline'
+type: module
+description: 'Adds an accessible, form-aware outline to long content editing forms.'
+package: Accessibility
+core_version_requirement: ^11 || ^12
+configure: form_outline.settings

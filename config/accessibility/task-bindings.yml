@@ -1,0 +1,103 @@
+schema_version: 1
+updated: '2026-12-05'
+description: 'Bindings state which implementation exercised a task, on which target, and
+
+  what was actually observed. A task definition is not coverage. A fixture run
+
+  is not a Drupal run. A manual procedure without a recorded session is NOT_RUN.
+
+  '
+bindings:
+- task_id: media.insert_existing_image
+  target_id: observatory-fixture
+  runner: playwright
+  spec: tests/playwright/observatory/media-insert.spec.ts
+  test_title: inserts an existing image and recovers from missing alt text
+  method: automated
+  status: VERIFIED_FIXTURE
+  display_profiles:
+  - light
+  notes: Synthetic fixture only; not Drupal Media Library.
+  states:
+  - editor_initial
+  - media_library_open
+  - asset_selected
+  - image_inserted
+  - alt_required_error
+  - alt_corrected
+  - article_saved
+  browser: chromium
+  assistive_technology: []
+- task_id: form.recover_from_validation_error
+  target_id: observatory-fixture
+  runner: playwright
+  spec: tests/playwright/observatory/validation-recovery.spec.ts
+  test_title: recovers from a required-field error without losing content
+  method: automated
+  status: VERIFIED_FIXTURE
+  display_profiles:
+  - light
+  notes: Synthetic form-outline fixture; not Drupal Form API.
+  states:
+  - editor_initial
+  - error_triggered
+  - error_summary_visible
+  - field_corrected
+  - saved
+  browser: chromium
+  assistive_technology: []
+- task_id: form.navigate_complex_form
+  target_id: observatory-fixture
+  runner: playwright
+  spec: tests/playwright/observatory/complex-form.spec.ts
+  test_title: uses the outline to complete a complex form
+  method: automated
+  status: VERIFIED_FIXTURE
+  display_profiles:
+  - light
+  notes: Synthetic form-outline fixture; not a Drupal vertical-tab/form workflow.
+  states:
+  - editor_initial
+  - outline_used
+  - section_open
+  - errors_present
+  - saved
+  browser: chromium
+  assistive_technology: []
+- task_id: date.enter_and_correct
+  target_id: date-picker-lab
+  runner: playwright
+  spec: tests/playwright/observatory/date-picker.spec.ts
+  test_title: enters, corrects and selects a date with the keyboard
+  method: automated
+  status: VERIFIED_FIXTURE
+  display_profiles:
+  - light
+  - dark
+  - forced-colors
+  - narrow
+  - rtl
+  - text-spacing
+  notes: Laboratory fixtures; not a comparison of installed third-party controls.
+  states:
+  - native_initial
+  - native_corrected
+  - segmented_error
+  - calendar_open
+  - date_selected
+  - saved
+  browser: chromium
+  assistive_technology: []
+- task_id: form.navigate_complex_form
+  target_id: drupal-core-site
+  runner: existing-smoke
+  spec: tests/playwright/tests/smoke/editor.spec.ts
+  test_title: can create, reopen and delete a basic page
+  method: automated
+  status: IMPLEMENTED_UNVERIFIED
+  notes: Existing smoke task is adjacent, not a complete complex-form task; no site was available in this session.
+  states: []
+  browser: chromium
+  assistive_technology: []
+  display_profiles:
+  - light

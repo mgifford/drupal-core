@@ -1,0 +1,5 @@
+form_outline.settings:
+  title: 'Form outline'
+  description: 'Configure the accessible outline for long content editing forms.'
+  route_name: form_outline.settings
+  parent: system.admin_config_ui

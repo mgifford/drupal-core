@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en" data-theme="system" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drupal Form Outline prototype</title>
+  <meta name="description" content="An independent, accessible prototype of a form outline for long Drupal content editing forms, inspired by Wagtail's page editor minimap.">
+  <link rel="stylesheet" href="form-outline.css">
+  <script src="form-outline.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="admin-header">
+    <div class="admin-header__inner">
+      <p class="wordmark"><span class="wordmark__drop" aria-hidden="true"></span> Drupal <span class="wordmark__product">Form Outline</span></p>
+      <p class="prototype-badge">Independent prototype</p>
+    </div>
+  </header>
+
+  <div class="breadcrumb-bar">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="#main">Home</a></li>
+        <li><a href="#main">Content</a></li>
+        <li aria-current="page">Edit Article</li>
+      </ol>
+    </nav>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <div class="page-heading">
+      <div>
+        <h1>Edit Article: Designing for everyone</h1>
+        <p class="page-subtitle">A synthetic editing form with nested sections, repeated components and simulated validation.</p>
+      </div>
+      <p class="prototype-note" role="note">
+        This is an independent prototype, not an official Drupal core feature. All content is synthetic. Saving is simulated and nothing is sent over the network.
+      </p>
+    </div>
+
+    <nav class="content-tabs" aria-label="Content actions">
+      <ul>
+        <li><a href="#main" aria-current="page">Edit</a></li>
+        <li><a href="#about-prototype">About this prototype</a></li>
+        <li><a href="#comparison">Comparison notes</a></li>
+      </ul>
+    </nav>
+
+    <section class="demo-panel" aria-labelledby="demo-controls-heading">
+      <div class="demo-panel__heading">
+        <h2 id="demo-controls-heading">Demonstration controls</h2>
+        <p id="demo-controls-help">These controls change only the prototype. They never change the form content.</p>
+      </div>
+
+      <div class="demo-controls">
+        <div class="control">
+          <input type="checkbox" id="outline-enabled" checked aria-describedby="outline-enabled-help" aria-controls="form-outline">
+          <label for="outline-enabled">Show form outline</label>
+          <p class="control-help" id="outline-enabled-help">Turn this off to compare the same form without the outline.</p>
+        </div>
+
+        <div class="control-group" role="group" aria-labelledby="sections-controls-heading">
+          <h3 id="sections-controls-heading">Sections</h3>
+          <div class="button-row">
+            <button type="button" id="collapse-all" class="button button--small">Collapse all sections</button>
+            <button type="button" id="expand-all" class="button button--small">Expand all sections</button>
+          </div>
+        </div>
+
+        <div class="control-group" role="group" aria-labelledby="validation-controls-heading">
+          <h3 id="validation-controls-heading">Validation</h3>
+          <div class="button-row">
+            <button type="button" id="simulate-errors" class="button button--small">Simulate validation errors</button>
+            <button type="button" id="reset-demo" class="button button--small">Reset demonstration</button>
+          </div>
+        </div>
+
+        <fieldset class="control-group control-group--fieldset">
+          <legend>Appearance</legend>
+          <div class="radio-row">
+            <label><input type="radio" name="appearance" value="system" checked> System</label>
+            <label><input type="radio" name="appearance" value="light"> Light</label>
+            <label><input type="radio" name="appearance" value="dark"> Dark</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="control-group control-group--fieldset">
+          <legend>Reading direction</legend>
+          <div class="radio-row">
+            <label><input type="radio" name="direction" value="ltr" checked> Left to right</label>
+            <label><input type="radio" name="direction" value="rtl"> Right to left</label>
+          </div>
+        </fieldset>
+      </div>
+
+      <p id="demo-status" class="demo-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="workspace" id="workspace">
+      <nav id="form-outline" class="form-outline" aria-labelledby="form-outline-heading" hidden>
+        <div class="form-outline__header">
+          <h2 id="form-outline-heading">Form outline</h2>
+          <button type="button" id="outline-hide" class="button button--small">Hide</button>
+        </div>
+        <p class="form-outline__help" id="form-outline-help">Jump to a section. Error counts appear next to sections that need attention. The current section is marked.</p>
+        <div class="form-outline__scroll" tabindex="0" role="region" aria-labelledby="form-outline-heading" aria-describedby="form-outline-help">
+          <ol id="outline-list" class="outline-list"></ol>
+        </div>
+        <p class="form-outline__footer">The outline follows the form order. It does not replace the form's own navigation.</p>
+      </nav>
+
+      <form id="demo-article-form" class="entity-form" novalidate>
+        <section id="error-summary" class="error-summary" tabindex="-1" aria-labelledby="error-summary-heading" hidden>
+          <h2 id="error-summary-heading">Errors need attention</h2>
+          <p>Review the errors below. Selecting an error opens its section and moves focus to the field.</p>
+          <ul id="error-list"></ul>
+        </section>
+
+        <section id="section-basics" class="form-section form-section--static" data-outline-section data-outline-label="Title and summary">
+          <h2 id="section-basics-heading" tabindex="-1">Title and summary</h2>
+          <div class="form-item">
+            <label for="title">Title <span class="form-required" aria-hidden="true">*</span></label>
+            <input id="title" name="title" type="text" value="Designing for everyone" required aria-required="true" aria-describedby="title-help">
+            <p class="description" id="title-help">The title is announced in the browser tab and in the content overview.</p>
+          </div>
+          <div class="form-item">
+            <label for="summary">Summary</label>
+            <textarea id="summary" name="summary" rows="3" aria-describedby="summary-help">A practical guide to accessible content editing, with long sections and several nested components.</textarea>
+            <p class="description" id="summary-help">A short summary used in listings and search results.</p>
+          </div>
+        </section>
+
+        <details id="section-body" class="form-section" data-outline-section data-outline-label="Body" open>
+          <summary>
+            <span class="section-title">Body</span>
+            <span class="section-error" data-section-error hidden></span>
+          </summary>
+          <div class="section-content">
+            <div class="form-item">
+              <label for="body">Body <span class="form-required" aria-hidden="true">*</span></label>
+              <div class="editor-shell" role="group" aria-label="Body text editor">
+                <div class="editor-toolbar" aria-hidden="true">
+                  <span class="editor-toolbar__item">B</span>
+                  <span class="editor-toolbar__item"><em>I</em></span>
+                  <span class="editor-toolbar__item">Link</span>
+                  <span class="editor-toolbar__item">List</span>
+                </div>
+                <textarea id="body" name="body" rows="14" required aria-required="true" aria-describedby="body-help">Long editing forms ask people to hold a lot of context in working memory. A form outline gives that context a visible shape: a short list of the sections that make up the task, in the order they appear.
+
+This prototype follows the page editor minimap introduced by Wagtail. Wagtail's minimap is a table of contents for the page editing form, not a thumbnail of the page content. It shows the sections, marks the section in view, and reports validation errors by section.
+
+Drupal already has strong form primitives: details and fieldset elements, vertical tabs, inline form errors, AJAX form rebuilding and accessible message announcements. The missing piece is a compact, form-aware overview that works with those primitives instead of replacing them.
+
+This body is intentionally long. Scroll through it, then use the outline to move to Media, Content components, Tags, Menu settings, URL alias, Revision information or Publishing options.</textarea>
+              </div>
+              <p class="description" id="body-help">This prototype uses a plain text area in place of CKEditor 5. Formatting controls are illustrative only.</p>
+              <p id="body-error" class="field-error" hidden></p>
+            </div>
+            <div class="form-item form-item--compact">
+              <label for="text-format">Text format</label>
+              <select id="text-format" name="text_format">
+                <option>Basic HTML</option>
+                <option>Restricted HTML</option>
+                <option>Full HTML</option>
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <details id="section-media" class="form-section" data-outline-section data-outline-label="Media">
+          <summary>
+            <span class="section-title">Media</span>
+            <span class="section-error" data-section-error hidden></span>
+          </summary>
+          <div class="section-content">
+            <div class="media-preview" aria-hidden="true">
+              <span class="media-preview__shape"></span>
+              <span>Image preview</span>
+            </div>
+            <p class="description">Current image: <strong>people-at-a-table.jpg</strong>. Replace it or keep it.</p>
+            <div class="form-item">
+              <label for="image-file">Replace image</label>
+              <input id="image-file" name="image_file" type="file" accept="image/*" aria-describedby="image-file-help">
+              <p class="description" id="image-file-help">This prototype does not upload files.</p>
+            </div>
+            <div class="form-item">
+              <label for="alt-text">Alternative text <span class="form-required" aria-hidden="true">*</span></label>
+              <input id="alt-text" name="alt_text" type="text" required aria-required="true" aria-describedby="alt-text-help">
+              <p class="description" id="alt-text-help">Describe the image's purpose in this article, not its appearance.</p>
+              <p id="alt-text-error" class="field-error" hidden></p>
+            </div>
+            <div class="form-item">
+              <label for="image-caption">Caption</label>
+              <input id="image-caption" name="image_caption" type="text" value="Workshop participants reviewing a content model.">
+            </div>
+          </div>
+        </details>
+
+        <details id="section-components" class="form-section" data-outline-section data-outline-label="Content components" open>
+          <summary>
+            <span class="section-title">Content components</span>
+            <span class="section-error" data-section-error hidden></span>
+          </summary>
+          <div class="section-content">
+            <p class="description">A nested, repeatable component example. Add, remove, reorder or edit components. The outline updates after each change.</p>
+            <div id="components-list" class="components-list">
+              <details class="component" id="component-callout-1" data-outline-section data-outline-label="Callout: Why this matters">
+                <summary><span class="component-title">Callout: Why this matters</span></summary>
+                <div class="component-content">
+                  <div class="component-actions" role="group" aria-label="Callout: Why this matters actions">
+                    <button type="button" class="button button--small" data-component-action="up">Move up</button>
+                    <button type="button" class="button button--small" data-component-action="down">Move down</button>
+                    <button type="button" class="button button--small button--danger" data-component-action="remove">Remove</button>
+                  </div>
+                  <div class="form-item">
+                    <label for="callout-heading-1">Callout heading</label>
+                    <input id="callout-heading-1" name="components[callout-1][heading]" type="text" value="Start with the task">
+                  </div>
+                  <div class="form-item">
+                    <label for="callout-text-1">Callout text</label>
+                    <textarea id="callout-text-1" name="components[callout-1][text]" rows="4">People do not browse a form; they complete a task. Keep the task visible and the navigation predictable.</textarea>
+                  </div>
+                  <div class="form-item form-item--compact">
+                    <label for="callout-tone-1">Tone</label>
+                    <select id="callout-tone-1" name="components[callout-1][tone]">
+                      <option>Information</option>
+                      <option>Warning</option>
+                      <option>Success</option>
+                    </select>
+                  </div>
+                </div>
+              </details>
+
+              <details class="component" id="component-quote-1" data-outline-section data-outline-label="Quote: A user's words">
+                <summary><span class="component-title">Quote: A user's words</span></summary>
+                <div class="component-content">
+                  <div class="component-actions" role="group" aria-label="Quote: A user's words actions">
+                    <button type="button" class="button button--small" data-component-action="up">Move up</button>
+                    <button type="button" class="button button--small" data-component-action="down">Move down</button>
+                    <button type="button" class="button button--small button--danger" data-component-action="remove">Remove</button>
+                  </div>
+                  <div class="form-item">
+                    <label for="quote-text-1">Quote</label>
+                    <textarea id="quote-text-1" name="components[quote-1][text]" rows="3">I knew what I had changed. I just could not find the field again.</textarea>
+                  </div>
+                  <div class="form-item">
+                    <label for="quote-source-1">Attribution</label>
+                    <input id="quote-source-1" name="components[quote-1][source]" type="text" value="Content editor, workshop participant">
+                  </div>
+                </div>
+              </details>
+
+              <details class="component" id="component-cards-1" data-outline-section data-outline-label="Card grid: Three ways to orient">
+                <summary><span class="component-title">Card grid: Three ways to orient</span></summary>
+                <div class="component-content">
+                  <div class="component-actions" role="group" aria-label="Card grid: Three ways to orient actions">
+                    <button type="button" class="button button--small" data-component-action="up">Move up</button>
+                    <button type="button" class="button button--small" data-component-action="down">Move down</button>
+                    <button type="button" class="button button--small button--danger" data-component-action="remove">Remove</button>
+                  </div>
+                  <div class="nested-components">
+                    <details class="component component--nested" id="component-card-1" data-outline-section data-outline-label="Card: See the whole form">
+                      <summary><span class="component-title">Card: See the whole form</span></summary>
+                      <div class="component-content">
+                        <div class="form-item">
+                          <label for="card-title-1">Card title</label>
+                          <input id="card-title-1" name="components[cards-1][card-1][title]" type="text" value="See the whole form">
+                        </div>
+                        <div class="form-item">
+                          <label for="card-text-1">Card text</label>
+                          <textarea id="card-text-1" name="components[cards-1][card-1][text]" rows="3">A short outline makes the shape of the task visible before scrolling begins.</textarea>
+                        </div>
+                      </div>
+                    </details>
+                    <details class="component component--nested" id="component-card-2" data-outline-section data-outline-label="Card: Keep your place">
+                      <summary><span class="component-title">Card: Keep your place</span></summary>
+                      <div class="component-content">
+                        <div class="form-item">
+                          <label for="card-title-2">Card title</label>
+                          <input id="card-title-2" name="components[cards-1][card-2][title]" type="text" value="Keep your place">
+                        </div>
+                        <div class="form-item">
+                          <label for="card-text-2">Card text</label>
+                          <textarea id="card-text-2" name="components[cards-1][card-2][text]" rows="3">The current-section marker answers the question: where am I now?</textarea>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <button type="button" id="add-component" class="button">Add component</button>
+          </div>
+        </details>
+
+        <details id="section-taxonomy" class="form-section" data-outline-section data-outline-label="Tags">
+          <summary>
+            <span class="section-title">Tags</span>
+            <span class="section-error" data-section-error hidden></span>
+          </summary>
+          <div class="section-content">
+            <fieldset id="tags-fieldset" aria-describedby="tags-help">
+              <legend>Tags <span class="form-required" aria-hidden="true">*</span></legend>
+              <p class="description" id="tags-help">Select at least one tag for this demonstration.</p>
+              <div class="checkbox-grid">
+                <label><input type="checkbox" name="tags[]" value="accessibility"> Accessibility</label>
+                <label><input type="checkbox" name="tags[]" value="content-design"> Content design</label>
+                <label><input type="checkbox" name="tags[]" value="drupal"> Drupal</label>
+                <label><input type="checkbox" name="tags[]" value="editorial"> Editorial</label>
+                <label><input type="checkbox" name="tags[]" value="performance"> Performance</label>
+                <label><input type="checkbox" name="tags[]" value="sustainability"> Sustainability</label>
+              </div>
+              <p id="tags-error" class="field-error" hidden></p>
+            </fieldset>
+          </div>
+        </details>
+
+        <details id="section-menu" class="form-section" data-outline-section data-outline-label="Menu settings">
+          <summary>
+            <span class="section-title">Menu settings</span>
+            <span class="section-error" data-section-error hidden></span>
+          </summary>
+          <div class="section-content">
+            <div class="form-item form-item--checkbox">
+              <input type="checkbox" id="provide-menu-link" name="menu[enabled]">
+              <label for="provide-menu-link">Provide a menu link</label>
+            </div>
+            <div class="form-item">
+              <label for="menu-title">Menu link title</label>
+              <input id="menu-title" name="menu[title]" type="text" aria-describedby="menu-title-help">
+              <p class="description" id="menu-title-help">Required when a menu link is provided.</p>
+              <p id="menu-title-error" class="field-error" hidden></p>
+            </div>
+            <div class="form-item">
+              <label for="menu-parent">Parent link</label>
+              <select id="menu-parent" name="menu[parent]">
+                <option>Main navigation</option>
+                <option>Footer</option>
+                <option>Administration</option>
+              </select>
+            </div>
+            <div class="form-item form-item--compact">
+              <label for="menu-weight">Weight</label>
+              <input id="menu-weight" name="menu[weight]" type="number" value="0" min="-50" max="50">
+            </div>
+          </div>
+        </details>
+
+        <details id="section-url" class="form-section" data-outline-section data-outline-label="URL alias">
+          <summary>
+            <span class="section-title">URL alias</span>
+            <span class="section-error" data-section-error hidden></span>
+          </summary>
+          <div class="section-content">
+            <div class="form-item">
+              <label for="url-alias">URL alias</label>
+              <div class="input-with-prefix">
+                <span class="input-prefix" aria-hidden="true">/</span>
+                <input id="url-alias" name="path[alias]" type="text" value="guides/designing-for-everyone" aria-describedby="url-alias-help">
+              </div>
+              <p class="description" id="url-alias-help">Use lowercase letters, numbers and hyphens. Do not include spaces.</p>
+              <p id="url-alias-error" class="field-error" hidden></p>
+            </div>
+          </div>
+        </details>
+
+        <details id="section-revision" class="form-section" data-outline-section data-outline-label="Revision information">
+          <summary>
+            <span class="section-title">Revision information</span>
+            <span class="section-error" data-section-error hidden></span>
+          </summary>
+          <div class="section-content">
+            <div class="form-item form-item--checkbox">
+              <input type="checkbox" id="create-revision" name="revision[create]" checked>
+              <label for="create-revision">Create a new revision</label>
+            </div>
+            <div class="form-item">
+              <label for="revision-log">Revision log message</label>
+              <textarea id="revision-log" name="revision[log]" rows="3" aria-describedby="revision-log-help">Clarify the introduction and add the nested component example.</textarea>
+              <p class="description" id="revision-log-help">Explain what changed and why.</p>
+            </div>
+          </div>
+        </details>
+
+        <details id="section-publishing" class="form-section" data-outline-section data-outline-label="Publishing options">
+          <summary>
+            <span class="section-title">Publishing options</span>
+            <span class="section-error" data-section-error hidden></span>
+          </summary>
+          <div class="section-content">
+            <div class="form-item form-item--checkbox">
+              <input type="checkbox" id="published" name="publishing[status]" checked>
+              <label for="published">Published</label>
+            </div>
+            <div class="form-item form-item--checkbox">
+              <input type="checkbox" id="promoted" name="publishing[promote]">
+              <label for="promoted">Promoted to front page</label>
+            </div>
+            <div class="form-item form-item--checkbox">
+              <input type="checkbox" id="sticky" name="publishing[sticky]">
+              <label for="sticky">Sticky at top of lists</label>
+            </div>
+            <div class="form-item">
+              <label for="authored-on">Authored on</label>
+              <input id="authored-on" name="publishing[authored_on]" type="date" value="2026-12-05">
+            </div>
+            <div class="form-item form-item--compact">
+              <label for="author">Author</label>
+              <select id="author" name="publishing[author]">
+                <option>Morgan Lee</option>
+                <option>Alex Rivera</option>
+                <option>Sam Patel</option>
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <div class="form-actions">
+          <button type="button" id="save-demo" class="button button--primary">Save (simulated)</button>
+          <button type="button" id="preview-demo" class="button">Preview (simulated)</button>
+          <a href="#main" class="button button--link">Cancel</a>
+          <p class="form-actions__note">No data is sent. The Save and Preview buttons only update the status message on this page.</p>
+        </div>
+      </form>
+    </div>
+
+    <section id="comparison" class="prose-card" aria-labelledby="comparison-heading">
+      <h2 id="comparison-heading">Comparing the conventional form and the outline</h2>
+      <p>The form content, field order, validation rules and submission behaviour do not change when the outline is shown or hidden. Only the navigation aid changes.</p>
+      <ul>
+        <li><strong>Conventional form:</strong> use the browser's scrollbar, find-in-page or the section headings to move through the form.</li>
+        <li><strong>Enhanced form:</strong> use the same form, plus a named navigation landmark with one link per section, current-section state and error counts.</li>
+        <li><strong>Keyboard-only comparison:</strong> Tab to the outline, choose a section, and note where focus lands. Then hide the outline and repeat the task with the form alone.</li>
+      </ul>
+      <p><a href="#demo-article-form">Return to the form</a> or <a href="#about-prototype">read about this prototype</a>.</p>
+    </section>
+
+    <section id="about-prototype" class="prose-card" aria-labelledby="about-heading">
+      <h2 id="about-heading">About this prototype</h2>
+
+      <h3>The problem</h3>
+      <p>Long content editing forms ask authors to keep the shape of a task in working memory while scrolling. Validation errors in a collapsed section can be invisible until the author searches for them. Keyboard and screen reader users pay a higher cost because every move is deliberate.</p>
+
+      <h3>Wagtail's contribution</h3>
+      <p>Wagtail's page editor minimap is a table of contents for the form, not a thumbnail of the content. It links to sections, marks what is currently visible and shows validation error counts. Later releases added keyboard and screen reader improvements. This prototype reuses those architectural ideas, not Wagtail's React implementation.</p>
+      <ul>
+        <li><a href="https://docs.wagtail.org/en/v4.1.6/releases/4.1.html">Wagtail 4.1 release notes: Page editor minimap</a></li>
+        <li><a href="https://guide.wagtail.org/en/concepts/accessibility-features/#mini-map">Wagtail accessibility guide: Mini-map</a></li>
+        <li><a href="https://github.com/wagtail/wagtail/tree/main/client/src/components/Minimap">Wagtail Minimap source</a></li>
+      </ul>
+
+      <h3>What Drupal already supports</h3>
+      <p>Drupal's Form API provides details and fieldset elements, vertical tabs, inline form errors, AJAX form rebuilding, Drupal.behaviours and once(), Drupal.displace and Drupal.announce. The outline uses those structures rather than replacing them.</p>
+
+      <h3>What this prototype adds</h3>
+      <ul>
+        <li>A named <code>Form outline</code> navigation landmark generated from explicit section metadata.</li>
+        <li>Native anchor links with stable section identifiers, nested link order and current-section state.</li>
+        <li>Error counts by section, with non-colour indicators and links from the error summary.</li>
+        <li>Bulk expand and collapse, focus management that opens ancestor sections, and a dismissible outline.</li>
+        <li>Local preferences for appearance, direction and outline visibility. No network requests are made.</li>
+      </ul>
+
+      <h3>How to use this demonstration</h3>
+      <ol>
+        <li>Tab to the form outline and choose <strong>Media</strong> or <strong>Tags</strong>.</li>
+        <li>Select <strong>Simulate validation errors</strong>. Error counts appear in the outline and an error summary appears above the form.</li>
+        <li>Use an error-summary link or an outline link to open the collapsed section. Focus moves to the field or section heading.</li>
+        <li>Correct the field and watch its error count clear.</li>
+        <li>Select <strong>Save (simulated)</strong> after all errors are corrected.</li>
+        <li>Turn <strong>Show form outline</strong> off to compare the same form without the outline.</li>
+      </ol>
+
+      <h3>What has been tested</h3>
+      <p id="tested-status"><strong>Automated checks were run on 5 December 2026.</strong> Playwright passed 14 of 14 static scenarios in Chromium at 1280&times;1000 and 320&times;800, plus 5 of 5 module-JavaScript fixture scenarios. A standalone PHP test passed for the Drupal section builder. The 2 Drupal-site tests are skipped until the demonstration recipe is applied; the recipe's static consistency check passes but the recipe itself has not been applied. axe-core reported no critical or serious violations in the initial, validation-error, collapsed, dark and right-to-left states. The 320 CSS pixel viewport has no horizontal overflow, and increased text spacing did not introduce horizontal scrolling.</p>
+      <p><strong>Manual assistive-technology testing is NOT_RUN.</strong> No NVDA, VoiceOver, JAWS, Dragon or Voice Control session has been recorded. Automated and axe-core results do not establish WCAG 2.2 conformance. Procedures for those manual sessions are in the experiment documentation.</p>
+
+      <h3>Resource measurements</h3>
+      <p>One headless Chromium run on 5 December 2026. These are engineering measurements, not a benchmark and not an energy claim.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Static demonstration measurements</caption>
+          <thead>
+            <tr><th scope="col">Measure</th><th scope="col">Value</th><th scope="col">Method</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">HTML</th><td>about 36 KB</td><td>File size on disk</td></tr>
+            <tr><th scope="row">CSS</th><td>about 20 KB</td><td>File size on disk</td></tr>
+            <tr><th scope="row">JavaScript</th><td>about 26 KB</td><td>File size on disk</td></tr>
+            <tr><th scope="row">Total</th><td>about 82 KB</td><td>HTML + CSS + JavaScript</td></tr>
+            <tr><th scope="row">Network requests</th><td>3</td><td>HTML, CSS and JavaScript; no third-party requests</td></tr>
+            <tr><th scope="row">DOM nodes</th><td>543</td><td><code>document.querySelectorAll('*').length</code></td></tr>
+            <tr><th scope="row">Outline initialization</th><td>under 1 ms</td><td>One run; includes building 14 outline links</td></tr>
+            <tr><th scope="row">Outline rebuild after adding a component</th><td>about 1 ms</td><td>One run; 15 links; not a benchmark</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><a href="evidence/measurements.json">Machine-readable measurements</a> and the <a href="https://github.com/mgifford/drupal-core/blob/main/docs/testing/experiments/form-outline.feature">shared Gherkin scenarios</a> are available. Task-completion time, keyboard-interaction counts and human navigation errors are not measured here; the manual test plan covers them.</p>
+
+      <h3>Before and after</h3>
+      <p>The same form, the same content and the same behaviour. The only difference is whether the outline is shown.</p>
+      <div class="evidence-grid">
+        <figure>
+          <a href="evidence/outline-on.png"><img src="evidence/outline-on.png" width="1280" height="1000" alt="The article edit form at 1280 by 1000 pixels with the Form outline navigation on the right. The current section, Title and summary, is marked with a triangle and a left border."></a>
+          <figcaption>Outline shown. The current section is marked with a triangle, a left border and <code>aria-current="location"</code>.</figcaption>
+        </figure>
+        <figure>
+          <a href="evidence/outline-off.png"><img src="evidence/outline-off.png" width="1280" height="1000" alt="The same article edit form with the Form outline hidden. The form content and fields are unchanged."></a>
+          <figcaption>Outline hidden. The form content, field order and validation behaviour are unchanged.</figcaption>
+        </figure>
+        <figure>
+          <a href="evidence/errors-collapsed.png"><img src="evidence/errors-collapsed.png" width="1280" height="1000" alt="The form with all sections collapsed, a four-item error summary above the form and error counts in the Form outline."></a>
+          <figcaption>Simulated errors with sections collapsed. The error summary and the outline both identify the sections that need attention.</figcaption>
+        </figure>
+        <figure>
+          <a href="evidence/narrow-320.png"><img src="evidence/narrow-320.png" width="320" height="800" alt="The form outline at a 320 CSS pixel viewport, stacked above the form with a vertical list of section links."></a>
+          <figcaption>At 320 CSS pixels the outline stacks above the form and the page does not scroll horizontally.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Known limitations</h3>
+      <ul>
+        <li>This page is a static prototype. It does not save content, upload files or contact a Drupal site.</li>
+        <li>The body field is a plain text area, not CKEditor 5.</li>
+        <li>The Drupal module is a separate, smaller implementation. Its installation is not verified by this page.</li>
+        <li>Error counts are derived from <code>aria-invalid</code> fields in this prototype. The Drupal module must use Drupal's own validation state.</li>
+        <li>Assistive-technology testing cannot be claimed from automated browser checks.</li>
+      </ul>
+
+      <h3>Questions for Drupal feedback</h3>
+      <ul>
+        <li>Should the outline be a core Form API feature, a contributed module or an administrative-theme feature?</li>
+        <li>Which forms beyond node editing need it first?</li>
+        <li>Should section metadata come from render arrays, Field Group, Form Layout or a new Form API property?</li>
+        <li>How should nested Paragraphs and AJAX rebuilding be represented without coupling the outline to one component system?</li>
+      </ul>
+
+      <h3>Source and status</h3>
+      <p>This is an independent prototype in the <a href="https://github.com/mgifford/drupal-core">Drupal Quality Observatory</a>. It is not an official Drupal core feature and it does not claim WCAG conformance.</p>
+      <p class="back-link"><a href="#main">Back to the form</a></p>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>Drupal Form Outline prototype. Synthetic content only. Independent experiment, not an official Drupal feature.</p>
+  </footer>
+
+  <template id="component-template">
+    <details class="component" data-outline-section>
+      <summary><span class="component-title">New component</span></summary>
+      <div class="component-content">
+        <div class="component-actions" role="group">
+          <button type="button" class="button button--small" data-component-action="up">Move up</button>
+          <button type="button" class="button button--small" data-component-action="down">Move down</button>
+          <button type="button" class="button button--small button--danger" data-component-action="remove">Remove</button>
+        </div>
+        <div class="form-item">
+          <label>Component heading</label>
+          <input type="text" value="New component">
+        </div>
+        <div class="form-item">
+          <label>Component text</label>
+          <textarea rows="4">Describe the component.</textarea>
+        </div>
+      </div>
+    </details>
+  </template>
+</body>
+</html>

@@ -12,14 +12,58 @@
  * See docs/testing/PLAYWRIGHT.md for environment variables and credentials.
  */
 import { defineConfig, devices } from '@playwright/test';
+import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 
 const baseURL = process.env.DRUPAL_BASE_URL ?? 'https://drupal-core.ddev.site';
 
+/**
+ * Playwright normally downloads the exact browser revision it was built for.
+ * On a developer machine that already has a newer locally recorded headless
+ * shell, use it instead of failing on a missing revision. CI always installs
+ * the matching browser, so this fallback is skipped there.
+ */
+function localHeadlessShell(): string | undefined {
+  if (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE) {
+    return process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+  }
+  if (process.env.CI) {
+    return undefined;
+  }
+  const base = process.env.PLAYWRIGHT_BROWSERS_PATH
+    ?? (process.platform === 'darwin'
+      ? path.join(os.homedir(), 'Library', 'Caches', 'ms-playwright')
+      : process.platform === 'win32'
+        ? path.join(process.env.LOCALAPPDATA ?? os.homedir(), 'ms-playwright')
+        : path.join(os.homedir(), '.cache', 'ms-playwright'));
+  if (!fs.existsSync(base)) {
+    return undefined;
+  }
+  const revisions = fs.readdirSync(base)
+    .filter((name) => name.startsWith('chromium_headless_shell-'))
+    .sort((a, b) => Number(b.split('-').pop()) - Number(a.split('-').pop()));
+  for (const revision of revisions) {
+    const directory = path.join(base, revision);
+    for (const entry of fs.readdirSync(directory)) {
+      const candidate = path.join(directory, entry, 'chrome-headless-shell');
+      if (fs.existsSync(candidate)) {
+        return candidate;
+      }
+    }
+  }
+  return undefined;
+}
+
+const executablePath = localHeadlessShell();
+
 const projects = [
   {
     name: 'chromium',
-    use: { ...devices['Desktop Chrome'] },
+    use: {
+      ...devices['Desktop Chrome'],
+      ...(executablePath ? { launchOptions: { executablePath } } : {}),
+    },
   },
 ];
 

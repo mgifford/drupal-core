@@ -1,0 +1,32 @@
+{# Prototype panel. Native links remain available without JavaScript. #}
+<section class="dka" data-dka aria-label="{{ 'Experimental keyboard access'|t }}">
+  <div class="dka-controls">
+    <button type="button" data-dka-open="palette" hidden>{{ 'Command palette'|t }}</button>
+    <button type="button" data-dka-open="help" hidden>{{ 'Keyboard help'|t }}</button>
+    <a href="{{ preferences_url }}">{{ 'Keyboard preferences'|t }}</a>
+    <a href="{{ documentation_url }}">{{ 'Keyboard documentation'|t }}</a>
+    <span>{{ enabled ? 'Experimental shortcuts enabled'|t : 'Optional shortcuts disabled'|t }}</span>
+  </div>
+  <dialog class="dka-dialog" data-dka-dialog aria-labelledby="dka-title" hidden>
+    <h2 id="dka-title">{{ 'Keyboard commands'|t }}</h2>
+    <p>{{ 'Use the links and buttons below or your own shortcut. No key combination is guaranteed to be conflict-free.'|t }}</p>
+    <label for="dka-search">{{ 'Find a command'|t }}</label>
+    <input type="search" id="dka-search" data-dka-search autocomplete="off">
+    <p role="status" data-dka-status></p>
+    <ul class="dka-list" data-dka-list>
+      {% for command in commands %}
+        <li data-dka-command="{{ command.id }}" data-dka-binding="{{ command.binding|default('') }}" data-dka-action="{{ command.action|default('') }}" data-dka-scope="{{ command.scope|default('administration') }}">
+          {% if command.url %}
+            <a href="{{ command.url }}" data-dka-execute>{{ command.label }}</a>
+          {% else %}
+            <button type="button" data-dka-execute>{{ command.label }}</button>
+          {% endif %}
+          <span class="dka-description">{{ command.description }}</span>
+          <span class="dka-key">{% if command.binding %}<kbd>{{ command.binding }}</kbd>{% elseif command.conflict %}{{ 'Inactive: conflict'|t }}{% else %}{{ 'No active shortcut'|t }}{% endif %}</span>
+          {% if command.site %}<span class="dka-description">{{ 'Site default: @binding'|t({'@binding': command.site}) }}</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    <button type="button" data-dka-close>{{ 'Close'|t }}</button>
+  </dialog>
+</section>

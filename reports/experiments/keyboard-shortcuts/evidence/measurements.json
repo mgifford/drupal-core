@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-12-05T14:23:11.433Z",
+  "base_url": "http://127.0.0.1:4174/experiments/keyboard-shortcuts/",
+  "pages": {
+    "index": {
+      "resources": 11,
+      "transfer_bytes": 97738,
+      "encoded_body_bytes": 94438,
+      "dom_nodes": 368,
+      "scroll_width": 1280,
+      "client_width": 1280,
+      "axe_violations": [],
+      "console_errors": []
+    },
+    "preferences": {
+      "resources": 8,
+      "transfer_bytes": 84436,
+      "encoded_body_bytes": 82036,
+      "dom_nodes": 577,
+      "scroll_width": 1280,
+      "client_width": 1280,
+      "axe_violations": [],
+      "console_errors": []
+    },
+    "shortcut-tester": {
+      "resources": 8,
+      "transfer_bytes": 77534,
+      "encoded_body_bytes": 75134,
+      "dom_nodes": 118,
+      "scroll_width": 1280,
+      "client_width": 1280,
+      "axe_violations": [],
+      "console_errors": []
+    },
+    "documentation": {
+      "resources": 8,
+      "transfer_bytes": 73432,
+      "encoded_body_bytes": 71032,
+      "dom_nodes": 245,
+      "scroll_width": 1280,
+      "client_width": 1280,
+      "axe_violations": [],
+      "console_errors": []
+    },
+    "palette": {
+      "open": true,
+      "results": 17
+    }
+  }
+}

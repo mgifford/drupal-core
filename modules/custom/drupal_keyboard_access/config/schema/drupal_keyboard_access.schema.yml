@@ -1,0 +1,10 @@
+drupal_keyboard_access.settings:
+  type: config_object
+  label: 'Keyboard access settings'
+  mapping:
+    site_overrides:
+      type: sequence
+      label: 'Site-level optional shortcut defaults'
+      sequence:
+        type: ignore
+        label: 'A normalized binding string or null to disable'

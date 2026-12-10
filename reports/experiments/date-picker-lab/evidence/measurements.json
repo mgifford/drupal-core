@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-05T16:00:18.318Z",
+  "url": "http://127.0.0.1:4177/experiments/date-picker-lab/",
+  "states": {
+    "default": {
+      "label": "default",
+      "status": "INCOMPLETE",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "engine": "4.11.4"
+    },
+    "error": {
+      "label": "error",
+      "status": "INCOMPLETE",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "engine": "4.11.4"
+    },
+    "calendar": {
+      "label": "calendar",
+      "status": "NO_VIOLATIONS",
+      "violations": [],
+      "incomplete": [],
+      "engine": "4.11.4"
+    },
+    "forcedColors": {
+      "label": "forced-colors",
+      "status": "INCOMPLETE",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "engine": "4.11.4"
+    },
+    "narrow": {
+      "label": "narrow",
+      "status": "INCOMPLETE",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "engine": "4.11.4"
+    }
+  },
+  "scroll_width": 320,
+  "client_width": 320
+}

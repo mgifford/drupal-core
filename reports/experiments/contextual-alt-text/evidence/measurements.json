@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-05T12:23:38.666Z",
+  "page": "reports/experiments/contextual-alt-text/index.html",
+  "method": "One headless Chromium run at 1280x1000 and 320x800. File sizes are bytes on disk; resource transfer sizes come from the Performance API. Human task time and assistive-technology results are NOT_RUN.",
+  "browser": {
+    "version": "159.0.8154.6",
+    "viewport": {
+      "width": 1280,
+      "height": 1000
+    }
+  },
+  "assets": {
+    "html_bytes": 33903,
+    "base_css_bytes": 20586,
+    "local_css_bytes": 7810,
+    "js_bytes": 41648,
+    "svg_bytes": 9437,
+    "total_bytes": 113384
+  },
+  "initial": {
+    "dom_nodes": 586,
+    "outline_links": 7,
+    "page_height": 7481,
+    "metrics": {
+      "init_ms": 1.600000023841858,
+      "outline_links": 7,
+      "dom_nodes": 586
+    },
+    "resources": [
+      {
+        "name": "form-outline.css",
+        "transfer_size": 20886,
+        "decoded_body_size": 20586
+      },
+      {
+        "name": "contextual-alt-text.css",
+        "transfer_size": 8110,
+        "decoded_body_size": 7810
+      },
+      {
+        "name": "contextual.png",
+        "transfer_size": 127955,
+        "decoded_body_size": 127655
+      },
+      {
+        "name": "initial-review.png",
+        "transfer_size": 153620,
+        "decoded_body_size": 153320
+      },
+      {
+        "name": "decorative.png",
+        "transfer_size": 110798,
+        "decoded_body_size": 110498
+      },
+      {
+        "name": "shared-default.png",
+        "transfer_size": 121234,
+        "decoded_body_size": 120934
+      },
+      {
+        "name": "contextual-alt-text.js",
+        "transfer_size": 41948,
+        "decoded_body_size": 41648
+      },
+      {
+        "name": "narrow-320.png",
+        "transfer_size": 48469,
+        "decoded_body_size": 48169
+      },
+      {
+        "name": "checker.png",
+        "transfer_size": 171892,
+        "decoded_body_size": 171592
+      },
+      {
+        "name": "street-scene.svg",
+        "transfer_size": 7235,
+        "decoded_body_size": 6935
+      },
+      {
+        "name": "courtyard.svg",
+        "transfer_size": 1641,
+        "decoded_body_size": 1341
+      },
+      {
+        "name": "transit-map.svg",
+        "transfer_size": 1461,
+        "decoded_body_size": 1161
+      }
+    ]
+  },
+  "axe": {
+    "tags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+      "wcag22a",
+      "wcag22aa",
+      "best-practice"
+    ],
+    "violations": [],
+    "critical_or_serious": []
+  },
+  "narrow_viewport": {
+    "viewport": 320,
+    "scroll_width": 320,
+    "client_width": 320,
+    "overflow": 0
+  },
+  "console_errors": []
+}

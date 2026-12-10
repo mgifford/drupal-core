@@ -1,0 +1,120 @@
+name: Static experiments
+
+# Runs the published experiment pages in headless Chromium. These tests need no
+# Drupal site, database or network service. The opt-in Drupal-site tests are
+# skipped unless FORM_OUTLINE_DRUPAL=1 is set.
+
+on:
+  push:
+    paths:
+      - '.github/workflows/experiments.yml'
+      - 'package.json'
+      - 'reports/experiments/**'
+      - 'tests/playwright/experiments/**'
+      - 'tests/playwright/playwright.experiments.config.ts'
+      - 'tests/playwright/scripts/serve-reports.mjs'
+      - 'modules/custom/form_outline/**'
+      - 'modules/custom/drupal_keyboard_access/**'
+      - 'fixtures/recipes/form_outline_demo/**'
+      - 'fixtures/recipes/keyboard_access_demo/**'
+      - 'fixtures/form-outline/**'
+      - 'scripts/form-outline/**'
+      - 'scripts/keyboard-access/**'
+      - 'tests/php/**'
+      - 'docs/testing/experiments/**'
+  pull_request:
+    paths:
+      - '.github/workflows/experiments.yml'
+      - 'package.json'
+      - 'reports/experiments/**'
+      - 'tests/playwright/experiments/**'
+      - 'tests/playwright/playwright.experiments.config.ts'
+      - 'tests/playwright/scripts/serve-reports.mjs'
+      - 'modules/custom/form_outline/**'
+      - 'modules/custom/drupal_keyboard_access/**'
+      - 'fixtures/recipes/form_outline_demo/**'
+      - 'fixtures/recipes/keyboard_access_demo/**'
+      - 'fixtures/form-outline/**'
+      - 'scripts/form-outline/**'
+      - 'scripts/keyboard-access/**'
+      - 'tests/php/**'
+      - 'docs/testing/experiments/**'
+  workflow_dispatch:
+
+concurrency:
+  group: experiments-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Lint Form Outline and Keyboard Access PHP
+        run: |
+          php -l modules/custom/form_outline/form_outline.module
+          php -l modules/custom/form_outline/src/FormOutlineBuilder.php
+          php -l modules/custom/form_outline/src/Form/FormOutlineSettingsForm.php
+          php -l scripts/form-outline/seed-demo.php
+          find modules/custom/drupal_keyboard_access -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l modules/custom/drupal_keyboard_access/drupal_keyboard_access.module
+          php -l modules/custom/drupal_keyboard_access/drupal_keyboard_access.install
+
+      - name: Run builder, compatibility and keyboard resolver tests
+        run: |
+          php tests/php/form-outline-builder-test.php
+          php scripts/form-outline/check-core-compat.php
+          php modules/custom/drupal_keyboard_access/tests/keymap-smoke.php
+          php modules/custom/drupal_keyboard_access/tests/keymap-contract.php
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/playwright/package-lock.json
+
+      - name: Install Playwright package dependencies
+        run: npm ci --prefix tests/playwright --ignore-scripts
+
+      - name: Install root test dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install Chromium
+        working-directory: tests/playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Check recipe consistency
+        run: |
+          node scripts/form-outline/validate-recipe.mjs
+          node scripts/keyboard-access/validate-recipe.mjs
+
+      - name: Run static experiment tests
+        run: npm run test:experiments
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: experiments-failure-artifacts
+          path: |
+            tests/playwright/reports/experiments-test-results/
+            tests/playwright/reports/experiments-results.json
+          if-no-files-found: ignore
+          retention-days: 7

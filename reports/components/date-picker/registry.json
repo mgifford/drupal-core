@@ -1,0 +1,424 @@
+{
+  "registry": {
+    "schema_version": 1,
+    "updated": "2026-12-06",
+    "description": "Living cross-project component registry. Each implementation is pinned and\nevaluated separately. Component fixtures are not Drupal results; a packaged\nupstream component is not a complete application.\n",
+    "components": [
+      {
+        "id": "date_time_inputs",
+        "title": "Date and datetime inputs",
+        "task_ids": [
+          "date.enter_and_correct"
+        ],
+        "description": "Day/month/year, date-only, date-and-time and calendar-selection inputs.",
+        "procedures": [
+          "keyboard",
+          "validation",
+          "display",
+          "locale",
+          "mobile",
+          "manual_at"
+        ],
+        "implementations": [
+          "native-html-date",
+          "govuk-date-input",
+          "duet-date-picker",
+          "uswds-date-picker",
+          "observatory-lab"
+        ],
+        "candidates": [
+          "drupal-datetime-element",
+          "wagtail-datetime-widget",
+          "react-spectrum-datepicker"
+        ]
+      }
+    ]
+  },
+  "component": {
+    "id": "date_time_inputs",
+    "title": "Date and datetime inputs",
+    "task_ids": [
+      "date.enter_and_correct"
+    ],
+    "description": "Day/month/year, date-only, date-and-time and calendar-selection inputs.",
+    "procedures": [
+      "keyboard",
+      "validation",
+      "display",
+      "locale",
+      "mobile",
+      "manual_at"
+    ],
+    "implementations": [
+      "native-html-date",
+      "govuk-date-input",
+      "duet-date-picker",
+      "uswds-date-picker",
+      "observatory-lab"
+    ],
+    "candidates": [
+      "drupal-datetime-element",
+      "wagtail-datetime-widget",
+      "react-spectrum-datepicker"
+    ]
+  },
+  "manifests": [
+    {
+      "schema_version": 1,
+      "id": "native-html-date",
+      "component_id": "date_time_inputs",
+      "title": "Native HTML date and datetime-local",
+      "provenance": {
+        "kind": "native_browser_control",
+        "project": "HTML Living Standard / browser platform",
+        "repository": "https://html.spec.whatwg.org/multipage/input.html#date-state-(type=date)",
+        "package": null,
+        "release": "Browser-native (Baseline: date April 2021; datetime-local October 2021)",
+        "commit": null,
+        "license": "Platform/browser; no bundled code",
+        "tarball": null,
+        "integrity": null,
+        "acquired_at": "2026-12-06"
+      },
+      "dependencies": [],
+      "build": {
+        "instructions": "No build. Open the Observatory date-picker lab in a browser.",
+        "artifacts": [
+          "reports/experiments/date-picker-lab/index.html"
+        ],
+        "local_modifications": []
+      },
+      "supported_tasks": [
+        "date.enter_and_correct"
+      ],
+      "procedures": [
+        "keyboard",
+        "validation",
+        "display",
+        "locale",
+        "mobile",
+        "manual_at"
+      ],
+      "evidence": [
+        {
+          "path": "reports/experiments/date-picker-lab/evidence/measurements.json",
+          "status": "VERIFIED_BROWSER_PARTIAL",
+          "note": "Chromium fixture; native picker UI not observed; no AT."
+        }
+      ],
+      "limitations": [
+        "Native picker UI and mobile behavior are platform-owned and not observable through DOM automation.",
+        "Displayed format and AT behavior vary by browser/OS/AT pair.",
+        "datetime-local is a local time and can represent ambiguous/non-existent DST instants."
+      ],
+      "upstream_issues": [
+        "https://github.com/wagtail/wagtail/issues/12487",
+        "https://github.com/wagtail/wagtail/issues/8056"
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "govuk-date-input",
+      "component_id": "date_time_inputs",
+      "title": "GOV.UK Frontend date input",
+      "provenance": {
+        "kind": "extracted_upstream_component",
+        "project": "GOV.UK Frontend",
+        "repository": "https://github.com/alphagov/govuk-frontend",
+        "package": "govuk-frontend",
+        "release": "6.6.0",
+        "commit": "24bde7283766754254275ff27d09e78ff2bfa85d",
+        "license": "MIT",
+        "tarball": "https://registry.npmjs.org/govuk-frontend/-/govuk-frontend-6.6.0.tgz",
+        "integrity": "sha512-xctkWrQvLnvQt7fyjQ3MGX9S0wz0x0RQuLxCeoXF+s8EjGICG81/DYQGKN5qgO+0KVT12UAaRwUsGY6fulRcRg==",
+        "shasum": "6fe9b666903ad60b49d6d52f43cb841fd211ed9c",
+        "acquired_at": "2026-12-06"
+      },
+      "dependencies": [],
+      "build": {
+        "instructions": "Vendored dist CSS and the official date-input default template; no Nunjucks runtime. See implementations/govuk/SOURCE.md.",
+        "artifacts": [
+          "reports/components/date-picker/implementations/govuk.html",
+          "reports/components/date-picker/implementations/govuk/assets/govuk-frontend.min.css",
+          "reports/components/date-picker/implementations/govuk/template-default.html"
+        ],
+        "local_modifications": [
+          "Official template embedded in a static page; required attributes, local status, a minimal real-date validation harness a local [hidden] display rule and skip-link focus styling were added."
+        ]
+      },
+      "supported_tasks": [
+        "date.enter_and_correct"
+      ],
+      "procedures": [
+        "keyboard",
+        "validation",
+        "display",
+        "manual_at"
+      ],
+      "evidence": [
+        {
+          "path": "reports/components/date-picker/evidence/govuk-date-input/6.6.0/measurements.json",
+          "status": "VERIFIED_BROWSER_PARTIAL",
+          "note": "Chromium automation only; no manual AT or non-Chromium result."
+        }
+      ],
+      "limitations": [
+        "The upstream component has no client-side validation; local validation is a harness, not GOV.UK behaviour.",
+        "Extracted component, not a complete GOV.UK service; header/navigation are not upstream.",
+        "No manual AT or non-Chromium result."
+      ],
+      "upstream_issues": [
+        "https://github.com/alphagov/govuk-frontend/issues"
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "duet-date-picker",
+      "component_id": "date_time_inputs",
+      "title": "Duet Date Picker",
+      "provenance": {
+        "kind": "packaged_library",
+        "project": "Duet Date Picker",
+        "repository": "https://github.com/duetds/date-picker",
+        "package": "@duetds/date-picker",
+        "release": "1.4.0",
+        "commit": "7ba02314a35d22532f9d15cbf12e2f02070284d8",
+        "license": "MIT",
+        "tarball": "https://registry.npmjs.org/@duetds/date-picker/-/date-picker-1.4.0.tgz",
+        "integrity": "sha512-jx4oSIrZAVsXYLyQGXbEmuo0gEXAqrNIGp3rG8L03XSxFFFca/bTpCj5v6yd48vVWOtAXD8y04S/+flOimra0A==",
+        "shasum": "4bdbc15aa4b6307b8b156d8d9c5fdf67f6b6783b",
+        "acquired_at": "2026-12-06"
+      },
+      "dependencies": [],
+      "build": {
+        "instructions": "Vendored dist/duet and the default theme CSS; no build. See implementations/duet/SOURCE.md.",
+        "artifacts": [
+          "reports/components/date-picker/implementations/duet.html",
+          "reports/components/date-picker/implementations/duet/assets/duet/duet.esm.js",
+          "reports/components/date-picker/implementations/duet/assets/duet.css"
+        ],
+        "local_modifications": []
+      },
+      "supported_tasks": [
+        "date.enter_and_correct"
+      ],
+      "procedures": [
+        "keyboard",
+        "validation",
+        "display",
+        "manual_at"
+      ],
+      "evidence": [
+        {
+          "path": "reports/components/date-picker/evidence/duet-date-picker/1.4.0/measurements.json",
+          "status": "VERIFIED_BROWSER_PARTIAL",
+          "note": "Chromium automation only; no manual AT or non-Chromium result."
+        }
+      ],
+      "limitations": [
+        "Upstream repository is archived (last push 2024-03-19); pinned historical implementation.",
+        "Web component/shadow DOM; external label association and AT behavior require manual verification.",
+        "No manual AT or non-Chromium result.",
+        "Observed 2026-12-06: default theme calendar month/year/weekday labels are 2.19:1 (#afafaf on #ffffff), axe color-contrast on calendar labels. The repository is archived; no local theme override was applied."
+      ],
+      "upstream_issues": [
+        "https://github.com/duetds/date-picker/issues"
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "uswds-date-picker",
+      "component_id": "date_time_inputs",
+      "title": "USWDS date picker",
+      "provenance": {
+        "kind": "packaged_library",
+        "project": "U.S. Web Design System (USWDS)",
+        "repository": "https://github.com/uswds/uswds",
+        "package": "@uswds/uswds",
+        "release": "3.14.0",
+        "commit": null,
+        "license": "See LICENSE.md (USWDS)",
+        "tarball": "https://registry.npmjs.org/@uswds/uswds/-/uswds-3.14.0.tgz",
+        "integrity": "sha512-kwZ50TqGszxj3+MQhm+c84hI0y8rIKoc7ZLKbuHg+8rTkFisp9lXOMRD2wclyyuYZahpADxMvaPong7bwL7cew==",
+        "shasum": "c959628988fb35503292d2151f441b372d30746a",
+        "acquired_at": "2026-12-06"
+      },
+      "dependencies": [],
+      "build": {
+        "instructions": "Vendored dist CSS/JS, required fonts and calendar icons. See implementations/uswds/SOURCE.md.",
+        "artifacts": [
+          "reports/components/date-picker/implementations/uswds.html",
+          "reports/components/date-picker/implementations/uswds/assets/uswds.min.css",
+          "reports/components/date-picker/implementations/uswds/assets/uswds.min.js"
+        ],
+        "local_modifications": [
+          "Page adds a local status/error layer, constraints and skip-link styling; USWDS assets are unmodified."
+        ]
+      },
+      "supported_tasks": [
+        "date.enter_and_correct"
+      ],
+      "procedures": [
+        "keyboard",
+        "validation",
+        "display",
+        "locale",
+        "mobile",
+        "manual_at"
+      ],
+      "evidence": [
+        {
+          "path": "reports/components/date-picker/evidence/uswds-date-picker/3.14.0/measurements.json",
+          "status": "VERIFIED_BROWSER_PARTIAL",
+          "note": "Chromium automation only; known aria-allowed-attr finding on calendar day buttons; no AT."
+        }
+      ],
+      "limitations": [
+        "USWDS uses MM/DD/YYYY display format in this configuration; locale behavior is not tested.",
+        "The bundled JS adds the calendar behavior; no-JS fallback is the text field only.",
+        "No manual AT or non-Chromium result.",
+        "Observed 2026-12-06: calendar day buttons use aria-selected, which is not allowed on a button; axe aria-allowed-attr (critical). Assets were not modified.",
+        "USWDS publishes its own accessibility test status; this Observatory result is independent and limited."
+      ],
+      "upstream_issues": [
+        "https://github.com/uswds/uswds/issues"
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "observatory-lab",
+      "component_id": "date_time_inputs",
+      "title": "Observatory segmented and dialog-calendar lab",
+      "provenance": {
+        "kind": "locally_adapted",
+        "project": "Drupal Quality Observatory",
+        "repository": "https://github.com/mgifford/drupal-core",
+        "package": null,
+        "release": "local prototype 2026-12-05",
+        "commit": null,
+        "license": "Repository prototype; see repository license/terms",
+        "tarball": null,
+        "integrity": null,
+        "acquired_at": "2026-12-06"
+      },
+      "dependencies": [],
+      "build": {
+        "instructions": "No build. Open reports/experiments/date-picker-lab/.",
+        "artifacts": [
+          "reports/experiments/date-picker-lab/index.html"
+        ],
+        "local_modifications": [
+          "Locally written segmented fieldset and dialog calendar, informed by GOV.UK and APG patterns; not upstream code."
+        ]
+      },
+      "supported_tasks": [
+        "date.enter_and_correct"
+      ],
+      "procedures": [
+        "keyboard",
+        "validation",
+        "display",
+        "manual_at"
+      ],
+      "evidence": [
+        {
+          "path": "reports/experiments/date-picker-lab/evidence/measurements.json",
+          "status": "VERIFIED_BROWSER_PARTIAL",
+          "note": "Chromium fixture only; not an upstream component or Drupal result."
+        }
+      ],
+      "limitations": [
+        "Conceptual/local demonstration. Do not compare its result as if it were a packaged upstream control.",
+        "No manual AT or non-Chromium result."
+      ],
+      "upstream_issues": []
+    }
+  ],
+  "candidates": [
+    {
+      "id": "drupal-datetime-element",
+      "component_id": "date_time_inputs",
+      "title": "Drupal Form API datetime element",
+      "status": "BLOCKED_ENVIRONMENT",
+      "source": "https://git.drupalcode.org/project/drupal/-/blob/main/core/lib/Drupal/Core/Datetime/Element/Datetime.php",
+      "issue": "https://www.drupal.org/project/drupal/issues/3081515",
+      "reason": "No Drupal site/PHP runtime was available in this session.",
+      "next_step": "Run against pinned Drupal 11/12 with Default Admin as the primary administrative theme; record theme/module/config and any Claro differences."
+    },
+    {
+      "id": "wagtail-datetime-widget",
+      "component_id": "date_time_inputs",
+      "title": "Wagtail jQuery datetime chooser",
+      "status": "BLOCKED_ENVIRONMENT",
+      "source": "https://github.com/wagtail/wagtail/blob/main/wagtail/admin/widgets/datetime.py",
+      "issue": "https://github.com/wagtail/wagtail/issues/8056",
+      "reason": "No Wagtail/Django environment was installed; upstream decision open.",
+      "next_step": "Pin Wagtail release, install bakerydemo and run shared tasks; check #8056 before proposing work."
+    },
+    {
+      "id": "react-spectrum-datepicker",
+      "component_id": "date_time_inputs",
+      "title": "React Spectrum DatePicker",
+      "status": "CANDIDATE_NOT_INSTALLED",
+      "source": "https://react-spectrum.adobe.com/react-spectrum/DatePicker.html",
+      "issue": "https://github.com/adobe/react-spectrum/issues",
+      "reason": "React/build adapter is out of the initial subset; no local build.",
+      "next_step": "Pin react-spectrum, build isolated adapter, record dependency cost."
+    }
+  ],
+  "upstream_check": {
+    "generated_at": "2026-12-05T18:47:20.254Z",
+    "registry_updated": "2026-12-06",
+    "policy": "Candidates are not installed automatically. Update the manifest, rerun applicable regression tests and preserve prior evidence.",
+    "results": [
+      {
+        "implementation_id": "native-html-date",
+        "package": null,
+        "current": "Browser-native (Baseline: date April 2021; datetime-local October 2021)",
+        "latest": null,
+        "status": "NO_PACKAGE",
+        "candidate": false,
+        "checked_at": "2026-12-05T18:47:16.359Z"
+      },
+      {
+        "implementation_id": "govuk-date-input",
+        "package": "govuk-frontend",
+        "current": "6.6.0",
+        "latest": "6.6.0",
+        "status": "CURRENT",
+        "candidate": false,
+        "checked_at": "2026-12-05T18:47:18.679Z",
+        "note": "No newer release detected."
+      },
+      {
+        "implementation_id": "duet-date-picker",
+        "package": "@duetds/date-picker",
+        "current": "1.4.0",
+        "latest": "1.4.0",
+        "status": "CURRENT",
+        "candidate": false,
+        "checked_at": "2026-12-05T18:47:19.554Z",
+        "note": "No newer release detected."
+      },
+      {
+        "implementation_id": "uswds-date-picker",
+        "package": "@uswds/uswds",
+        "current": "3.14.0",
+        "latest": "3.14.0",
+        "status": "CURRENT",
+        "candidate": false,
+        "checked_at": "2026-12-05T18:47:20.253Z",
+        "note": "No newer release detected."
+      },
+      {
+        "implementation_id": "observatory-lab",
+        "package": null,
+        "current": "local prototype 2026-12-05",
+        "latest": null,
+        "status": "NO_PACKAGE",
+        "candidate": false,
+        "checked_at": "2026-12-05T18:47:20.254Z"
+      }
+    ]
+  }
+}

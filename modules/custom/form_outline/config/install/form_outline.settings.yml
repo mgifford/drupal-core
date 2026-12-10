@@ -1,0 +1,9 @@
+enabled: true
+entity_types:
+  - node
+bundles: []
+form_modes: []
+minimum_sections: 3
+default_state: collapsed
+show_errors: true
+show_bulk_controls: true

@@ -1,0 +1,31 @@
+drupal_keyboard_access.preferences:
+  path: '/admin/keyboard-access/preferences'
+  defaults:
+    _form: '\Drupal\drupal_keyboard_access\Form\PreferencesForm'
+    _title: 'Keyboard preferences'
+  requirements:
+    _permission: 'use experimental keyboard access'
+    _user_is_logged_in: 'TRUE'
+  options:
+    _admin_route: TRUE
+
+drupal_keyboard_access.documentation:
+  path: '/admin/keyboard-access/documentation'
+  defaults:
+    _controller: '\Drupal\drupal_keyboard_access\Controller\DocumentationController::build'
+    _title: 'Keyboard documentation'
+  requirements:
+    _permission: 'use experimental keyboard access'
+    _user_is_logged_in: 'TRUE'
+  options:
+    _admin_route: TRUE
+
+drupal_keyboard_access.site_defaults:
+  path: '/admin/config/user-interface/keyboard-access'
+  defaults:
+    _form: '\Drupal\drupal_keyboard_access\Form\SiteDefaultsForm'
+    _title: 'Keyboard access defaults'
+  requirements:
+    _permission: 'administer keyboard access'
+  options:
+    _admin_route: TRUE

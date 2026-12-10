@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-05T18:51:28.246Z",
+  "page": "reports/experiments/form-outline/index.html",
+  "method": "One headless Chromium run at 1280x1000 and 320x800. File sizes are bytes on disk; resource transfer sizes are the browser Performance API values. The page displays four local evidence screenshots, so document + CSS + JS + images are counted; these are documentation assets, not production UI. Task-completion time, keyboard interaction counts and human navigation errors are NOT_RUN; see PERFORMANCE.md.",
+  "browser": {
+    "version": "159.0.8154.6",
+    "viewport": {
+      "width": 1280,
+      "height": 1000
+    }
+  },
+  "assets": {
+    "html_bytes": 36220,
+    "css_bytes": 20750,
+    "js_bytes": 25946,
+    "total_bytes": 82916
+  },
+  "network_requests": 7,
+  "resource_transfer_bytes": 561419,
+  "initial": {
+    "dom_nodes": 543,
+    "section_count": 14,
+    "outline_links": 14,
+    "page_height": 5962,
+    "metrics": {
+      "init_ms": 0.6000000238418579,
+      "last_build_ms": 0.20000004768371582,
+      "build_count": 2,
+      "outline_links": 14,
+      "section_count": 14
+    },
+    "resources": [
+      {
+        "name": "form-outline.css",
+        "transfer_size": 21050,
+        "decoded_body_size": 20750
+      },
+      {
+        "name": "form-outline.js",
+        "transfer_size": 26246,
+        "decoded_body_size": 25946
+      },
+      {
+        "name": "errors-collapsed.png",
+        "transfer_size": 167404,
+        "decoded_body_size": 167104
+      },
+      {
+        "name": "outline-off.png",
+        "transfer_size": 127396,
+        "decoded_body_size": 127096
+      },
+      {
+        "name": "outline-on.png",
+        "transfer_size": 177667,
+        "decoded_body_size": 177367
+      },
+      {
+        "name": "narrow-320.png",
+        "transfer_size": 41656,
+        "decoded_body_size": 41356
+      }
+    ]
+  },
+  "interaction_proxies": {
+    "scroll_y_after_outline_to_media": 1778,
+    "scroll_y_after_programmatic_alt_text_without_outline": 2028,
+    "build_ms_after_add_component": 0.5,
+    "build_ms_after_remove_component": 0.800000011920929,
+    "outline_links_after_add": 15,
+    "outline_links_after_remove": 14
+  },
+  "axe": {
+    "tags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+      "wcag22a",
+      "wcag22aa",
+      "best-practice"
+    ],
+    "violations": [],
+    "critical_or_serious": []
+  },
+  "narrow_viewport": {
+    "viewport": 320,
+    "scroll_width": 320,
+    "client_width": 320,
+    "overflow": 0
+  },
+  "console_errors": []
+}

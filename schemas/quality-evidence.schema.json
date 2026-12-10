@@ -169,6 +169,9 @@
         "title": { "type": "string" },
         "spec": { "type": ["string", "null"], "description": "Test file and title that ran the scenario." },
         "reproduce": { "type": ["string", "null"], "description": "Command that reruns this scenario." },
+        "task_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{1,120}$", "description": "Optional accessibility task inventory id (config/accessibility/inventory.yml)." },
+        "state_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{1,120}$" }, "description": "Interaction-state ids observed by this scenario." },
+        "evaluation_method": { "enum": ["automated", "manual", "automated+manual"], "description": "How this scenario was evaluated. Automated results are not conformance." },
         "attempts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/attempt" } }
       }
     },

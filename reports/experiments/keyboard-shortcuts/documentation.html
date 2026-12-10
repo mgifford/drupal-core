@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-theme="system" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keyboard documentation | Keyboard access prototype</title>
+  <link rel="stylesheet" href="../form-outline/form-outline.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="shortcuts.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body class="experiment-page" data-page="docs">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="admin-header">
+    <div class="admin-header__inner">
+      <p class="wordmark"><span class="wordmark__drop" aria-hidden="true"></span> Drupal <span class="wordmark__product">Keyboard access</span></p>
+      <p class="prototype-badge">Independent prototype</p>
+    </div>
+  </header>
+  <div class="breadcrumb-bar">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="index.html">Keyboard demo</a></li>
+        <li aria-current="page">Keyboard documentation</li>
+      </ol>
+    </nav>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <div class="page-heading">
+      <div>
+        <h1>Keyboard reference</h1>
+        <p class="page-subtitle">Generated from <code>commands.json</code> and your effective keymap. This page does not maintain a second shortcut table by hand.</p>
+      </div>
+      <p class="prototype-note" role="note">Your personal overrides are read from this browser only. This reference is a prototype, not official Drupal documentation.</p>
+    </div>
+
+    <nav class="content-tabs" aria-label="Experiment pages">
+      <ul>
+        <li><a href="index.html">Demo</a></li>
+        <li><a href="preferences.html">Keyboard preferences</a></li>
+        <li><a href="shortcut-tester.html">Shortcut tester</a></li>
+        <li><a href="documentation.html" aria-current="page">Documentation</a></li>
+      </ul>
+    </nav>
+
+    <p id="shortcut-status" class="demo-status" role="status" aria-live="polite" data-shortcut-status></p>
+
+    <section class="demo-panel no-print" aria-labelledby="docs-controls-heading">
+      <h2 id="docs-controls-heading">Reference controls</h2>
+      <div class="docs-toolbar">
+        <div class="form-item">
+          <label for="docs-scope">Scope</label>
+          <select id="docs-scope">
+            <option value="">All scopes</option>
+            <option value="administration">Administration</option>
+            <option value="form">Form</option>
+            <option value="editing">Editing</option>
+          </select>
+        </div>
+        <div class="form-item form-item--checkbox">
+          <input id="docs-assigned" type="checkbox">
+          <label for="docs-assigned">Only commands with an active binding</label>
+        </div>
+        <button type="button" id="print-docs" class="button">Print this reference</button>
+        <button type="button" id="copy-markdown" class="button">Copy Markdown</button>
+        <button type="button" id="download-markdown" class="button">Download Markdown</button>
+      </div>
+      <p id="docs-count" class="description" role="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="reference-heading">
+      <h2 id="reference-heading">Effective keyboard shortcuts</h2>
+      <p id="docs-summary" class="status-banner"></p>
+      <p class="print-only" id="print-summary"></p>
+      <div class="table-wrap">
+        <table class="docs-table">
+          <caption>Commands, defaults and your effective bindings</caption>
+          <thead>
+            <tr><th scope="col">Command</th><th scope="col">Default</th><th scope="col">Site</th><th scope="col">Your effective binding</th><th scope="col">State</th></tr>
+          </thead>
+          <tbody id="docs-rows"></tbody>
+        </table>
+      </div>
+      <p id="docs-empty" hidden>No commands match these filters.</p>
+    </section>
+
+    <section class="prose-card" aria-labelledby="how-heading">
+      <h2 id="how-heading">How to read this reference</h2>
+      <ul>
+        <li><strong>Default</strong> is the proposed Drupal keymap shipped by the experiment.</li>
+        <li><strong>Site</strong> is an example site-level override. A site can change an optional default or leave it unassigned.</li>
+        <li><strong>Your effective binding</strong> is what runs in this browser. A personal override replaces the inherited binding; disabled means no keyboard binding.</li>
+        <li>Every row has a conventional control and a command palette entry. A missing or disabled shortcut does not remove the function.</li>
+        <li>Known external conflicts are warnings, not a guarantee. Drupal cannot enumerate every browser, operating system, assistive-technology or extension binding.</li>
+      </ul>
+      <p class="print-only">Printed from the Drupal Quality Observatory keyboard access prototype. Verify the date and browser version on the printed page.</p>
+      <p class="no-print"><a href="preferences.html">Change your preferences</a> · <a href="index.html">Return to the demo</a></p>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>Generated keyboard reference. Independent experiment, not official Drupal documentation.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "record_type": "form-outline-runtime-verification",
+  "status": "VERIFIED",
+  "tested_at": "2026-12-07T02:35:31-05:00",
+  "target": {
+    "type": "local DDEV Drupal site",
+    "ddev_project": "drupal-core",
+    "site_url": "https://drupal-core.ddev.site",
+    "drupal_version": "12.0-dev",
+    "drupal_commit": "acdaee16b3f51418513fbc4b24e3391c903c4201",
+    "php_version": "8.5.7",
+    "database": "MariaDB 11.8",
+    "default_theme": "default_admin",
+    "admin_theme": "default_admin",
+    "install_profile": "standard",
+    "database_state_before_install": "empty",
+    "note": "This was the existing local Observatory DDEV project, whose database had no tables. It was installed for this verification; it is not a separate form-outline-demo project."
+  },
+  "recipe": {
+    "path": "fixtures/recipes/form_outline_demo/recipe.yml",
+    "result": "applied",
+    "dependencies_fixed": [
+      "core/recipes/basic_html_format_editor"
+    ],
+    "seed": {
+      "script": "scripts/form-outline/seed-demo.php",
+      "result": "created/updated node 1",
+      "fix": "Drupal 12 FileExists::Replace replaces the removed FileSystemInterface::EXISTS_REPLACE constant"
+    },
+    "route": {
+      "path": "/form-outline-demo-article",
+      "http_status": 200
+    }
+  },
+  "tests": {
+    "command": "FORM_OUTLINE_DRUPAL=1 DRUPAL_BASE_URL=https://drupal-core.ddev.site DRUPAL_TEST_USER=<redacted> DRUPAL_TEST_PASS=<redacted> npx playwright test --config=playwright.experiments.config.ts experiments/form-outline.spec.ts experiments/form-outline-module.spec.ts experiments/form-outline-drupal.spec.ts",
+    "browser": "Chromium headless shell 1255",
+    "result": "22 passed",
+    "breakdown": {
+      "static": "14/14",
+      "module_fixture": "5/5",
+      "drupal_site": "3/3"
+    },
+    "runner_note": "Run from tests/playwright with the nested package (npx playwright). A root 1.59.1 CLI and nested 1.61.1 package produced duplicate-runner errors on 2026-12-09; use the package scripts.",
+    "credentials_note": "The local disposable DDEV site used its default admin credentials. Values are redacted from this public evidence record."
+  },
+  "supporting_checks": {
+    "php_builder": "PASS: 5 sections, including nested, vertical-tab child and numeric render-array key",
+    "static_core_compatibility": "PASS: 17 checks",
+    "recipe_static_consistency": "PASS: 10 config actions, 3 custom fields",
+    "php_lint": "PASS",
+    "js_syntax": "PASS",
+    "axe_static": "0 violations in tested states"
+  },
+  "defects_found_and_fixed": [
+    "FormOutlineBuilder::sectionId() rejected integer render-array keys; changed to string|int and added a regression section.",
+    "Recipe could not resolve basic_html_format_editor relative to fixtures/recipes; changed to core/recipes/basic_html_format_editor.",
+    "Seed script used FileSystemInterface::EXISTS_REPLACE, removed in Drupal 12; changed to FileExists::Replace.",
+    "verify-demo.sh did not explicitly select the DDEV project and used unsupported ddev -p global syntax; now uses ddev describe <project> and ddev exec -p <project>."
+  ],
+  "not_run": [
+    "Drupal 11",
+    "PHPUnit or kernel tests",
+    "Manual NVDA/JAWS/VoiceOver/Dragon/Voice Control",
+    "Human task-time, keyboard-interaction and sustainability study",
+    "Real nested/repeated components such as Paragraphs or Layout Builder"
+  ],
+  "limitations": [
+    "One Drupal 12.0-dev revision and Default Admin only.",
+    "Automated Chromium results are not assistive-technology evidence.",
+    "The verification changed the local drupal-core DDEV site: it now contains Standard profile configuration and synthetic demo content.",
+    "The recipe is a synthetic demonstration, not a production content model."
+  ]
+}

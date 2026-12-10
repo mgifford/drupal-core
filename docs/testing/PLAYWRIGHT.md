@@ -48,6 +48,51 @@ certificate, because DDEV uses a local certificate authority. It only reads
 the HTTP status. `DRUPAL_BASE_URL` must start with `http://` or `https://`.
 `doctor` uses `df` and `curl`, so it targets macOS and Linux.
 
+
+### Use the runner that the specs import
+
+Run the experiment and observatory suites from `tests/playwright` with the
+package's own runner:
+
+```sh
+cd tests/playwright
+npx playwright test --config=playwright.experiments.config.ts
+npx playwright test --config=playwright.observatory.config.ts
+```
+
+Or use the root package scripts (`npm run test:experiments`,
+`npm run test:observatory`). Do not launch `tests/playwright` specs with the
+root `node_modules/@playwright/test/cli.js` when a nested install exists: the
+runner and the imported `@playwright/test` can be different versions, producing
+“did not expect test.describe() to be called here.” This repository has seen
+both 1.59.1 (root) and 1.61.1 (tests/playwright) installed locally.
+
+## Accessibility task infrastructure
+
+The Observatory has a second, site-free Playwright config for task-level
+fixtures:
+
+```sh
+npm run test:observatory
+```
+
+It runs `tests/playwright/observatory/` against the static server and covers
+media insertion, validation recovery, complex-form navigation and the
+date-picker laboratory. It does not need Drupal, Docker or DDEV.
+
+Task definitions and bindings:
+
+```sh
+npm run a11y:inventory   # schema/reference validation
+npm run a11y:coverage    # reports/accessibility-coverage.json + docs/testing/ACCESSIBILITY-COVERAGE.md
+```
+
+`VERIFIED_FIXTURE` is not Drupal evidence. Drupal-site bindings remain
+`IMPLEMENTED_UNVERIFIED`/`NOT_RUN` until run against a pinned site. See
+[ACCESSIBILITY-TASK-INVENTORY.md](ACCESSIBILITY-TASK-INVENTORY.md),
+[ACCESSIBILITY-MANUAL-TESTING.md](ACCESSIBILITY-MANUAL-TESTING.md) and
+[DATE-PICKER-LAB.md](DATE-PICKER-LAB.md).
+
 ## Environment variables
 
 | Variable | Used by | Default |
@@ -80,6 +125,8 @@ From the repository root:
 | `npm run test:list` | lists every Playwright test without running it | no |
 | `npm run test:smoke` | smoke suite (`tests/playwright/tests/smoke/`) | yes |
 | `npm run test:playwright` | every spec under `tests/playwright/tests/` | yes |
+| `npm run test:experiments` | static experiment suites under `reports/experiments/`, including [monitoring-instrument sensitivity](INSTRUMENT-SENSITIVITY.md) | no |
+| `npm run test:observatory` | static accessibility task fixtures under `tests/playwright/observatory/` | no |
 
 `tests/playwright/package.json` also has these commands:
 
@@ -251,6 +298,24 @@ Regression runs never need MCP.
 - In Claude Code, block it with a deny rule in your own settings, for example
   `"permissions": { "deny": ["mcp__playwright__browser_run_code_unsafe"] }`.
 - Never give the MCP browser production or personal credentials.
+
+## Instrument sensitivity
+
+A scenario is only evidence if it can fail for the reason it claims to
+evaluate. `tests/playwright/experiments/instrument-sensitivity.spec.ts` serves
+the Form Outline fixture unmodified and then with one deliberate defect per
+case, and records which detectors catch the defect. It validates the measuring
+instrument, not Drupal. See
+[INSTRUMENT-SENSITIVITY.md](INSTRUMENT-SENSITIVITY.md) for the method, the
+2026-12-09 results and the re-run triggers.
+
+```bash
+npm run test:experiments
+```
+
+The 2026-12-09 pilot found that focus and visibility assertions alone did not
+catch a removed error association. The scenario now also checks the computed
+accessible description.
 
 ## Verification
 

@@ -1,0 +1,10 @@
+interface:
+  version: 0.1.0
+  css:
+    component:
+      css/keyboard-access.css: {}
+  js:
+    js/keyboard-access.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

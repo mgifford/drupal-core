@@ -1,0 +1,40 @@
+{
+  "implementation": "duet-date-picker",
+  "version": "1.4.0",
+  "generated_at": "2026-12-05T18:46:49.097Z",
+  "states": {
+    "value": {
+      "status": "NO_VIOLATIONS",
+      "violations": [],
+      "incomplete": [],
+      "engine": "4.11.4"
+    },
+    "calendar": {
+      "status": "VIOLATIONS",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 8
+        }
+      ],
+      "engine": "4.11.4"
+    }
+  },
+  "known_findings": [
+    {
+      "id": "color-contrast",
+      "note": "Default theme calendar month/year/weekday labels are #afafaf on #ffffff (2.19:1). Upstream repository archived; no local theme override.",
+      "nodes": 1
+    }
+  ],
+  "scroll_width": 1280,
+  "client_width": 1280
+}

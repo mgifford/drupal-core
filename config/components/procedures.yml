@@ -1,0 +1,64 @@
+schema_version: 1
+updated: '2026-12-06'
+description: Shared evaluation procedures referenced by component manifests.
+procedures:
+  - id: keyboard
+    title: Keyboard-only task completion
+    purpose: Establish whether the task can be completed without a pointer.
+    steps:
+      - Start from browser chrome and Tab into the component.
+      - Enter the required value using only the keyboard.
+      - Open and close any picker; use documented arrow/Home/End/Page Up/Page Down/Escape keys.
+      - Trigger and recover from validation.
+      - Record focus after each state change.
+    evidence: [focus records, screenshots, test attachment]
+    limitations: A browser automation pass does not prove a screen-reader or user keyboard experience.
+    human_judgment: true
+  - id: validation
+    title: Error identification and recovery
+    purpose: Establish whether errors are identifiable, associated, reachable and recoverable.
+    steps:
+      - Submit an empty or impossible value.
+      - Record error summary/placement, focus, association and announcement.
+      - Correct the value; verify stale errors clear and work is preserved.
+    evidence: [error markup, focus records, screenshots]
+    limitations: Server-side Drupal validation is not exercised by a static component.
+    human_judgment: true
+  - id: display
+    title: Display preference and reflow
+    purpose: Check representative light/dark/forced-colors/narrow/RTL/text-spacing states.
+    steps:
+      - Apply each configuration in an isolated page.
+      - Check text/control visibility and focus.
+      - Check 320 CSS px reflow and 200%/400% zoom manually where possible.
+    evidence: [screenshots, reflow measurements, axe results with limitations]
+    limitations: Viewport emulation is not browser zoom or platform magnification; forced-colors axe may be inconclusive.
+    human_judgment: false
+  - id: locale
+    title: Locale and format
+    purpose: Check display/entry formats, month names and locale-specific parsing.
+    steps:
+      - Run with at least two locales and document expected format.
+      - Enter localized values and separators; record acceptance/errors.
+    evidence: [screenshots, entered value, stored value]
+    limitations: Requires a real application locale configuration; not tested in this round.
+    human_judgment: true
+  - id: mobile
+    title: Mobile interaction
+    purpose: Observe platform/mobile picker, touch and viewport behavior.
+    steps:
+      - Use a real iOS/Android browser and record the OS picker.
+      - Test touch targets, rotation, zoom and VoiceOver/TalkBack.
+    evidence: [recording, screenshots, AT notes]
+    limitations: Not reproducible from desktop Playwright; NOT_RUN in this round.
+    human_judgment: true
+  - id: manual_at
+    title: Assistive-technology session
+    purpose: Record actual AT output and task success.
+    steps:
+      - Record browser/OS/AT versions, voice/language and keyboard layout.
+      - Complete the task; record announcements, focus, errors and recovery.
+      - Separate observation from inference and mark untested combinations.
+    evidence: [recording, transcript, screenshots, manual evidence template]
+    limitations: No manual AT session exists in this round; automated accessibility trees are not a substitute.
+    human_judgment: true

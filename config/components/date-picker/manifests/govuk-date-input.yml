@@ -1,0 +1,37 @@
+schema_version: 1
+id: govuk-date-input
+component_id: date_time_inputs
+title: GOV.UK Frontend date input
+provenance:
+  kind: extracted_upstream_component
+  project: GOV.UK Frontend
+  repository: https://github.com/alphagov/govuk-frontend
+  package: govuk-frontend
+  release: '6.6.0'
+  commit: 24bde7283766754254275ff27d09e78ff2bfa85d
+  license: MIT
+  tarball: https://registry.npmjs.org/govuk-frontend/-/govuk-frontend-6.6.0.tgz
+  integrity: sha512-xctkWrQvLnvQt7fyjQ3MGX9S0wz0x0RQuLxCeoXF+s8EjGICG81/DYQGKN5qgO+0KVT12UAaRwUsGY6fulRcRg==
+  shasum: 6fe9b666903ad60b49d6d52f43cb841fd211ed9c
+  acquired_at: '2026-12-06'
+dependencies: []
+build:
+  instructions: 'Vendored dist CSS and the official date-input default template; no Nunjucks runtime. See implementations/govuk/SOURCE.md.'
+  artifacts:
+    - reports/components/date-picker/implementations/govuk.html
+    - reports/components/date-picker/implementations/govuk/assets/govuk-frontend.min.css
+    - reports/components/date-picker/implementations/govuk/template-default.html
+  local_modifications:
+    - 'Official template embedded in a static page; required attributes, local status, a minimal real-date validation harness a local [hidden] display rule and skip-link focus styling were added.'
+supported_tasks: [date.enter_and_correct]
+procedures: [keyboard, validation, display, manual_at]
+evidence:
+  - path: reports/components/date-picker/evidence/govuk-date-input/6.6.0/measurements.json
+    status: VERIFIED_BROWSER_PARTIAL
+    note: 'Chromium automation only; no manual AT or non-Chromium result.'
+limitations:
+  - 'The upstream component has no client-side validation; local validation is a harness, not GOV.UK behaviour.'
+  - 'Extracted component, not a complete GOV.UK service; header/navigation are not upstream.'
+  - 'No manual AT or non-Chromium result.'
+upstream_issues:
+  - https://github.com/alphagov/govuk-frontend/issues

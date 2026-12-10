@@ -1,0 +1,8 @@
+name: 'Keyboard Access (experimental)'
+type: module
+description: 'Prototype personal keyboard bindings, command discovery and help for administration.'
+package: Experimental
+core_version_requirement: ^11 || ^12
+dependencies:
+  - drupal:user
+  - drupal:system
