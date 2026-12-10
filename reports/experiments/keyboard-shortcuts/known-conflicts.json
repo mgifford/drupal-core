@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-05",
+  "disclaimer": "This catalogue is partial and attributed. A warning is not proof that a binding will fail; a missing warning is not proof that it will work. Drupal cannot enumerate every browser, operating-system, assistive-technology or extension binding.",
+  "entries": [
+    {
+      "id": "macos-option-shift-letters",
+      "bindings": ["Alt+Shift+K", "Alt+Shift+F", "Alt+Shift+N", "Alt+Shift+H", "Alt+Shift+M", "Alt+Shift+E", "Alt+Shift+O", "Alt+Shift+C", "Alt+Shift+X", "Alt+Shift+P", "Alt+Shift+S", "Alt+Shift+V"],
+      "environment": "macOS, many Latin keyboard layouts",
+      "evidence": "assumption",
+      "confidence": "medium",
+      "note": "Option+Shift plus a letter can produce a character on macOS. The prototype ignores shortcuts while focus is in an editable field; outside fields, the combination may still affect text entry in another application. Not tested on every layout.",
+      "source": "https://support.apple.com/guide/mac-help/use-the-keyboard-viewer-mchlp1015/mac"
+    },
+    {
+      "id": "altgraph-modifier",
+      "bindings": ["Alt+Shift+K", "Alt+Shift+F", "Alt+Shift+N", "Alt+Shift+H", "Alt+Shift+M", "Alt+Shift+E", "Alt+Shift+O", "Alt+Shift+C", "Alt+Shift+X", "Alt+Shift+P", "Alt+Shift+S", "Alt+Shift+V"],
+      "environment": "Windows and Linux, layouts using AltGraph",
+      "evidence": "documented",
+      "confidence": "medium",
+      "note": "Some layouts implement AltGraph with Ctrl+Alt; applications should inspect event.getModifierState('AltGraph') and should not treat AltGraph input as a shortcut.",
+      "source": "https://www.w3.org/TR/uievents-key/#key-algraph"
+    },
+    {
+      "id": "firefox-console",
+      "bindings": ["Ctrl+Shift+K"],
+      "environment": "Firefox",
+      "evidence": "documented",
+      "confidence": "high",
+      "note": "Firefox uses Ctrl+Shift+K for the Web Console on some platforms. Do not use it as a Drupal default.",
+      "source": "https://support.mozilla.org/kb/keyboard-shortcuts-perform-firefox-tasks-quickly"
+    },
+    {
+      "id": "windows-close-window",
+      "bindings": ["Alt+F4"],
+      "environment": "Windows",
+      "evidence": "documented",
+      "confidence": "high",
+      "note": "The operating system intercepts Alt+F4 to close the active window. Applications should not propose it.",
+      "source": "https://support.microsoft.com/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec"
+    },
+    {
+      "id": "macos-command-tab",
+      "bindings": ["Meta+Tab"],
+      "environment": "macOS",
+      "evidence": "documented",
+      "confidence": "high",
+      "note": "The operating system uses Command+Tab for application switching.",
+      "source": "https://support.apple.com/guide/mac-help/use-the-keyboard-viewer-mchlp1015/mac"
+    },
+    {
+      "id": "voiceover-modifier",
+      "bindings": ["Ctrl+Alt+H", "Ctrl+Alt+M", "Ctrl+Alt+K"],
+      "environment": "macOS VoiceOver",
+      "evidence": "documented",
+      "confidence": "high",
+      "note": "VoiceOver uses Control+Option (the VO keys) for many commands. The prototype uses Alt+Shift, but assistive-technology layers can still intercept or alter events.",
+      "source": "https://support.apple.com/guide/voiceover/keyboard-shortcuts-cpvin001/mac"
+    },
+    {
+      "id": "nvda-modifier",
+      "bindings": ["Insert+H", "Insert+M", "Insert+K"],
+      "environment": "NVDA on Windows",
+      "evidence": "documented",
+      "confidence": "high",
+      "note": "NVDA uses Insert or Caps Lock as its modifier. Some users change the modifier. Test the actual configuration.",
+      "source": "https://www.nvaccess.org/files/nvda/documentation/userGuide.html"
+    },
+    {
+      "id": "jaws-virtual-cursor",
+      "bindings": ["H", "K", "M", "F"],
+      "environment": "JAWS virtual cursor",
+      "evidence": "documented",
+      "confidence": "high",
+      "note": "Single-letter keys are navigation commands in the virtual cursor. A Drupal shortcut must not rely on unmodified letters and must behave correctly in focus mode.",
+      "source": "https://support.freedomscientific.com/Content/Documents/Manuals/JAWS/Keystrokes.htm"
+    },
+    {
+      "id": "ckeditor-toolbar",
+      "bindings": ["Alt+F10", "Alt+F11"],
+      "environment": "CKEditor 5",
+      "evidence": "documented",
+      "confidence": "high",
+      "note": "CKEditor 5 uses function-key combinations for toolbar and navigation. Avoid claiming those for Drupal administration.",
+      "source": "https://ckeditor.com/docs/ckeditor5/latest/features/accessibility.html"
+    },
+    {
+      "id": "browser-menu-alt",
+      "bindings": ["Alt", "Alt+E", "Alt+F"],
+      "environment": "Windows and Linux browsers",
+      "evidence": "documented",
+      "confidence": "medium",
+      "note": "Alt alone or Alt plus a letter can open browser menus depending on browser and platform. The experiment uses modifier combinations but cannot guarantee browser behaviour.",
+      "source": "https://webaim.org/techniques/keyboard/accesskey"
+    }
+  ]
+}

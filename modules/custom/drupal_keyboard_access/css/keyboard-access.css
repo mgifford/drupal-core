@@ -1,0 +1,14 @@
+.dka { padding: .5rem 1rem; color: inherit; background: inherit; }
+.dka [hidden] { display: none !important; }
+.dka-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.dka button, .dka input { font: inherit; color: inherit; }
+.dka button { min-block-size: 2.5rem; padding: .4rem .75rem; cursor: pointer; }
+.dka :is(button, a, input):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.dka-dialog { box-sizing: border-box; inline-size: min(42rem, 92vw); max-block-size: 85vh; overflow: auto; padding: 1.25rem; border: 2px solid currentColor; background: Canvas; color: CanvasText; }
+.dka-dialog::backdrop { background: rgb(0 0 0 / 50%); }
+.dka-dialog input { box-sizing: border-box; inline-size: 100%; padding: .5rem; }
+.dka-list { list-style: none; margin: 1rem 0; padding: 0; }
+.dka-list li { border-block-start: 1px solid currentColor; padding: .65rem 0; }
+.dka-description, .dka-key { display: block; margin-block-start: .25rem; overflow-wrap: anywhere; }
+.dka-key { font-size: .9em; }
+@media (forced-colors: active) { .dka-dialog { border-color: CanvasText; } .dka :is(button, a, input):focus-visible { outline-color: Highlight; } }

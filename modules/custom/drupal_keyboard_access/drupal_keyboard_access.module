@@ -1,0 +1,103 @@
+<?php
+
+/**
+ * @file
+ * Development-only administrative keyboard access experiment.
+ */
+
+use Drupal\Core\Url;
+use Drupal\drupal_keyboard_access\Commands;
+use Drupal\drupal_keyboard_access\Keymap;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
+
+/**
+ * Implements hook_theme().
+ */
+function drupal_keyboard_access_theme(): array {
+  return [
+    'drupal_keyboard_access_panel' => [
+      'variables' => [
+        'commands' => [],
+        'enabled' => FALSE,
+        'preferences_url' => NULL,
+        'documentation_url' => NULL,
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_page_top().
+ */
+function drupal_keyboard_access_page_top(array &$page_top): void {
+  $account = \Drupal::currentUser();
+  if (!\Drupal::service('router.admin_context')->isAdminRoute()) {
+    return;
+  }
+  // Also vary the response when the panel is absent.
+  $page_top['#cache']['contexts'][] = 'user.permissions';
+  if (!$account->isAuthenticated() || !$account->hasPermission('use experimental keyboard access')) {
+    return;
+  }
+
+  $site_config = \Drupal::config('drupal_keyboard_access.settings');
+  $site_overrides = $site_config->get('site_overrides') ?? [];
+  $saved = \Drupal::service('user.data')->get('drupal_keyboard_access', $account->id(), 'keymap') ?? [];
+  $enabled = $saved['enabled'] ?? TRUE;
+  $definitions = \Drupal::service('drupal_keyboard_access.registry')->definitions($account);
+  $defaults = Commands::defaults($site_overrides);
+  $effective = Keymap::resolve($defaults, $saved['overrides'] ?? [], $enabled, array_keys($site_overrides));
+  $base = Commands::definitions();
+
+  $commands = [];
+  foreach ($definitions as $id => $definition) {
+    $url = NULL;
+    if (isset($definition['route'])) {
+      try {
+        $target = Url::fromRoute($definition['route'], $definition['route_parameters'] ?? []);
+        if (!$target->access($account)) {
+          continue;
+        }
+        $url = $target->toString();
+      }
+      catch (RouteNotFoundException | MissingMandatoryParametersException | InvalidParameterException) {
+        continue;
+      }
+    }
+    $commands[$id] = [
+      'id' => $id,
+      'label' => $definition['label'],
+      'description' => $definition['description'],
+      'url' => $url,
+      'action' => $definition['action'] ?? NULL,
+      'scope' => $definition['scope'] ?? 'administration',
+      'default' => $base[$id]['default'] ?? NULL,
+      'site' => array_key_exists($id, $site_overrides) ? $site_overrides[$id] : NULL,
+    ] + ($effective[$id] ?? ['binding' => NULL, 'source' => 'default', 'conflict' => FALSE]);
+  }
+
+  $page_top['drupal_keyboard_access'] = [
+    '#theme' => 'drupal_keyboard_access_panel',
+    '#commands' => $commands,
+    '#enabled' => $enabled,
+    '#preferences_url' => Url::fromRoute('drupal_keyboard_access.preferences')->toString(),
+    '#documentation_url' => Url::fromRoute('drupal_keyboard_access.documentation')->toString(),
+    '#attached' => [
+      'library' => ['drupal_keyboard_access/interface'],
+      'drupalSettings' => [
+        'drupalKeyboardAccess' => [
+          'conflicts' => Commands::knownConflicts(),
+          'siteOverrides' => $site_overrides,
+        ],
+      ],
+    ],
+    // Conservative prototype policy: avoid leaking user data or permitted links.
+    // Replace with tested cache metadata/lazy-builder strategy before production.
+    '#cache' => [
+      'contexts' => ['user', 'route', 'languages:language_interface'],
+      'max-age' => 0,
+    ],
+  ];
+}

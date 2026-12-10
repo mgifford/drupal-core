@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:drupal-quality-observatory:schema:accessibility-coverage:0.1.0",
+  "title": "Accessibility task coverage report",
+  "type": "object",
+  "required": ["generated_at", "disclaimer", "tasks_total", "tasks", "components", "gaps"],
+  "properties": {
+    "generated_at": { "type": "string", "format": "date-time" },
+    "inventory_updated": { "type": "string" },
+    "disclaimer": { "type": "string" },
+    "tasks_total": { "type": "integer", "minimum": 0 },
+    "tasks_with_verified_drupal_binding": { "type": "integer", "minimum": 0 },
+    "tasks_with_verified_fixture_binding": { "type": "integer", "minimum": 0 },
+    "tasks_with_verified_manual_binding": { "type": "integer", "minimum": 0 },
+    "status_counts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+    "components_total": { "type": "integer", "minimum": 0 },
+    "components_with_task": { "type": "integer", "minimum": 0 },
+    "stories_linked": { "type": "integer", "minimum": 0 },
+    "tasks": { "type": "array" },
+    "components": { "type": "array" },
+    "gaps": { "type": "array" },
+    "unbound_components": { "type": "array", "items": { "type": "string" } }
+  }
+}

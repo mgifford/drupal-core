@@ -1,0 +1,6 @@
+services:
+  drupal_keyboard_access.registry:
+    class: Drupal\drupal_keyboard_access\CommandRegistry
+    arguments: ['@plugin.manager.menu.link', '@plugin.manager.menu.local_action']
+  drupal_keyboard_access.conflicts:
+    class: Drupal\drupal_keyboard_access\ConflictCatalogue

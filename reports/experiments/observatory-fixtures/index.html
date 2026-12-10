@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="system" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility task fixtures | Observatory</title>
+  <meta name="description" content="Synthetic, reproducible accessibility task fixtures used by the Drupal Quality Observatory. Not Drupal and not conformance claims.">
+  <link rel="stylesheet" href="../form-outline/form-outline.css">
+  <style>
+    main { max-inline-size: 60rem; }
+    .fixture-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-m); margin-block: var(--space-l); }
+    .fixture-card { padding: var(--space-m); border: 1px solid var(--border); background: var(--card-bg); }
+    .fixture-card h2 { margin-block-start: 0; font-size: 1.15rem; }
+    @media (forced-colors: active) { .fixture-card { border: 1px solid CanvasText; } }
+  </style>
+</head>
+<body class="experiment-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="admin-header"><div class="admin-header__inner"><p class="wordmark"><span class="wordmark__drop" aria-hidden="true"></span> Drupal <span class="wordmark__product">Observatory fixtures</span></p><p class="prototype-badge">Synthetic task fixtures</p></div></header>
+  <div class="breadcrumb-bar"><nav aria-label="Breadcrumb"><ol class="breadcrumb"><li><a href="../">Experiments</a></li><li aria-current="page">Accessibility fixtures</li></ol></nav></div>
+  <main id="main" tabindex="-1">
+    <h1>Accessibility task fixtures</h1>
+    <p class="page-subtitle">Reproducible task shapes used by the Observatory's browser tests. Fixture results are not Drupal results and not WCAG conformance claims.</p>
+    <div class="fixture-cards">
+      <article class="fixture-card"><h2>Media insertion</h2><p>Open an existing-image Media Library, insert an asset, provide contextual alternative text, recover from a required-field error, and save.</p><p><a href="media-insert.html">Open the media insertion fixture</a></p></article>
+      <article class="fixture-card"><h2>Validation recovery</h2><p>Trigger a validation summary, locate associated fields, correct them, and save the long Form Outline fixture.</p><p><a href="../form-outline/">Open the Form Outline fixture</a></p></article>
+      <article class="fixture-card"><h2>Date picker laboratory</h2><p>Compare native, segmented and dialog-calendar date entry with keyboard, error and display-preference procedures.</p><p><a href="../date-picker-lab/">Open the date picker laboratory</a></p></article>
+    </div>
+    <p class="description">The task definitions are in <code>config/accessibility/inventory.yml</code>; the coverage report is <a href="../../../docs/testing/ACCESSIBILITY-COVERAGE.md">generated from bindings</a>.</p>
+  </main>
+  <footer class="page-footer"><p>Independent Observatory fixtures. Synthetic content only.</p></footer>
+</body>
+</html>

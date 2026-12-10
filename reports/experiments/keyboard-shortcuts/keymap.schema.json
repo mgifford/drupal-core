@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/drupal-keymap.schema.json",
+  "title": "Personal keyboard keymap",
+  "description": "Conceptual, versioned keymap format for the Drupal keyboard experiment. Unknown command identifiers are retained but inactive.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "enabled", "overrides"],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Increment when the format changes incompatibly."
+    },
+    "enabled": {
+      "type": "boolean",
+      "description": "When false, optional shortcut bindings are inactive but stored overrides are retained."
+    },
+    "overrides": {
+      "type": "object",
+      "description": "Command ID to binding. A string replaces the inherited binding; null disables the keyboard binding.",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9_.-]{1,120}$"
+      },
+      "additionalProperties": {
+        "type": ["string", "null"],
+        "pattern": "^(?:(?:Ctrl|Control|Alt|Shift|Meta|Cmd|Command|Option)\\+)+[A-Za-z0-9]$"
+      }
+    },
+    "platform_overrides": {
+      "type": "object",
+      "description": "Optional future extension: per-platform overrides. Not used by the initial prototype.",
+      "propertyNames": {
+        "enum": ["mac", "windows", "linux"]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "pattern": "^[a-z0-9][a-z0-9_.-]{1,120}$"
+        },
+        "additionalProperties": {
+          "type": ["string", "null"],
+          "pattern": "^(?:(?:Ctrl|Control|Alt|Shift|Meta|Cmd|Command|Option)\\+)+[A-Za-z0-9]$"
+        }
+      }
+    }
+  }
+}

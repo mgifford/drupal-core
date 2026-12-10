@@ -1,0 +1,3 @@
+services:
+  form_outline.builder:
+    class: Drupal\form_outline\FormOutlineBuilder

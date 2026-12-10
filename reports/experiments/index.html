@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drupal quality experiments</title>
+  <meta name="description" content="Independent, accessible prototypes exploring improvements to Drupal authoring and editorial accessibility.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #eef2f8;
+      --card: #ffffff;
+      --text: #232429;
+      --muted: #556173;
+      --border: #c8ced8;
+      --link: #003ecc;
+      --focus: #26a769;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #101722;
+        --card: #1a2331;
+        --text: #e8edf5;
+        --muted: #b6c2d3;
+        --border: #33445e;
+        --link: #8cb8ff;
+        --focus: #68e0a1;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font: 16px/1.5 BlinkMacSystemFont, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-inline-size: 64rem; margin-inline: auto; padding: 2rem 1rem 4rem; }
+    a { color: var(--link); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    h1 { margin-block: 0 .5rem; font-size: clamp(1.7rem, 4vw, 2.2rem); }
+    .lede { max-inline-size: 44rem; color: var(--muted); }
+    .notice { margin-block: 1.5rem; padding: 1rem; border-inline-start: 4px solid var(--link); background: var(--card); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; margin-block-start: 1.5rem; }
+    .card { display: flex; flex-direction: column; padding: 1.25rem; background: var(--card); border: 1px solid var(--border); border-radius: 2px; }
+    .card h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+    .card p { margin: 0 0 1rem; }
+    .card .status { margin-block-start: auto; font-size: .85rem; color: var(--muted); }
+    .card a { font-weight: 700; }
+    footer { margin-block-start: 2rem; color: var(--muted); font-size: .9rem; }
+    @media (forced-colors: active) {
+      .card, .notice { border: 1px solid CanvasText; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Drupal quality experiments</h1>
+    <p class="lede">Independent prototypes that explore authoring and editorial accessibility improvements for Drupal. Each experiment is self-contained, uses synthetic content and is not an official Drupal feature.</p>
+    <p class="notice">These pages publish with the Observatory's reports. They are demonstrations, not conformance claims and not operational Drupal installations.</p>
+
+    <div class="grid">
+      <article class="card">
+        <h2>Cross-project component laboratory</h2>
+        <p>Pinned date/datetime implementations from native HTML, GOV.UK Frontend, Duet, USWDS and the Observatory lab, with shared tasks, procedures, manifests and historical evidence.</p>
+        <p><a href="../components/">Open the component research section</a></p>
+        <p class="status">Status: GOV.UK, Duet and USWDS browser components verified in Chromium; Drupal/Wagtail environments blocked; no manual AT evidence.</p>
+      </article>
+
+      <article class="card">
+        <h2>Form Outline</h2>
+        <p>An accessible table of contents for long content editing forms, inspired by Wagtail's page editor minimap. It shows current-section state and validation error counts, and opens collapsed ancestors when you select a section.</p>
+        <p><a href="form-outline/">Open the Form Outline prototype</a></p>
+        <p class="status">Status: static demonstration verified in Playwright and axe-core; Drupal module and recipe verified on Drupal 12.0-dev; Drupal 11, PHPUnit and manual assistive-technology testing not run.</p>
+      </article>
+
+
+
+      <article class="card">
+        <h2>Accessibility infrastructure fixtures</h2>
+        <p>Task-level fixtures for media insertion, validation recovery and complex-form navigation, plus a date-picker interoperability laboratory. Coverage is generated from explicit task bindings, not from a score.</p>
+        <p><a href="observatory-fixtures/">Open the accessibility task fixtures</a> · <a href="date-picker-lab/">Open the date-picker laboratory</a></p>
+        <p class="status">Status: fixture workflows verified in Playwright; Drupal-site task bindings and manual assistive-technology evidence are not run.</p>
+      </article>
+
+      <article class="card">
+        <h2>Personalized keyboard access</h2>
+        <p>A command registry and per-user keymap for Drupal administration: searchable commands, remappable and disableable defaults, global opt-out, conflict warnings, a shortcut recorder, portable import/export and generated documentation.</p>
+        <p><a href="keyboard-shortcuts/">Open the keyboard access prototype</a></p>
+        <p class="status">Status: static demonstration verified in Playwright and axe-core; the Drupal module and recipe are implemented but not runtime-verified. Manual assistive-technology testing and Drupal PHPUnit were not run.</p>
+      </article>
+
+      <article class="card">
+        <h2>Contextual alternative text</h2>
+        <p>One reusable image, five editorial purposes, and an explicit decision for each occurrence. The prototype separates shared Media Library metadata from contextual text, review status and decorative intent, then exposes the resulting HTML and conceptual JSON.</p>
+        <p><a href="contextual-alt-text/">Open the contextual alternative text prototype</a></p>
+        <p class="status">Status: static demonstration verified in Playwright and axe-core; manual assistive-technology testing not run. Drupal integration is a proposal, not implemented.</p>
+      </article>
+    </div>
+
+    <footer>
+      <p>Part of the <a href="https://github.com/mgifford/drupal-core">Drupal Quality Observatory</a>. <a href="../">All reports</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>

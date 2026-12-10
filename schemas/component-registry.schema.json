@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:drupal-quality-observatory:schema:component-registry:0.1.0",
+  "title": "Cross-project component research registry",
+  "type": "object",
+  "required": ["schema_version", "updated", "components"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "updated": { "type": "string", "format": "date" },
+    "description": { "type": "string" },
+    "components": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "task_ids", "procedures", "implementations", "candidates"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{1,120}$" },
+          "title": { "type": "string" },
+          "task_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "description": { "type": "string" },
+          "procedures": { "type": "array", "items": { "type": "string" } },
+          "implementations": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "candidates": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

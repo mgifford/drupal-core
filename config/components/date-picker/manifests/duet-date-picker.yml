@@ -1,0 +1,37 @@
+schema_version: 1
+id: duet-date-picker
+component_id: date_time_inputs
+title: Duet Date Picker
+provenance:
+  kind: packaged_library
+  project: Duet Date Picker
+  repository: https://github.com/duetds/date-picker
+  package: '@duetds/date-picker'
+  release: '1.4.0'
+  commit: 7ba02314a35d22532f9d15cbf12e2f02070284d8
+  license: MIT
+  tarball: https://registry.npmjs.org/@duetds/date-picker/-/date-picker-1.4.0.tgz
+  integrity: sha512-jx4oSIrZAVsXYLyQGXbEmuo0gEXAqrNIGp3rG8L03XSxFFFca/bTpCj5v6yd48vVWOtAXD8y04S/+flOimra0A==
+  shasum: 4bdbc15aa4b6307b8b156d8d9c5fdf67f6b6783b
+  acquired_at: '2026-12-06'
+dependencies: []
+build:
+  instructions: 'Vendored dist/duet and the default theme CSS; no build. See implementations/duet/SOURCE.md.'
+  artifacts:
+    - reports/components/date-picker/implementations/duet.html
+    - reports/components/date-picker/implementations/duet/assets/duet/duet.esm.js
+    - reports/components/date-picker/implementations/duet/assets/duet.css
+  local_modifications: []
+supported_tasks: [date.enter_and_correct]
+procedures: [keyboard, validation, display, manual_at]
+evidence:
+  - path: reports/components/date-picker/evidence/duet-date-picker/1.4.0/measurements.json
+    status: VERIFIED_BROWSER_PARTIAL
+    note: 'Chromium automation only; no manual AT or non-Chromium result.'
+limitations:
+  - 'Upstream repository is archived (last push 2024-03-19); pinned historical implementation.'
+  - 'Web component/shadow DOM; external label association and AT behavior require manual verification.'
+  - 'No manual AT or non-Chromium result.'
+  - 'Observed 2026-12-06: default theme calendar month/year/weekday labels are 2.19:1 (#afafaf on #ffffff), axe color-contrast on calendar labels. The repository is archived; no local theme override was applied.'
+upstream_issues:
+  - https://github.com/duetds/date-picker/issues

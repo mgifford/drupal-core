@@ -1,0 +1,7 @@
+form_outline.settings:
+  path: '/admin/config/user-interface/form-outline'
+  defaults:
+    _form: '\Drupal\form_outline\Form\FormOutlineSettingsForm'
+    _title: 'Form outline'
+  requirements:
+    _permission: 'administer form outline'

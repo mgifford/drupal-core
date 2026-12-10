@@ -1,0 +1,7 @@
+use experimental keyboard access:
+  title: 'Use experimental keyboard access'
+  description: 'Opt in to the administrative command palette and personal shortcuts prototype.'
+administer keyboard access:
+  title: 'Administer experimental keyboard access'
+  description: 'Configure optional site-level shortcut defaults for the prototype.'
+  restrict access: true

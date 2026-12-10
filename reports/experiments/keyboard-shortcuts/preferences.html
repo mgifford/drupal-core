@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="system" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keyboard preferences | Keyboard access prototype</title>
+  <link rel="stylesheet" href="../form-outline/form-outline.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="shortcuts.js" defer></script>
+  <script src="preferences.js" defer></script>
+</head>
+<body class="experiment-page" data-page="preferences">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="admin-header">
+    <div class="admin-header__inner">
+      <p class="wordmark"><span class="wordmark__drop" aria-hidden="true"></span> Drupal <span class="wordmark__product">Keyboard access</span></p>
+      <p class="prototype-badge">Independent prototype</p>
+    </div>
+  </header>
+  <div class="breadcrumb-bar">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="index.html">Keyboard demo</a></li>
+        <li aria-current="page">Keyboard preferences</li>
+      </ol>
+    </nav>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <div class="page-heading">
+      <div>
+        <h1>Keyboard preferences</h1>
+        <p class="page-subtitle">Personal overrides are applied after site defaults. Your choice wins.</p>
+      </div>
+      <p class="prototype-note" role="note">Preferences are stored in this browser with <code>localStorage</code>. No account, server or third-party request is involved.</p>
+    </div>
+
+    <nav class="content-tabs" aria-label="Experiment pages">
+      <ul>
+        <li><a href="index.html">Demo</a></li>
+        <li><a href="preferences.html" aria-current="page">Keyboard preferences</a></li>
+        <li><a href="shortcut-tester.html">Shortcut tester</a></li>
+        <li><a href="documentation.html">Documentation</a></li>
+      </ul>
+    </nav>
+
+    <p id="shortcut-status" class="demo-status" role="status" aria-live="polite" data-shortcut-status></p>
+
+    <section class="demo-panel" aria-labelledby="global-heading">
+      <h2 id="global-heading">Global settings</h2>
+      <div class="form-item form-item--checkbox">
+        <input type="checkbox" id="global-enabled" checked>
+        <label for="global-enabled">Enable optional Drupal keyboard shortcuts</label>
+      </div>
+      <p class="description">Turning this off does not delete your overrides. Conventional controls and the command palette remain available.</p>
+      <p id="prefs-summary" class="status-banner" role="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="commands-heading">
+      <h2 id="commands-heading">Commands</h2>
+      <div class="prefs-toolbar">
+        <div class="form-item">
+          <label for="prefs-search">Search commands</label>
+          <input id="prefs-search" type="search" placeholder="Name, keyword or description" autocomplete="off">
+        </div>
+        <div class="form-item">
+          <label for="prefs-category">Category</label>
+          <select id="prefs-category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label for="prefs-filter">Show</label>
+          <select id="prefs-filter">
+            <option value="all">All commands</option>
+            <option value="custom">Customized</option>
+            <option value="disabled">Disabled</option>
+            <option value="conflicts">Conflicts</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label for="prefs-count">Result count</label>
+          <output id="prefs-count" for="prefs-search prefs-category prefs-filter">0</output>
+        </div>
+        <button type="button" id="restore-all" class="button">Restore all defaults</button>
+      </div>
+
+      <div id="preference-list" class="preference-list"></div>
+      <p id="prefs-empty" hidden>No commands match these filters.</p>
+    </section>
+
+    <section class="prose-card" aria-labelledby="conflicts-heading">
+      <h2 id="conflicts-heading">Conflicts</h2>
+      <p>Internal conflicts are bindings used by more than one available command in overlapping scopes. The engine does not choose a winner.</p>
+      <ul id="internal-conflicts" class="conflict-list"></ul>
+      <p id="internal-empty" class="description">No internal conflicts in the current keymap.</p>
+
+      <h3>Potential external conflicts</h3>
+      <p>These are attributed warnings from a partial catalogue. They are not proof that a binding will fail, and the absence of a warning is not proof that it will work.</p>
+      <ul id="external-conflicts" class="conflict-list"></ul>
+      <p id="external-empty" class="description">No catalogue entries match the active bindings.</p>
+    </section>
+
+    <section class="prose-card" aria-labelledby="transfer-heading">
+      <h2 id="transfer-heading">Import and export</h2>
+      <p>The format is versioned JSON. Unknown command identifiers are retained but inactive. Executable code is rejected.</p>
+      <div class="form-item">
+        <label for="keymap-data">Keymap JSON</label>
+        <textarea id="keymap-data" class="keymap-output" spellcheck="false" aria-describedby="keymap-help"></textarea>
+        <p id="keymap-help" class="description">Use Export to fill this field, or paste a keymap and choose Import. Nothing is uploaded.</p>
+      </div>
+      <div class="button-row">
+        <button type="button" id="export-keymap" class="button">Export to field</button>
+        <button type="button" id="download-keymap" class="button">Download JSON</button>
+        <button type="button" id="import-keymap" class="button button--primary">Import from field</button>
+        <label class="button" for="keymap-file">Choose file</label>
+        <input id="keymap-file" class="visually-hidden" type="file" accept="application/json,.json">
+      </div>
+      <ul id="import-status" class="conflict-list" aria-live="polite"></ul>
+      <p class="description">Schema: <a href="keymap.schema.json">keymap.schema.json</a>. A personal keymap is not an authorization mechanism and cannot grant access to a command.</p>
+    </section>
+
+    <p><a href="index.html">Return to the demo</a> · <a href="documentation.html">Open generated documentation</a></p>
+  </main>
+
+  <footer class="page-footer">
+    <p>Keyboard preferences prototype. Synthetic data only. Independent experiment, not an official Drupal feature.</p>
+  </footer>
+</body>
+</html>

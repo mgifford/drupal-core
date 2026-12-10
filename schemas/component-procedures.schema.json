@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:drupal-quality-observatory:schema:component-procedures:0.1.0",
+  "title": "Shared component evaluation procedures",
+  "type": "object",
+  "required": ["schema_version", "updated", "procedures"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "updated": { "type": "string", "format": "date" },
+    "description": { "type": "string" },
+    "procedures": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "purpose", "steps", "evidence", "limitations", "human_judgment"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{1,120}$" },
+          "title": { "type": "string" },
+          "purpose": { "type": "string" },
+          "steps": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "evidence": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "limitations": { "type": "string" },
+          "human_judgment": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

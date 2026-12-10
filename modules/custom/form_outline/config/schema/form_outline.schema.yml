@@ -1,0 +1,37 @@
+form_outline.settings:
+  type: config_object
+  label: 'Form outline settings'
+  mapping:
+    enabled:
+      type: boolean
+      label: 'Enable the form outline'
+    entity_types:
+      type: sequence
+      label: 'Applicable entity types'
+      sequence:
+        type: string
+        label: 'Entity type ID'
+    bundles:
+      type: sequence
+      label: 'Applicable bundles'
+      sequence:
+        type: string
+        label: 'Entity type and bundle, for example node:article'
+    form_modes:
+      type: sequence
+      label: 'Applicable form modes'
+      sequence:
+        type: string
+        label: 'Form mode machine name, or default'
+    minimum_sections:
+      type: integer
+      label: 'Minimum number of sections before showing the outline'
+    default_state:
+      type: string
+      label: 'Default section state'
+    show_errors:
+      type: boolean
+      label: 'Show validation error counts'
+    show_bulk_controls:
+      type: boolean
+      label: 'Show bulk expand and collapse controls'

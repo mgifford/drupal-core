@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Date and datetime component laboratory | Drupal Quality Observatory</title>
+  <meta name="description" content="A pinned, cross-project comparison of date and datetime implementations, with shared tasks, procedures and evidence. Not a conformance claim.">
+  <style>
+    :root { color-scheme: light dark; --page:#eef2f8; --card:#fff; --text:#202633; --muted:#566276; --border:#bcc7d7; --link:#003ecc; --focus:#1d7a4f; }
+    @media (prefers-color-scheme: dark) { :root { --page:#101722; --card:#1a2331; --text:#e8edf5; --muted:#bcc8d8; --border:#3b4b63; --link:#8cb8ff; --focus:#68e0a1; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--page); color:var(--text); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .skip-link { position:fixed; inset-block-start:.5rem; inset-inline-start:.5rem; z-index:10; padding:.75rem 1rem; background:#000; color:#fff; transform:translateY(-200%); }
+    .skip-link:focus { transform:translateY(0); }
+    main { max-inline-size: 78rem; margin-inline:auto; padding:2rem 1rem 4rem; }
+    a { color:var(--link); }
+    :focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+    h1 { margin-block:0 .5rem; font-size:clamp(1.8rem,4vw,2.5rem); }
+    h2 { margin-block-start:0; }
+    .lede { max-inline-size:52rem; color:var(--muted); }
+    .notice { margin-block:1.5rem; padding:1rem; border-inline-start:4px solid var(--link); background:var(--card); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(20rem,1fr)); gap:1rem; margin-block:1.5rem; }
+    .impl-card { padding:1.25rem; border:1px solid var(--border); background:var(--card); }
+    .meta,.status { color:var(--muted); font-size:.9rem; }
+    .button { display:inline-block; padding:.55rem .8rem; border:1px solid var(--link); font-weight:700; text-decoration:none; }
+    .table-wrap { overflow-x:auto; margin-block:1rem; }
+    table { inline-size:100%; border-collapse:collapse; background:var(--card); }
+    caption { text-align:start; font-weight:700; padding-block-end:.5rem; }
+    th,td { padding:.55rem; border:1px solid var(--border); text-align:start; vertical-align:top; }
+    thead th { background:color-mix(in srgb, var(--card) 80%, var(--page)); }
+    code { overflow-wrap:anywhere; }
+    .procedures { padding:1rem; border:1px solid var(--border); background:var(--card); }
+    @media (forced-colors:active) { .impl-card,.notice,.procedures,th,td,.button { border:1px solid CanvasText; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <main id="main" tabindex="-1">
+    <h1>Date and datetime component laboratory</h1>
+    <p class="lede">A living, pinned comparison of date and datetime implementations, directly informed by Wagtail’s comparative date-picker research (#12487/#8056). It uses shared tasks and procedures from the accessibility inventory, keeps actual upstream artifacts separate from local adaptations, and preserves evidence per version.</p>
+    <p class="notice"><strong>This is not a conformance claim or a recommendation.</strong> Browser automation cannot establish native-picker or assistive-technology compatibility. Fixture/upstream-component results are labelled separately. Drupal/Wagtail environments are blocked until pinned sites are available.</p>
+
+    <h2>Implementations in this round</h2>
+    <div class="grid"><article class="impl-card" id="native-html-date">
+    <h2>Native HTML date and datetime-local</h2>
+    <p class="meta"><strong>Native browser control</strong> · HTML Living Standard / browser platform · Browser-native (Baseline: date April 2021; datetime-local October 2021) · Platform/browser; no bundled code</p>
+    <p><a class="button" href="../../experiments/date-picker-lab/">Open Native HTML date and datetime-local implementation</a> <a href="https://html.spec.whatwg.org/multipage/input.html#date-state-(type=date)">Upstream</a> · <a href="../../../reports/experiments/date-picker-lab/evidence/measurements.json">Evidence</a></p>
+    <p><strong>Task:</strong> <code>date.enter_and_correct</code></p>
+    <ul><li>Native picker UI and mobile behavior are platform-owned and not observable through DOM automation.</li><li>Displayed format and AT behavior vary by browser/OS/AT pair.</li><li>datetime-local is a local time and can represent ambiguous/non-existent DST instants.</li></ul>
+    <p class="status"><strong>Evidence:</strong> VERIFIED_BROWSER_PARTIAL — Chromium fixture; native picker UI not observed; no AT.</p>
+    <p class="status"><strong>Upstream check:</strong> NO_PACKAGE</p>
+  </article>
+<article class="impl-card" id="govuk-date-input">
+    <h2>GOV.UK Frontend date input</h2>
+    <p class="meta"><strong>Extracted upstream component</strong> · GOV.UK Frontend · 6.6.0<br><code>24bde7283766</code> · MIT</p>
+    <p><a class="button" href="implementations/govuk.html">Open GOV.UK Frontend date input implementation</a> <a href="https://github.com/alphagov/govuk-frontend">Upstream</a> · <a href="../../../reports/components/date-picker/evidence/govuk-date-input/6.6.0/measurements.json">Evidence</a></p>
+    <p><strong>Task:</strong> <code>date.enter_and_correct</code></p>
+    <ul><li>The upstream component has no client-side validation; local validation is a harness, not GOV.UK behaviour.</li><li>Extracted component, not a complete GOV.UK service; header/navigation are not upstream.</li><li>No manual AT or non-Chromium result.</li></ul>
+    <p class="status"><strong>Evidence:</strong> VERIFIED_BROWSER_PARTIAL — Chromium automation only; no manual AT or non-Chromium result.</p>
+    <p class="status"><strong>Upstream check:</strong> CURRENT (6.6.0 → 6.6.0)</p>
+  </article>
+<article class="impl-card" id="duet-date-picker">
+    <h2>Duet Date Picker</h2>
+    <p class="meta"><strong>Packaged library</strong> · Duet Date Picker · 1.4.0<br><code>7ba02314a35d</code> · MIT</p>
+    <p><a class="button" href="implementations/duet.html">Open Duet Date Picker implementation</a> <a href="https://github.com/duetds/date-picker">Upstream</a> · <a href="../../../reports/components/date-picker/evidence/duet-date-picker/1.4.0/measurements.json">Evidence</a></p>
+    <p><strong>Task:</strong> <code>date.enter_and_correct</code></p>
+    <ul><li>Upstream repository is archived (last push 2024-03-19); pinned historical implementation.</li><li>Web component/shadow DOM; external label association and AT behavior require manual verification.</li><li>No manual AT or non-Chromium result.</li><li>Observed 2026-12-06: default theme calendar month/year/weekday labels are 2.19:1 (#afafaf on #ffffff), axe color-contrast on calendar labels. The repository is archived; no local theme override was applied.</li></ul>
+    <p class="status"><strong>Evidence:</strong> VERIFIED_BROWSER_PARTIAL — Chromium automation only; no manual AT or non-Chromium result.</p>
+    <p class="status"><strong>Upstream check:</strong> CURRENT (1.4.0 → 1.4.0)</p>
+  </article>
+<article class="impl-card" id="uswds-date-picker">
+    <h2>USWDS date picker</h2>
+    <p class="meta"><strong>Packaged library</strong> · U.S. Web Design System (USWDS) · 3.14.0 · See LICENSE.md (USWDS)</p>
+    <p><a class="button" href="implementations/uswds.html">Open USWDS date picker implementation</a> <a href="https://github.com/uswds/uswds">Upstream</a> · <a href="../../../reports/components/date-picker/evidence/uswds-date-picker/3.14.0/measurements.json">Evidence</a></p>
+    <p><strong>Task:</strong> <code>date.enter_and_correct</code></p>
+    <ul><li>USWDS uses MM/DD/YYYY display format in this configuration; locale behavior is not tested.</li><li>The bundled JS adds the calendar behavior; no-JS fallback is the text field only.</li><li>No manual AT or non-Chromium result.</li><li>Observed 2026-12-06: calendar day buttons use aria-selected, which is not allowed on a button; axe aria-allowed-attr (critical). Assets were not modified.</li><li>USWDS publishes its own accessibility test status; this Observatory result is independent and limited.</li></ul>
+    <p class="status"><strong>Evidence:</strong> VERIFIED_BROWSER_PARTIAL — Chromium automation only; known aria-allowed-attr finding on calendar day buttons; no AT.</p>
+    <p class="status"><strong>Upstream check:</strong> CURRENT (3.14.0 → 3.14.0)</p>
+  </article>
+<article class="impl-card" id="observatory-lab">
+    <h2>Observatory segmented and dialog-calendar lab</h2>
+    <p class="meta"><strong>Locally adapted implementation</strong> · Drupal Quality Observatory · local prototype 2026-12-05 · Repository prototype; see repository license/terms</p>
+    <p><a class="button" href="../../experiments/date-picker-lab/">Open Observatory segmented and dialog-calendar lab implementation</a> <a href="https://github.com/mgifford/drupal-core">Upstream</a> · <a href="../../../reports/experiments/date-picker-lab/evidence/measurements.json">Evidence</a></p>
+    <p><strong>Task:</strong> <code>date.enter_and_correct</code></p>
+    <ul><li>Conceptual/local demonstration. Do not compare its result as if it were a packaged upstream control.</li><li>No manual AT or non-Chromium result.</li></ul>
+    <p class="status"><strong>Evidence:</strong> VERIFIED_BROWSER_PARTIAL — Chromium fixture only; not an upstream component or Drupal result.</p>
+    <p class="status"><strong>Upstream check:</strong> NO_PACKAGE</p>
+  </article></div>
+
+    <h2>Pinned comparison</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Date-picker implementations, provenance and evidence status</caption>
+        <thead><tr><th scope="col">Implementation</th><th scope="col">Fidelity</th><th scope="col">Release/commit</th><th scope="col">License</th><th scope="col">Evidence</th><th scope="col">Interactive</th></tr></thead>
+        <tbody><tr><th scope="row"><a href="#native-html-date">Native HTML date and datetime-local</a></th><td>Native browser control</td><td>Browser-native (Baseline: date April 2021; datetime-local October 2021)</td><td>Platform/browser; no bundled code</td><td>VERIFIED_BROWSER_PARTIAL</td><td><a href="../../experiments/date-picker-lab/">Open Native HTML date and datetime-local</a></td></tr>
+<tr><th scope="row"><a href="#govuk-date-input">GOV.UK Frontend date input</a></th><td>Extracted upstream component</td><td>6.6.0<br><code>24bde7283766</code></td><td>MIT</td><td>VERIFIED_BROWSER_PARTIAL</td><td><a href="implementations/govuk.html">Open GOV.UK Frontend date input</a></td></tr>
+<tr><th scope="row"><a href="#duet-date-picker">Duet Date Picker</a></th><td>Packaged library</td><td>1.4.0<br><code>7ba02314a35d</code></td><td>MIT</td><td>VERIFIED_BROWSER_PARTIAL</td><td><a href="implementations/duet.html">Open Duet Date Picker</a></td></tr>
+<tr><th scope="row"><a href="#uswds-date-picker">USWDS date picker</a></th><td>Packaged library</td><td>3.14.0</td><td>See LICENSE.md (USWDS)</td><td>VERIFIED_BROWSER_PARTIAL</td><td><a href="implementations/uswds.html">Open USWDS date picker</a></td></tr>
+<tr><th scope="row"><a href="#observatory-lab">Observatory segmented and dialog-calendar lab</a></th><td>Locally adapted implementation</td><td>local prototype 2026-12-05</td><td>Repository prototype; see repository license/terms</td><td>VERIFIED_BROWSER_PARTIAL</td><td><a href="../../experiments/date-picker-lab/">Open Observatory segmented and dialog-calendar lab</a></td></tr></tbody>
+      </table>
+    </div>
+
+    <h2>Shared tasks and procedures</h2>
+    <div class="procedures">
+      <p>Task: <code>date.enter_and_correct</code>. Procedures: <code>keyboard</code>, <code>validation</code>, <code>display</code>, <code>locale</code>, <code>mobile</code>, <code>manual_at</code>.</p>
+      <p><a href="../../../docs/testing/DATE-PICKER-LAB.md">Date-picker procedures</a> · <a href="../../../docs/testing/ACCESSIBILITY-MANUAL-TESTING.md">Manual/AT procedure</a> · <a href="../../../docs/testing/ACCESSIBILITY-TASK-INVENTORY.md">Task inventory</a> · <a href="../../../config/components/procedures.yml">Procedure definitions</a> · <a href="registry.json">Machine-readable registry</a> · <a href="coverage.json">Component coverage JSON</a></p>
+      <p>Contribute evidence without installing the Observatory: use the manual evidence template and include target revision, browser/AT versions, task/state IDs, steps, observed behavior and a recording/screenshot. A submission is not verification until reviewed.</p>
+    </div>
+
+    <h2>Candidates and blocked environments</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Implementations not yet evaluated</caption>
+        <thead><tr><th scope="col">Candidate</th><th scope="col">Status</th><th scope="col">Reason</th><th scope="col">Source</th></tr></thead>
+        <tbody><tr><th scope="row">Drupal Form API datetime element<br><span class="meta">drupal-datetime-element</span></th><td>BLOCKED_ENVIRONMENT</td><td>No Drupal site/PHP runtime was available in this session.</td><td><a href="https://git.drupalcode.org/project/drupal/-/blob/main/core/lib/Drupal/Core/Datetime/Element/Datetime.php">Source</a><br><a href="https://www.drupal.org/project/drupal/issues/3081515">Issue</a></td></tr>
+<tr><th scope="row">Wagtail jQuery datetime chooser<br><span class="meta">wagtail-datetime-widget</span></th><td>BLOCKED_ENVIRONMENT</td><td>No Wagtail/Django environment was installed; upstream decision open.</td><td><a href="https://github.com/wagtail/wagtail/blob/main/wagtail/admin/widgets/datetime.py">Source</a><br><a href="https://github.com/wagtail/wagtail/issues/8056">Issue</a></td></tr>
+<tr><th scope="row">React Spectrum DatePicker<br><span class="meta">react-spectrum-datepicker</span></th><td>CANDIDATE_NOT_INSTALLED</td><td>React/build adapter is out of the initial subset; no local build.</td><td><a href="https://react-spectrum.adobe.com/react-spectrum/DatePicker.html">Source</a><br><a href="https://github.com/adobe/react-spectrum/issues">Issue</a></td></tr></tbody>
+      </table>
+    </div>
+
+    <h2>What to compare</h2>
+    <p>Use the shared tasks for keyboard entry, error recovery, dialog/calendar navigation, focus return, constraints, locale, timezone/DST, forced colors, zoom/reflow and mobile. Record actual AT observations separately from browser automation. Do not infer compatibility from a clean axe result.</p>
+    <p><a href="../../experiments/date-picker-lab/">Open the locally adapted laboratory</a> · <a href="../../experiments/">All experiments</a> · <a href="../../../docs/testing/WAGTAIL-LESSONS.md">Wagtail lessons</a> · <a href="../../../docs/testing/COMPONENT-ROADMAP.md">Component roadmap</a></p>
+  </main>
+</body>
+</html>

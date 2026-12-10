@@ -1,0 +1,254 @@
+/**
+ * Form Outline.
+ *
+ * Scoped to the wrapper created by form_outline.js. It does not restyle
+ * Drupal details, fieldsets, vertical tabs or form validation globally.
+ */
+
+.form-outline-layout {
+  --form-outline-bg: var(--color-bg, Canvas);
+  --form-outline-text: var(--color-text, CanvasText);
+  --form-outline-muted: var(--color-gray-500, #556173);
+  --form-outline-border: var(--color-gray-500, #919297);
+  --form-outline-link: var(--color-link, #003ecc);
+  --form-outline-focus: var(--color-focus, #26a769);
+  --form-outline-error: var(--color-maximumred, #dc2323);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.form-outline-layout > form {
+  order: 1;
+  flex: 1 1 42rem;
+  min-inline-size: 0;
+}
+
+.form-outline-toggle {
+  order: 0;
+  flex: 0 0 100%;
+  min-block-size: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--form-outline-border);
+  border-radius: 2px;
+  background: var(--form-outline-bg);
+  color: var(--form-outline-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.form-outline-nav {
+  order: 2;
+  position: sticky;
+  top: calc(var(--drupal-displace-offset-top, 0px) + 1rem);
+  flex: 0 0 19rem;
+  max-block-size: calc(100vh - var(--drupal-displace-offset-top, 0px) - 2rem);
+  overflow: hidden;
+  border: 1px solid var(--form-outline-border);
+  border-radius: 2px;
+  background: var(--form-outline-bg);
+  color: var(--form-outline-text);
+}
+
+.form-outline-nav[hidden],
+.form-outline-toggle[hidden],
+.form-outline-bulk[hidden],
+.form-outline-error[hidden] {
+  display: none !important;
+}
+
+.form-outline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  border-block-end: 1px solid var(--form-outline-border);
+}
+
+.form-outline-heading {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.form-outline-help {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  color: var(--form-outline-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.form-outline-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0 0.9rem 0.6rem;
+}
+
+.form-outline-button {
+  min-block-size: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--form-outline-border);
+  border-radius: 2px;
+  background: var(--form-outline-bg);
+  color: var(--form-outline-text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form-outline-button--small {
+  font-size: 0.8rem;
+}
+
+.form-outline-button:hover {
+  background: color-mix(in srgb, var(--form-outline-text) 7%, var(--form-outline-bg));
+}
+
+.form-outline-list {
+  max-block-size: calc(100vh - var(--drupal-displace-offset-top, 0px) - 14rem);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.4rem 0.5rem 0.7rem;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.form-outline-list:focus-visible {
+  outline: 3px solid var(--form-outline-focus);
+  outline-offset: -3px;
+}
+
+.form-outline-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.form-outline-list ol {
+  margin-inline-start: 0.65rem;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1px solid var(--form-outline-border);
+}
+
+.form-outline-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  min-block-size: 44px;
+  padding: 0.45rem 0.6rem;
+  border-inline-start: 4px solid transparent;
+  color: var(--form-outline-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.form-outline-link:hover {
+  background: color-mix(in srgb, var(--form-outline-text) 7%, var(--form-outline-bg));
+  color: var(--form-outline-text);
+}
+
+.form-outline-link[aria-current="location"] {
+  border-inline-start-color: var(--form-outline-link);
+  background: color-mix(in srgb, var(--form-outline-link) 9%, var(--form-outline-bg));
+  font-weight: 700;
+}
+
+.form-outline-current-marker {
+  display: none;
+  color: var(--form-outline-link);
+  font-weight: 700;
+}
+
+.form-outline-link[aria-current="location"] .form-outline-current-marker {
+  display: inline;
+}
+
+.form-outline-error-marker {
+  display: none;
+  color: var(--form-outline-error);
+  font-weight: 700;
+}
+
+.form-outline-link.has-error .form-outline-error-marker {
+  display: inline;
+}
+
+.form-outline-error {
+  color: var(--form-outline-error);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.form-outline-button:focus-visible,
+.form-outline-toggle:focus-visible,
+.form-outline-link:focus-visible {
+  outline: 3px solid var(--form-outline-focus);
+  outline-offset: 2px;
+}
+
+[data-form-outline-section] {
+  scroll-margin-block-start: calc(var(--drupal-displace-offset-top, 0px) + 1rem);
+}
+
+@media (max-width: 1100px) {
+  .form-outline-layout {
+    flex-wrap: wrap;
+  }
+
+  .form-outline-nav {
+    order: 0;
+    flex: 1 1 100%;
+    max-block-size: none;
+    position: static;
+  }
+
+  .form-outline-list {
+    max-block-size: 18rem;
+  }
+
+  .form-outline-layout > form {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-outline-layout *,
+  .form-outline-layout *::before,
+  .form-outline-layout *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .form-outline-nav,
+  .form-outline-toggle,
+  .form-outline-button {
+    border: 1px solid CanvasText;
+  }
+
+  .form-outline-link[aria-current="location"] {
+    border-inline-start-color: Highlight;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .form-outline-current-marker {
+    color: Highlight;
+  }
+
+  .form-outline-error,
+  .form-outline-error-marker {
+    color: Mark;
+  }
+}

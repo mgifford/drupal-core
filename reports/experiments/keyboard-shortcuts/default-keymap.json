@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "name": "Proposed Drupal experiment defaults",
+  "note": "Every binding is experimental until evaluated with assistive technology. Commands absent from this map have no default shortcut.",
+  "bindings": {
+    "navigation.command_palette": "Alt+Shift+K",
+    "navigation.search": "Alt+Shift+F",
+    "navigation.toggle": "Alt+Shift+N",
+    "help.shortcuts": "Alt+Shift+H",
+    "navigation.main_content": "Alt+Shift+M",
+    "navigation.content": null,
+    "navigation.media": null,
+    "navigation.modules": null,
+    "navigation.permissions": null,
+    "form.first_error": "Alt+Shift+E",
+    "form.outline_toggle": "Alt+Shift+O",
+    "form.collapse_all": "Alt+Shift+C",
+    "form.expand_all": "Alt+Shift+X",
+    "content.preview": "Alt+Shift+P",
+    "content.save_draft": "Alt+Shift+S",
+    "preferences.open": null,
+    "documentation.open": null
+  }
+}

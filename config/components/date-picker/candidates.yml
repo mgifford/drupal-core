@@ -1,0 +1,27 @@
+schema_version: 1
+updated: '2026-12-06'
+candidates:
+  - id: drupal-datetime-element
+    component_id: date_time_inputs
+    title: Drupal Form API datetime element
+    status: BLOCKED_ENVIRONMENT
+    source: https://git.drupalcode.org/project/drupal/-/blob/main/core/lib/Drupal/Core/Datetime/Element/Datetime.php
+    issue: https://www.drupal.org/project/drupal/issues/3081515
+    reason: 'No Drupal site/PHP runtime was available in this session.'
+    next_step: 'Run against pinned Drupal 11/12 with Default Admin as the primary administrative theme; record theme/module/config and any Claro differences.'
+  - id: wagtail-datetime-widget
+    component_id: date_time_inputs
+    title: Wagtail jQuery datetime chooser
+    status: BLOCKED_ENVIRONMENT
+    source: https://github.com/wagtail/wagtail/blob/main/wagtail/admin/widgets/datetime.py
+    issue: https://github.com/wagtail/wagtail/issues/8056
+    reason: 'No Wagtail/Django environment was installed; upstream decision open.'
+    next_step: 'Pin Wagtail release, install bakerydemo and run shared tasks; check #8056 before proposing work.'
+  - id: react-spectrum-datepicker
+    component_id: date_time_inputs
+    title: React Spectrum DatePicker
+    status: CANDIDATE_NOT_INSTALLED
+    source: https://react-spectrum.adobe.com/react-spectrum/DatePicker.html
+    issue: https://github.com/adobe/react-spectrum/issues
+    reason: 'React/build adapter is out of the initial subset; no local build.'
+    next_step: 'Pin react-spectrum, build isolated adapter, record dependency cost.'

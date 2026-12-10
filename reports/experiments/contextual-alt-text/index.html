@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en" data-theme="system" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contextual alternative text prototype</title>
+  <meta name="description" content="An independent prototype of contextual alternative text for reusable media in Drupal, with explicit review and decorative states.">
+  <link rel="stylesheet" href="../form-outline/form-outline.css">
+  <link rel="stylesheet" href="contextual-alt-text.css">
+  <script src="contextual-alt-text.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="admin-header">
+    <div class="admin-header__inner">
+      <p class="wordmark"><span class="wordmark__drop" aria-hidden="true"></span> Drupal <span class="wordmark__product">Contextual alt text</span></p>
+      <p class="prototype-badge">Independent prototype</p>
+    </div>
+  </header>
+
+  <div class="breadcrumb-bar">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="#main">Home</a></li>
+        <li><a href="#main">Content</a></li>
+        <li aria-current="page">Edit Article</li>
+      </ol>
+    </nav>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <div class="page-heading">
+      <div>
+        <h1>Edit Article: Designing for everyone</h1>
+        <p class="page-subtitle">One reusable image, five editorial purposes, and an explicit decision for each occurrence.</p>
+      </div>
+      <p class="prototype-note" role="note">
+        Independent prototype, not an official Drupal feature. All content is synthetic. No image, text or decision is sent anywhere. Save actions are simulated.
+      </p>
+    </div>
+
+    <nav class="content-tabs" aria-label="Content actions">
+      <ul>
+        <li><a href="#main" aria-current="page">Edit</a></li>
+        <li><a href="#about-prototype">About this prototype</a></li>
+        <li><a href="#research">Research</a></li>
+      </ul>
+    </nav>
+
+    <section class="demo-panel" aria-labelledby="demo-controls-heading">
+      <div class="demo-panel__heading">
+        <h2 id="demo-controls-heading">Demonstration controls</h2>
+        <p id="demo-controls-help">These controls change the prototype only. They never change the shared image or other occurrences.</p>
+      </div>
+      <div class="demo-controls">
+        <div class="control">
+          <input type="checkbox" id="outline-enabled" checked aria-describedby="outline-enabled-help" aria-controls="occurrence-outline">
+          <label for="outline-enabled">Show form outline</label>
+          <p class="control-help" id="outline-enabled-help">Turn this off to compare the page without the outline.</p>
+        </div>
+        <fieldset class="control-group control-group--fieldset">
+          <legend>Preview using</legend>
+          <div class="radio-row">
+            <label><input type="radio" name="preview-source" value="contextual" checked> Contextual occurrence</label>
+            <label><input type="radio" name="preview-source" value="shared"> Shared default</label>
+          </div>
+          <p class="control-help">Shared default simulates a conventional media reference. Contextual occurrence is the proposed model.</p>
+        </fieldset>
+        <fieldset class="control-group control-group--fieldset">
+          <legend>Appearance</legend>
+          <div class="radio-row">
+            <label><input type="radio" name="appearance" value="system" checked> System</label>
+            <label><input type="radio" name="appearance" value="light"> Light</label>
+            <label><input type="radio" name="appearance" value="dark"> Dark</label>
+          </div>
+        </fieldset>
+        <fieldset class="control-group control-group--fieldset">
+          <legend>Reading direction</legend>
+          <div class="radio-row">
+            <label><input type="radio" name="direction" value="ltr" checked> Left to right</label>
+            <label><input type="radio" name="direction" value="rtl"> Right to left</label>
+          </div>
+        </fieldset>
+        <div class="control-group">
+          <h3>Reset</h3>
+          <button type="button" id="reset-demo" class="button button--small">Reset demonstration</button>
+        </div>
+      </div>
+      <p id="demo-status" class="demo-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="workspace" id="workspace">
+      <nav id="occurrence-outline" class="form-outline" aria-labelledby="outline-heading" hidden>
+        <div class="form-outline__header">
+          <h2 id="outline-heading">Form outline</h2>
+          <button type="button" id="outline-hide" class="button button--small">Hide</button>
+        </div>
+        <p class="form-outline__help" id="outline-help">Jump to a section. A review count marks the image occurrence that still needs a decision.</p>
+        <div class="form-outline__scroll" tabindex="0" role="region" aria-labelledby="outline-heading" aria-describedby="outline-help">
+          <ol id="outline-list" class="outline-list"></ol>
+        </div>
+        <p class="form-outline__footer">The outline follows the form order. It is an aid, not a replacement for the form.</p>
+      </nav>
+
+      <form id="alt-demo-form" class="entity-form" novalidate>
+        <details id="section-library" class="form-section" data-outline-section data-outline-label="Media Library" open>
+          <summary><span class="section-title">Media Library</span></summary>
+          <div class="section-content">
+            <p class="description">The same street scene is reused in five contexts. Other assets are here to show that a Media Library holds shared metadata, not one universal text alternative.</p>
+            <div id="media-grid" class="media-grid" role="group" aria-label="Media assets"></div>
+
+            <div class="shared-asset">
+              <h3>Shared asset metadata</h3>
+              <p class="description">This belongs to the asset. It is not a substitute for a review of each occurrence.</p>
+              <dl class="metadata-list">
+                <div><dt>Asset ID</dt><dd id="shared-id">street-001</dd></div>
+                <div><dt>Title</dt><dd id="shared-title">Street scene with cycling lane</dd></div>
+                <div><dt>Dimensions</dt><dd id="shared-dimensions">1200 × 800</dd></div>
+                <div><dt>File size</dt><dd id="shared-size">about 7 KB</dd></div>
+                <div><dt>Attribution</dt><dd id="shared-attribution">Synthetic illustration for this prototype.</dd></div>
+              </dl>
+              <div class="form-item">
+                <label for="shared-default-alt">Shared default alternative text</label>
+                <textarea id="shared-default-alt" rows="3" aria-describedby="shared-default-help"></textarea>
+                <p class="description" id="shared-default-help">This value is inherited by conventional references. Changing it must not silently change a reviewed contextual occurrence.</p>
+              </div>
+              <button type="button" id="save-shared" class="button button--small">Save shared metadata (simulated)</button>
+              <p id="shared-status" class="demo-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </details>
+
+        <details id="section-occurrence" class="form-section" data-outline-section data-outline-label="Selected occurrence" data-outline-focus="occurrence-alt" open>
+          <summary><span class="section-title">Selected occurrence</span><span class="section-error" data-review-error hidden></span></summary>
+          <div class="section-content">
+            <fieldset class="mode-group">
+              <legend>Editorial context</legend>
+              <div id="context-options" class="radio-row">
+                <label><input type="radio" name="context" value="cycling" checked> Cycling infrastructure</label>
+                <label><input type="radio" name="context" value="trees"> Urban forestry</label>
+                <label><input type="radio" name="context" value="pedestrian"> Pedestrian accessibility</label>
+                <label><input type="radio" name="context" value="decorative"> Decorative use</label>
+                <label><input type="radio" name="context" value="functional"> Functional linked image</label>
+              </div>
+            </fieldset>
+
+            <div class="context-excerpt">
+              <h3 id="context-title">Cycling infrastructure</h3>
+              <p id="context-text">The city is adding a protected cycling lane on Market Street. The lane is separated from motor traffic by a row of bollards.</p>
+            </div>
+
+            <figure class="occurrence-preview">
+              <div id="preview-media"></div>
+              <figcaption id="preview-caption">Preview of the selected occurrence.</figcaption>
+            </figure>
+
+            <p id="occurrence-state" class="state-badge" data-state="review">
+              <span class="state-badge__icon" aria-hidden="true">?</span>
+              <span class="state-badge__text">Needs review</span>
+            </p>
+            <p id="state-description" class="state-description">No publishable decision has been made for this occurrence.</p>
+
+            <fieldset class="mode-group">
+              <legend>Alternative text decision</legend>
+              <div class="radio-stack">
+                <label><input type="radio" name="alt-mode" value="review" checked> Needs review</label>
+                <label><input type="radio" name="alt-mode" value="contextual"> Provide contextual alternative text</label>
+                <label><input type="radio" name="alt-mode" value="decorative"> This image is decorative in this context</label>
+              </div>
+              <p id="decorative-note" class="description" hidden>A linked image cannot be decorative when it is the only content of the link. Add a visible link name or provide alternative text.</p>
+            </fieldset>
+
+            <div class="form-item">
+              <label for="occurrence-alt">Contextual alternative text</label>
+              <textarea id="occurrence-alt" rows="4" aria-describedby="occurrence-alt-help occurrence-alt-error"></textarea>
+              <p class="description" id="occurrence-alt-help">Describe the image's purpose in this article. Do not repeat the caption or the surrounding sentence.</p>
+              <p id="occurrence-alt-error" class="field-error" hidden></p>
+            </div>
+
+            <div class="form-item form-item--checkbox">
+              <input type="checkbox" id="reviewed" name="reviewed">
+              <label for="reviewed">I reviewed this image in this context</label>
+            </div>
+
+            <div class="inline-fields">
+              <div class="form-item">
+                <label for="occurrence-language">Content language</label>
+                <select id="occurrence-language">
+                  <option value="en">English (en)</option>
+                  <option value="fr">French (fr)</option>
+                  <option value="ar">Arabic (ar)</option>
+                </select>
+              </div>
+              <div class="form-item">
+                <label for="occurrence-notes">Editorial notes (optional)</label>
+                <input id="occurrence-notes" type="text" placeholder="For example: confirm with the article author">
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button type="button" id="save-occurrence" class="button button--primary">Save occurrence (simulated)</button>
+              <button type="button" id="reset-occurrence" class="button">Reset override</button>
+              <button type="button" id="suggest-alt" class="button">Suggest alternative text (simulated AI)</button>
+            </div>
+            <div id="ai-suggestion" class="ai-suggestion" hidden>
+              <p id="ai-suggestion-text"></p>
+              <div class="button-row">
+                <button type="button" id="apply-suggestion" class="button button--small">Apply suggestion</button>
+                <button type="button" id="dismiss-suggestion" class="button button--small">Dismiss</button>
+              </div>
+              <p class="description">A suggestion is not a review. Applying it does not mark the occurrence as reviewed.</p>
+            </div>
+
+            <div class="shared-compare">
+              <p><strong>Shared default:</strong> <span id="shared-alt-readout">Street scene with a cycling lane, trees, a crossing, buildings and a bus.</span></p>
+              <p class="description">If the Media Library's default changes, reviewed contextual alternatives stay as they are. Use <strong>Preview using: Shared default</strong> to see the conventional behaviour.</p>
+            </div>
+
+            <div class="history">
+              <h3>Change log</h3>
+              <ol id="history-list"></ol>
+              <button type="button" id="undo-change" class="button button--small">Undo last change</button>
+            </div>
+          </div>
+        </details>
+
+        <details id="section-markup" class="form-section" data-outline-section data-outline-label="Markup and data">
+          <summary><span class="section-title">Markup and data</span></summary>
+          <div class="section-content">
+            <p class="description">The inspector shows what this occurrence would publish. The JSON is a conceptual model, not a claim about Drupal's existing entity schema.</p>
+            <div class="data-panels">
+              <div>
+                <h3>Rendered HTML</h3>
+                <pre tabindex="0"><code id="markup-output"></code></pre>
+                <button type="button" id="copy-markup" class="button button--small">Copy HTML</button>
+              </div>
+              <div>
+                <h3>Conceptual JSON</h3>
+                <pre tabindex="0"><code id="json-output"></code></pre>
+                <button type="button" id="copy-json" class="button button--small">Copy JSON</button>
+              </div>
+            </div>
+            <p class="description">A review-required occurrence does not produce publishable <code>&lt;img&gt;</code> markup. It is not silently converted into <code>alt=""</code>.</p>
+          </div>
+        </details>
+
+        <details id="section-checker" class="form-section" data-outline-section data-outline-label="Accessibility checker">
+          <summary><span class="section-title">Accessibility checker</span></summary>
+          <div class="section-content">
+            <p class="description">The checker separates deterministic failures, heuristic warnings and decisions that require a person. A populated <code>alt</code> attribute is not proof that the text is meaningful.</p>
+            <button type="button" id="run-checker" class="button button--small">Run checker</button>
+            <ul id="checker-results" class="checker-list"></ul>
+
+            <details class="checker-examples">
+              <summary>Checker examples and classifications</summary>
+              <div class="table-wrap">
+                <table>
+                  <caption>Example findings and how the checker classifies them</caption>
+                  <thead><tr><th scope="col">Example</th><th scope="col">Classification</th><th scope="col">What the checker may claim</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">No alternative text and no decision</th><td>Deterministic failure</td><td>The occurrence is unresolved.</td></tr>
+                    <tr><th scope="row">Explicitly decorative</th><td>Pass, with recorded intent</td><td>The author made a decision; it is not a claim that the image is unimportant.</td></tr>
+                    <tr><th scope="row">Needs contextual review</th><td>Human review required</td><td>The decision cannot be made from metadata alone.</td></tr>
+                    <tr><th scope="row">Filename such as IMG_2043.jpg</th><td>Heuristic warning</td><td>The text looks like a filename, not a description.</td></tr>
+                    <tr><th scope="row">Description repeats the caption</th><td>Heuristic warning</td><td>The text may be redundant; a person decides.</td></tr>
+                    <tr><th scope="row">Linked image with no link name</th><td>Deterministic failure</td><td>The link has no accessible name.</td></tr>
+                    <tr><th scope="row">Complex chart or diagram</th><td>Human review required</td><td>A short alt may not be enough; a long description may be needed.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <details id="section-interfaces" class="form-section" data-outline-section data-outline-label="Authoring interfaces">
+          <summary><span class="section-title">Authoring interfaces</span></summary>
+          <div class="section-content">
+            <p class="description">This page simulates the model. Only the CKEditor per-occurrence alternative text field is an existing Drupal capability. The other rows are proposals for discussion.</p>
+            <div class="table-wrap">
+              <table>
+                <caption>Where a contextual image decision could live</caption>
+                <thead><tr><th scope="col">Interface</th><th scope="col">Demonstrated capability</th><th scope="col">Status in this prototype</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">CKEditor</th><td>Per-occurrence alternative text and an explicit decorative toggle in the Drupal image dialog, stored with the editor content. Drupal issues #3222757 and #3313616 are closed as fixed for the drupalImage and drupalMedia plugins.</td><td>Existing Drupal capability, simulated here.</td></tr>
+                  <tr><th scope="row">Media reference field</th><td>Contextual override for one field occurrence, including review and decorative states.</td><td>Proposed model; simulated in this page.</td></tr>
+                  <tr><th scope="row">Paragraphs</th><td>Alternative text stored with the individual component, independent of the media asset.</td><td>Proposed model; not implemented.</td></tr>
+                  <tr><th scope="row">Layout Builder</th><td>Contextual metadata for a placed block or component.</td><td>Proposed model; not implemented.</td></tr>
+                  <tr><th scope="row">Canvas</th><td>Accessibility properties on an image component, reviewed with the component.</td><td>Proposed model; not implemented.</td></tr>
+                  <tr><th scope="row">Views</th><td>Repeated images: decorative when the adjacent linked title already provides the name; named when the image is the only link content.</td><td>Proposed model; policy questions remain.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <details id="section-legacy" class="form-section" data-outline-section data-outline-label="Legacy content policies">
+          <summary><span class="section-title">Legacy content policies</span></summary>
+          <div class="section-content">
+            <p class="description">Adopting the model must not require every historical image to be remediated at once. Unknown historical intent is not the same as an explicit decorative decision.</p>
+            <div class="form-item form-item--compact">
+              <label for="legacy-policy">Validation policy</label>
+              <select id="legacy-policy">
+                <option value="advisory">Advisory warnings only</option>
+                <option value="new">Review required for newly inserted images</option>
+                <option value="modified">Review required for modified images</option>
+                <option value="block">Block publication when a decision is unresolved</option>
+              </select>
+            </div>
+            <p id="legacy-effect" class="demo-status">Existing content is unchanged. New and changed images show warnings; publication is not blocked.</p>
+            <div class="table-wrap">
+              <table>
+                <caption>Legacy content states</caption>
+                <thead><tr><th scope="col">Existing state</th><th scope="col">Treatment</th><th scope="col">What is preserved</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Meaningful alternative text</th><td>Keep the text; mark as legacy-reviewed.</td><td>The existing description and content.</td></tr>
+                  <tr><th scope="row">Empty alternative text</th><td>Mark intent as unknown; do not assume decorative.</td><td>The empty value and the content.</td></tr>
+                  <tr><th scope="row">Missing alternative text</th><td>Flag for review; do not invent a description.</td><td>The content and the missing value.</td></tr>
+                  <tr><th scope="row">Inherited shared metadata</th><td>Show the inherited value and its source; allow an override.</td><td>The shared asset and all other occurrences.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="description">Wagtail issue #12596 documents the burden when unrelated edits trigger remediation of historical content. This prototype defaults to advisory and makes stricter policies explicit opt-ins, not universal defaults.</p>
+          </div>
+        </details>
+
+        <details id="section-compare" class="form-section" data-outline-section data-outline-label="Compare workflows">
+          <summary><span class="section-title">Compare workflows</span></summary>
+          <div class="section-content">
+            <div class="workflow-grid">
+              <article class="workflow-card">
+                <h3>Conventional media reference</h3>
+                <p>One shared default description is reused everywhere. It may be accurate for one article and wrong for another.</p>
+                <p class="workflow-status">Current common behaviour</p>
+              </article>
+              <article class="workflow-card">
+                <h3>Drupal CKEditor today</h3>
+                <p>The CKEditor 5 image dialog stores alternative text with the editor content and, in Drupal, offers an explicit decorative toggle for drupalImage and drupalMedia. That is a real per-occurrence capability, but it does not automatically cover media reference fields, Paragraphs, Layout Builder or Canvas.</p>
+                <p class="workflow-status">Existing capability, narrower scope</p>
+              </article>
+              <article class="workflow-card">
+                <h3>Proposed contextual media reference</h3>
+                <p>Every occurrence carries a decision: review required, contextual text, or explicitly decorative. The shared asset remains unchanged.</p>
+                <p class="workflow-status">Proposed model</p>
+              </article>
+            </div>
+            <p><button type="button" id="compare-toggle" class="button button--small">Show the same occurrence with the shared default</button></p>
+          </div>
+        </details>
+
+        <div class="form-actions">
+          <button type="button" id="save-demo" class="button button--primary">Save article (simulated)</button>
+          <p class="form-actions__note">No data is sent. The save button only updates the status message. The image and all five occurrences are synthetic.</p>
+        </div>
+      </form>
+    </div>
+
+    <section id="research" class="prose-card" aria-labelledby="research-heading">
+      <h2 id="research-heading">Research and prior work</h2>
+      <p>This prototype follows Wagtail's work on contextual alternative text and its minimap, and the Drupal issues that discuss per-reference overrides and decorative images.</p>
+      <ul>
+        <li><a href="https://github.com/wagtail/rfcs/blob/main/text/097-alt-text-capabilities.md">Wagtail RFC 97: Alt text capabilities</a></li>
+        <li><a href="https://github.com/wagtail/wagtail/blob/main/wagtail/images/blocks.py">Wagtail ImageBlock implementation</a></li>
+        <li><a href="https://docs.wagtail.org/en/stable/advanced_topics/accessibility_considerations.html">Wagtail accessibility considerations</a></li>
+        <li><a href="https://wagtail.github.io/accessibility/audits/atag/">Wagtail ATAG evaluations</a></li>
+        <li><a href="https://github.com/wagtail/wagtail/issues/12596">Wagtail issue #12596: migration and validation lessons</a></li>
+        <li><a href="https://github.com/thibaudcolas/alt-text-benchmark">Alt text benchmark</a></li>
+        <li><a href="https://www.drupal.org/project/drupal/issues/3023807">Drupal #3023807: Override media fields from the reference field</a></li>
+        <li><a href="https://www.drupal.org/project/drupal/issues/3222757">Drupal #3222757: Image alternative text authoring</a></li>
+        <li><a href="https://www.drupal.org/project/drupal/issues/3313616">Drupal #3313616: Decorative media images in CKEditor</a></li>
+        <li><a href="https://www.drupal.org/project/media_reference_override">Media Reference Override</a> and <a href="https://www.drupal.org/project/decorative_image_widget">Decorative Image Widget</a></li>
+        <li><a href="https://github.com/ckeditor/ckeditor5/issues/20289">CKEditor #20289</a>, <a href="https://github.com/ckeditor/ckeditor5/issues/13844">#13844</a>, <a href="https://github.com/ckeditor/ckeditor5/issues/8115">#8115</a></li>
+        <li><a href="https://www.w3.org/WAI/tutorials/images/decision-tree/">WAI image decision tree</a></li>
+      </ul>
+      <p>Wagtail's accessibility work, particularly by Thibaud Colas and the Wagtail accessibility community, established the case for contextual decisions and for treating decorative images as an explicit author choice rather than an empty field.</p>
+    </section>
+
+    <section id="about-prototype" class="prose-card" aria-labelledby="about-heading">
+      <h2 id="about-heading">About this prototype</h2>
+      <h3>The problem</h3>
+      <p>A media asset can be meaningful in one article, decorative in another, and the only name of a link in a third. A single shared description cannot be correct for every occurrence. Authors need a decision they can see and review, not an empty text field that means three different things.</p>
+      <h3>What the prototype adds</h3>
+      <ul>
+        <li>Three programmatically distinct states: needs review, contextual text provided, and explicitly decorative.</li>
+        <li>Occurrence metadata separate from shared Media Library metadata.</li>
+        <li>A conceptual HTML and JSON model that a developer can inspect.</li>
+        <li>A checker that distinguishes failures, warnings and human-review decisions.</li>
+        <li>A form outline that marks the occurrence needing review and moves focus to its alternative text field.</li>
+        <li>Deterministic policy choices for legacy content, defaulting to advisory.</li>
+      </ul>
+      <h3>What is simulated</h3>
+      <p>Drupal's CKEditor integration already provides per-occurrence alternative text and explicit decorative controls for drupalImage and drupalMedia (#3222757 and #3313616 are closed as fixed). A per-reference override for media fields is still requested in #3023807 and is not assumed here. The Media Library, field override, Paragraphs, Layout Builder, Canvas, Views and checker beyond the CKEditor dialog are simulated interfaces. The JSON is a conceptual model, not Drupal's entity schema.</p>
+      <h3>What has been tested</h3>
+      <p id="tested-status"><strong>Automated checks were run on 5 December 2026.</strong> Playwright passed 17 of 17 scenarios in Chromium. axe-core reported no critical or serious violations in the initial, contextual, decorative, dark and right-to-left states. The 320 CSS pixel viewport has no horizontal overflow.</p>
+      <p><strong>Manual assistive-technology testing is NOT_RUN.</strong> No NVDA, VoiceOver, JAWS, Dragon or Voice Control session has been recorded. Automated and axe-core results do not establish WCAG 2.2 conformance.</p>
+
+      <h3>Resource measurements</h3>
+      <p>One headless Chromium run on 5 December 2026. These are engineering measurements, not a benchmark and not an energy claim.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Contextual alternative text prototype measurements</caption>
+          <thead><tr><th scope="col">Measure</th><th scope="col">Value</th><th scope="col">Method</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">HTML</th><td>about 34 KB</td><td>File size on disk</td></tr>
+            <tr><th scope="row">Shared outline CSS</th><td>about 20 KB</td><td>Reused from the Form Outline experiment</td></tr>
+            <tr><th scope="row">Prototype CSS</th><td>about 8 KB</td><td>File size on disk</td></tr>
+            <tr><th scope="row">JavaScript</th><td>about 41 KB</td><td>File size on disk</td></tr>
+            <tr><th scope="row">SVG illustrations</th><td>about 9 KB</td><td>Three local assets; the street scene is reused in five contexts</td></tr>
+            <tr><th scope="row">Total</th><td>about 113 KB</td><td>HTML, CSS, JavaScript and the three SVGs</td></tr>
+            <tr><th scope="row">DOM nodes</th><td>586</td><td><code>document.querySelectorAll('*').length</code></td></tr>
+            <tr><th scope="row">Outline links</th><td>7</td><td>One per form section</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><a href="evidence/measurements.json">Machine-readable measurements</a> and the <a href="https://github.com/mgifford/drupal-core/blob/main/docs/testing/experiments/contextual-alt-text.feature">shared Gherkin scenarios</a> are available. Human task time, keyboard-interaction counts and navigation errors are not measured here.</p>
+
+      <h3>Evidence screenshots</h3>
+      <div class="evidence-grid">
+        <figure>
+          <a href="evidence/initial-review.png"><img src="evidence/initial-review.png" width="1280" height="1000" alt="The Media Library and shared asset metadata with the Form outline marking the selected occurrence as needing review."></a>
+          <figcaption>The occurrence starts in the needs-review state. The outline shows a review count.</figcaption>
+        </figure>
+        <figure>
+          <a href="evidence/contextual.png"><img src="evidence/contextual.png" width="1280" height="1000" alt="The occurrence with contextual alternative text, a green contextual state badge and the complete review checkbox checked."></a>
+          <figcaption>Contextual text is present and the author has recorded a review.</figcaption>
+        </figure>
+        <figure>
+          <a href="evidence/decorative.png"><img src="evidence/decorative.png" width="1280" height="1000" alt="The decorative occurrence with an explicitly decorative state badge and an empty contextual alternative text field."></a>
+          <figcaption>An explicit decorative decision. The published image would use <code>alt=""</code>.</figcaption>
+        </figure>
+        <figure>
+          <a href="evidence/shared-default.png"><img src="evidence/shared-default.png" width="1280" height="1000" alt="The same occurrence previewed with the shared Media Library default instead of contextual text."></a>
+          <figcaption>Shared-default preview: the same image, the conventional shared description.</figcaption>
+        </figure>
+        <figure>
+          <a href="evidence/checker.png"><img src="evidence/checker.png" width="1280" height="1000" alt="The accessibility checker listing review decisions, a pass for an explicitly decorative occurrence and a warning about a filename used as alternative text."></a>
+          <figcaption>The checker separates human-review decisions, warnings and explicit decisions.</figcaption>
+        </figure>
+        <figure>
+          <a href="evidence/narrow-320.png"><img src="evidence/narrow-320.png" width="320" height="800" alt="The Form outline at a 320 CSS pixel viewport, stacked above the occurrence editor."></a>
+          <figcaption>At 320 CSS pixels the outline stacks above the editor and the page does not scroll horizontally.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Known limitations</h3>
+      <ul>
+        <li>No Drupal backend, field storage, migration or Views/Paragraphs/Layout Builder/Canvas integration is implemented.</li>
+        <li>The JSON is a conceptual model. It is not a Drupal entity schema or a migration plan.</li>
+        <li>The checker is demonstrative. Its heuristics are not calibrated and it does not judge whether text is meaningful.</li>
+        <li>Language selection records a language code; it does not provide translation workflows or translated alternatives.</li>
+        <li>No manual assistive-technology testing has been run. The automated checks do not establish conformance.</li>
+      </ul>
+
+      <h3>Questions for Drupal feedback</h3>
+      <ul>
+        <li>Should the occurrence decision live on the reference field, the media entity, or a separate usage entity?</li>
+        <li>How should Drupal's existing CKEditor alternative text and a generalized override share one model without duplicating storage?</li>
+        <li>Should a linked image be prevented from being decorative when it is the only link content?</li>
+        <li>Which legacy policy should be the default, and who can opt into publication blocking?</li>
+        <li>How should translations of contextual alternative text be managed?</li>
+      </ul>
+      <p>This is an independent prototype in the <a href="https://github.com/mgifford/drupal-core">Drupal Quality Observatory</a>. It is not an official Drupal feature and does not claim WCAG conformance.</p>
+      <p><a href="#main">Back to the editor</a></p>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>Contextual alternative text prototype. Synthetic content only. Independent experiment, not an official Drupal feature.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-theme="system" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Date picker interoperability laboratory | Observatory</title>
+  <meta name="description" content="A reproducible accessibility laboratory for native, segmented and dialog date inputs. Not a conformance claim.">
+  <link rel="stylesheet" href="../form-outline/form-outline.css">
+  <style>
+    .lab-main { max-inline-size: 78rem; }
+    .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--space-l); align-items: start; }
+    .lab-card { padding: var(--space-m); border: 1px solid var(--border); background: var(--card-bg); }
+    .lab-card h2 { margin-block-start: 0; font-size: 1.2rem; }
+    .calendar-dialog { inline-size: min(34rem, 94vw); max-block-size: 90vh; padding: 0; border: 1px solid var(--border-strong); background: var(--card-bg); color: var(--text); }
+    .calendar-dialog::backdrop { background: rgba(8, 15, 28, .55); }
+    .calendar-dialog__header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: var(--space-s) var(--space-m); border-block-end: 1px solid var(--border); background: var(--panel-bg); }
+    .calendar-dialog__header h2 { margin: 0; font-size: 1.1rem; }
+    .calendar-dialog__body { padding: var(--space-m); }
+    .calendar-controls { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-block-end: var(--space-s); }
+    .calendar-controls h3 { margin: 0; font-size: 1rem; }
+    .calendar-table { inline-size: 100%; border-collapse: collapse; table-layout: fixed; }
+    .calendar-table th, .calendar-table td { padding: .15rem; text-align: center; }
+    .calendar-table th { font-size: .8rem; }
+    .calendar-day { inline-size: 100%; min-block-size: 2.5rem; border: 1px solid transparent; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+    .calendar-day:hover { background: var(--panel-bg); }
+    .calendar-day[aria-pressed="true"] { border-color: var(--link); background: var(--panel-bg-strong); font-weight: 700; }
+    .calendar-day[aria-current="date"] { outline: 2px solid var(--link); outline-offset: 1px; }
+    .segmented-fields { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+    .segmented-fields .form-item { margin: 0; }
+    .segmented-fields input { inline-size: 5.5rem; }
+    .lab-note { margin-block: var(--space-s); padding: var(--space-s); border-inline-start: 4px solid var(--link); background: var(--panel-bg); font-size: .9rem; }
+    .lab-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-start: var(--space-s); }
+    @media (max-width: 680px) {
+      .lab-grid { grid-template-columns: minmax(0, 1fr); }
+      .lab-card { min-inline-size: 0; }
+      .calendar-controls { flex-wrap: wrap; }
+      .calendar-day { min-block-size: 2.75rem; }
+    }
+    @media (forced-colors: active) { .lab-card, .calendar-dialog, .calendar-day { border: 1px solid CanvasText; } }
+  </style>
+  <script src="date-picker.js" defer></script>
+</head>
+<body class="experiment-page" data-page="date-picker-lab">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="admin-header"><div class="admin-header__inner"><p class="wordmark"><span class="wordmark__drop" aria-hidden="true"></span> Drupal <span class="wordmark__product">Date picker lab</span></p><p class="prototype-badge">Synthetic component lab</p></div></header>
+  <div class="breadcrumb-bar"><nav aria-label="Breadcrumb"><ol class="breadcrumb"><li><a href="../">Experiments</a></li><li><a href="../observatory-fixtures/">Accessibility fixtures</a></li><li aria-current="page">Date picker lab</li></ol></nav></div>
+  <main id="main" tabindex="-1" class="lab-main">
+    <div class="page-heading">
+      <div><h1>Date picker interoperability laboratory</h1><p class="page-subtitle">A reproducible place to compare native, segmented and modal calendar inputs under keyboard, display and assistive-technology procedures.</p></div>
+      <p class="prototype-note" role="note">This is not a Drupal date widget and not a recommendation. It is a controlled fixture for evidence. The native browser picker is owned by the platform and may not be observable through Playwright or DOM scanners.</p>
+    </div>
+    <nav class="content-tabs" aria-label="Fixture pages"><ul><li><a href="../observatory-fixtures/media-insert.html">Media insertion</a></li><li><a href="../form-outline/">Validation</a></li><li><a href="index.html" aria-current="page">Date picker lab</a></li></ul></nav>
+    <p id="lab-status" class="demo-status" role="status" aria-live="polite"></p>
+
+    <section id="lab-error-summary" class="error-summary" tabindex="-1" aria-labelledby="lab-error-heading" hidden>
+      <h2 id="lab-error-heading">Errors need attention</h2>
+      <ul id="lab-error-list"></ul>
+    </section>
+
+    <div class="lab-grid">
+      <section class="lab-card" aria-labelledby="native-heading">
+        <h2 id="native-heading">Native date input</h2>
+        <p id="native-help">Enter a date of birth. Native constraint validation and the platform picker apply. The browser's calendar popup is not styled or observed by this fixture.</p>
+        <div class="form-item">
+          <label for="native-date">Date of birth</label>
+          <input id="native-date" name="native_date" type="date" min="1900-01-01" max="2050-12-31" aria-describedby="native-help native-error">
+          <p id="native-error" class="field-error" hidden></p>
+        </div>
+        <div class="lab-actions"><button type="button" id="validate-native" class="button">Check native date</button></div>
+      </section>
+
+      <section class="lab-card" aria-labelledby="datetime-heading">
+        <h2 id="datetime-heading">Native datetime-local</h2>
+        <p id="datetime-help">Schedule a future publication time. This is a local time, not a timezone-aware instant.</p>
+        <div class="form-item">
+          <label for="schedule-date">Publication date and time</label>
+          <input id="schedule-date" name="schedule_date" type="datetime-local" min="2026-12-05T00:00" max="2027-12-31T23:59" aria-describedby="datetime-help schedule-error">
+          <p id="schedule-error" class="field-error" hidden></p>
+        </div>
+        <div class="lab-actions"><button type="button" id="validate-schedule" class="button">Check schedule</button></div>
+      </section>
+
+      <section class="lab-card" aria-labelledby="segmented-heading">
+        <h2 id="segmented-heading">Segmented date input</h2>
+        <fieldset id="segmented-fieldset" aria-describedby="segmented-help segmented-error">
+          <legend>Date of birth</legend>
+          <p id="segmented-help" class="description">Day, month and year. Do not auto-tab between fields.</p>
+          <div class="segmented-fields">
+            <div class="form-item"><label for="seg-day">Day</label><input id="seg-day" name="seg_day" type="text" inputmode="numeric" autocomplete="bday-day" maxlength="2" aria-describedby="segmented-help segmented-error"></div>
+            <div class="form-item"><label for="seg-month">Month</label><input id="seg-month" name="seg_month" type="text" inputmode="numeric" autocomplete="bday-month" maxlength="2" aria-describedby="segmented-help segmented-error"></div>
+            <div class="form-item"><label for="seg-year">Year</label><input id="seg-year" name="seg_year" type="text" inputmode="numeric" autocomplete="bday-year" maxlength="4" aria-describedby="segmented-help segmented-error"></div>
+          </div>
+          <p id="segmented-error" class="field-error" hidden></p>
+        </fieldset>
+        <div class="lab-actions"><button type="button" id="validate-segmented" class="button">Check segmented date</button></div>
+      </section>
+
+      <section class="lab-card" aria-labelledby="calendar-heading">
+        <h2 id="calendar-heading">Dialog calendar</h2>
+        <p id="calendar-input-help">Type YYYY-MM-DD or open the calendar. The calendar exposes a keyboard grid and returns focus to the trigger.</p>
+        <div class="form-item">
+          <label for="course-date">Course date</label>
+          <input id="course-date" name="course_date" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" autocomplete="off" aria-describedby="calendar-input-help course-error">
+          <p id="course-error" class="field-error" hidden></p>
+        </div>
+        <div class="lab-actions">
+          <button type="button" id="open-calendar" class="button button--primary" aria-haspopup="dialog" aria-controls="calendar-dialog">Choose date</button>
+          <button type="button" id="validate-course" class="button">Check course date</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="lab-note" aria-labelledby="limits-heading">
+      <h2 id="limits-heading">What this laboratory can and cannot establish</h2>
+      <p>It can establish keyboard entry, focus, error association, disclosure, reflow, forced-colors rendering and the fixture's own behaviour. It cannot establish how a browser's native picker is announced, how a mobile OS picker behaves, or how Drupal's Form API renders a datetime element. Those require real browser/AT sessions and a pinned Drupal site. See <a href="README.md">the lab README</a>, <a href="../../components/date-picker/">the cross-project comparison</a> and <a href="../../../docs/testing/DATE-PICKER-LAB.md">the procedures</a>.</p>
+    </section>
+  </main>
+
+  <dialog id="calendar-dialog" class="calendar-dialog" aria-labelledby="calendar-dialog-heading">
+    <div class="calendar-dialog__header">
+      <h2 id="calendar-dialog-heading">Choose a course date</h2>
+      <button type="button" id="close-calendar" class="button button--small">Close</button>
+    </div>
+    <div class="calendar-dialog__body">
+      <p id="calendar-help">Use Left and Right for adjacent days, Up and Down for the same weekday, Home/End for the week, Page Up/Page Down for months, Enter to select, Escape to close.</p>
+      <div class="calendar-controls">
+        <button type="button" id="previous-month" class="button button--small">Previous month</button>
+        <h3 id="calendar-month" aria-live="polite">December 2026</h3>
+        <button type="button" id="next-month" class="button button--small">Next month</button>
+      </div>
+      <table id="calendar-grid" class="calendar-table" role="grid" aria-labelledby="calendar-month" aria-describedby="calendar-help">
+        <thead><tr><th scope="col">Sun</th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th></tr></thead>
+        <tbody id="calendar-body"></tbody>
+      </table>
+      <p id="calendar-status" class="description" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <footer class="page-footer"><p>Date picker interoperability laboratory. Synthetic fixture; not a conformance claim.</p></footer>
+</body>
+</html>

@@ -1,0 +1,590 @@
+{
+  "generated_at": "2026-12-05T18:30:50.931Z",
+  "inventory_updated": "2026-12-05",
+  "disclaimer": "Coverage is not accessibility conformance. Fixture runs do not establish Drupal behaviour. A task with a fixture binding and no Drupal/manual binding is a Drupal gap.",
+  "tasks_total": 4,
+  "tasks_with_verified_drupal_binding": 0,
+  "tasks_with_verified_fixture_binding": 4,
+  "tasks_with_verified_manual_binding": 0,
+  "status_counts": {
+    "VERIFIED": 0,
+    "VERIFIED_FIXTURE": 4,
+    "IMPLEMENTED_UNVERIFIED": 1,
+    "NOT_RUN": 0,
+    "SKIPPED": 0,
+    "INCONCLUSIVE": 0,
+    "FAIL": 0
+  },
+  "components_total": 18,
+  "components_with_task": 9,
+  "stories_linked": 9,
+  "states_total": 23,
+  "states_observed": 23,
+  "method_counts": {
+    "automated": 5
+  },
+  "browser_counts": {
+    "chromium": 5
+  },
+  "assistive_technology_counts": {},
+  "display_profile_counts": {
+    "dark": 1,
+    "forced-colors": 1,
+    "light": 5,
+    "narrow": 1,
+    "rtl": 1,
+    "text-spacing": 1
+  },
+  "standards": {
+    "wcag": {
+      "1.1.1": 1,
+      "1.3.1": 1,
+      "1.4.10": 1,
+      "2.1.1": 3,
+      "2.1.2": 1,
+      "2.4.1": 1,
+      "2.4.3": 4,
+      "2.4.7": 1,
+      "3.3.1": 3,
+      "3.3.3": 1,
+      "4.1.2": 1,
+      "4.1.3": 1
+    },
+    "atag": {
+      "B.2.3": 1
+    }
+  },
+  "tasks": [
+    {
+      "id": "media.insert_existing_image",
+      "title": "Insert an existing image into an article",
+      "story_ids": [
+        "2.4",
+        "5.1",
+        "5.7"
+      ],
+      "components": [
+        "media_library",
+        "dialogs",
+        "text_inputs",
+        "validation_summary",
+        "status_messages"
+      ],
+      "references": {
+        "wcag": [
+          "1.1.1",
+          "2.1.1",
+          "2.4.3",
+          "3.3.1",
+          "4.1.2"
+        ],
+        "atag": [
+          "B.2.3"
+        ]
+      },
+      "states": [
+        "editor_initial",
+        "media_library_open",
+        "asset_selected",
+        "image_inserted",
+        "alt_required_error",
+        "alt_corrected",
+        "article_saved"
+      ],
+      "observed_states": [
+        "editor_initial",
+        "media_library_open",
+        "asset_selected",
+        "image_inserted",
+        "alt_required_error",
+        "alt_corrected",
+        "article_saved"
+      ],
+      "missing_states": [],
+      "bindings": [
+        {
+          "target_id": "observatory-fixture",
+          "target_kind": "static_fixture",
+          "runner": "playwright",
+          "method": "automated",
+          "status": "VERIFIED_FIXTURE",
+          "spec": "tests/playwright/observatory/media-insert.spec.ts",
+          "test_title": "inserts an existing image and recovers from missing alt text",
+          "states": [
+            "editor_initial",
+            "media_library_open",
+            "asset_selected",
+            "image_inserted",
+            "alt_required_error",
+            "alt_corrected",
+            "article_saved"
+          ],
+          "browser": "chromium",
+          "assistive_technology": [],
+          "display_profiles": [
+            "light"
+          ],
+          "notes": "Synthetic fixture only; not Drupal Media Library."
+        }
+      ],
+      "verified_drupal": false,
+      "verified_fixture": true,
+      "verified_manual": false
+    },
+    {
+      "id": "form.recover_from_validation_error",
+      "title": "Trigger and recover from a form validation error",
+      "story_ids": [
+        "2.2",
+        "3.2",
+        "10.4"
+      ],
+      "components": [
+        "text_inputs",
+        "textareas",
+        "validation_summary",
+        "details_disclosure",
+        "status_messages"
+      ],
+      "references": {
+        "wcag": [
+          "2.4.3",
+          "3.3.1",
+          "3.3.3",
+          "4.1.3"
+        ],
+        "atag": []
+      },
+      "states": [
+        "editor_initial",
+        "error_triggered",
+        "error_summary_visible",
+        "field_corrected",
+        "saved"
+      ],
+      "observed_states": [
+        "editor_initial",
+        "error_triggered",
+        "error_summary_visible",
+        "field_corrected",
+        "saved"
+      ],
+      "missing_states": [],
+      "bindings": [
+        {
+          "target_id": "observatory-fixture",
+          "target_kind": "static_fixture",
+          "runner": "playwright",
+          "method": "automated",
+          "status": "VERIFIED_FIXTURE",
+          "spec": "tests/playwright/observatory/validation-recovery.spec.ts",
+          "test_title": "recovers from a required-field error without losing content",
+          "states": [
+            "editor_initial",
+            "error_triggered",
+            "error_summary_visible",
+            "field_corrected",
+            "saved"
+          ],
+          "browser": "chromium",
+          "assistive_technology": [],
+          "display_profiles": [
+            "light"
+          ],
+          "notes": "Synthetic form-outline fixture; not Drupal Form API."
+        }
+      ],
+      "verified_drupal": false,
+      "verified_fixture": true,
+      "verified_manual": false
+    },
+    {
+      "id": "form.navigate_complex_form",
+      "title": "Navigate and complete a complex administrative form",
+      "story_ids": [
+        "2.1",
+        "10.7"
+      ],
+      "components": [
+        "details_disclosure",
+        "checkbox_switch",
+        "validation_summary",
+        "status_messages",
+        "text_inputs"
+      ],
+      "references": {
+        "wcag": [
+          "2.1.1",
+          "2.1.2",
+          "2.4.1",
+          "2.4.3",
+          "2.4.7"
+        ],
+        "atag": []
+      },
+      "states": [
+        "editor_initial",
+        "outline_used",
+        "section_open",
+        "errors_present",
+        "saved"
+      ],
+      "observed_states": [
+        "editor_initial",
+        "outline_used",
+        "section_open",
+        "errors_present",
+        "saved"
+      ],
+      "missing_states": [],
+      "bindings": [
+        {
+          "target_id": "observatory-fixture",
+          "target_kind": "static_fixture",
+          "runner": "playwright",
+          "method": "automated",
+          "status": "VERIFIED_FIXTURE",
+          "spec": "tests/playwright/observatory/complex-form.spec.ts",
+          "test_title": "uses the outline to complete a complex form",
+          "states": [
+            "editor_initial",
+            "outline_used",
+            "section_open",
+            "errors_present",
+            "saved"
+          ],
+          "browser": "chromium",
+          "assistive_technology": [],
+          "display_profiles": [
+            "light"
+          ],
+          "notes": "Synthetic form-outline fixture; not a Drupal vertical-tab/form workflow."
+        },
+        {
+          "target_id": "drupal-core-site",
+          "target_kind": "drupal",
+          "runner": "existing-smoke",
+          "method": "automated",
+          "status": "IMPLEMENTED_UNVERIFIED",
+          "spec": "tests/playwright/tests/smoke/editor.spec.ts",
+          "test_title": "can create, reopen and delete a basic page",
+          "states": [],
+          "browser": "chromium",
+          "assistive_technology": [],
+          "display_profiles": [
+            "light"
+          ],
+          "notes": "Existing smoke task is adjacent, not a complete complex-form task; no site was available in this session."
+        }
+      ],
+      "verified_drupal": false,
+      "verified_fixture": true,
+      "verified_manual": false
+    },
+    {
+      "id": "date.enter_and_correct",
+      "title": "Enter, validate and correct a date",
+      "story_ids": [
+        "2.5",
+        "3.2"
+      ],
+      "components": [
+        "date_time_inputs",
+        "dialogs",
+        "validation_summary",
+        "status_messages"
+      ],
+      "references": {
+        "wcag": [
+          "1.3.1",
+          "1.4.10",
+          "2.1.1",
+          "2.4.3",
+          "3.3.1"
+        ],
+        "atag": []
+      },
+      "states": [
+        "native_initial",
+        "native_corrected",
+        "segmented_error",
+        "calendar_open",
+        "date_selected",
+        "saved"
+      ],
+      "observed_states": [
+        "native_initial",
+        "native_corrected",
+        "segmented_error",
+        "calendar_open",
+        "date_selected",
+        "saved"
+      ],
+      "missing_states": [],
+      "bindings": [
+        {
+          "target_id": "date-picker-lab",
+          "target_kind": "static_fixture",
+          "runner": "playwright",
+          "method": "automated",
+          "status": "VERIFIED_FIXTURE",
+          "spec": "tests/playwright/observatory/date-picker.spec.ts",
+          "test_title": "enters, corrects and selects a date with the keyboard",
+          "states": [
+            "native_initial",
+            "native_corrected",
+            "segmented_error",
+            "calendar_open",
+            "date_selected",
+            "saved"
+          ],
+          "browser": "chromium",
+          "assistive_technology": [],
+          "display_profiles": [
+            "light",
+            "dark",
+            "forced-colors",
+            "narrow",
+            "rtl",
+            "text-spacing"
+          ],
+          "notes": "Laboratory fixtures; not a comparison of installed third-party controls."
+        }
+      ],
+      "verified_drupal": false,
+      "verified_fixture": true,
+      "verified_manual": false
+    }
+  ],
+  "components": [
+    {
+      "id": "date_time_inputs",
+      "name": "Date and datetime inputs",
+      "task_ids": [
+        "date.enter_and_correct"
+      ],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [
+        "date.enter_and_correct"
+      ],
+      "notes": "Native browser calendar popups may not be observable through Playwright or DOM scanners."
+    },
+    {
+      "id": "text_inputs",
+      "name": "Text inputs",
+      "task_ids": [
+        "media.insert_existing_image",
+        "form.recover_from_validation_error",
+        "form.navigate_complex_form"
+      ],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [
+        "media.insert_existing_image",
+        "form.recover_from_validation_error",
+        "form.navigate_complex_form"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "textareas",
+      "name": "Textareas",
+      "task_ids": [
+        "form.recover_from_validation_error"
+      ],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [
+        "form.recover_from_validation_error"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "select_controls",
+      "name": "Select controls",
+      "task_ids": [],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [],
+      "notes": ""
+    },
+    {
+      "id": "autocomplete",
+      "name": "Autocomplete",
+      "task_ids": [],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [],
+      "notes": "Requires a running Drupal site; not in the first fixture milestone."
+    },
+    {
+      "id": "checkbox_switch",
+      "name": "Checkboxes and switches",
+      "task_ids": [
+        "form.navigate_complex_form"
+      ],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [
+        "form.navigate_complex_form"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "radio_group",
+      "name": "Radio groups",
+      "task_ids": [],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [],
+      "notes": ""
+    },
+    {
+      "id": "details_disclosure",
+      "name": "Details and disclosure controls",
+      "task_ids": [
+        "form.recover_from_validation_error",
+        "form.navigate_complex_form"
+      ],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [
+        "form.recover_from_validation_error",
+        "form.navigate_complex_form"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "vertical_tabs",
+      "name": "Vertical tabs",
+      "task_ids": [],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [],
+      "notes": ""
+    },
+    {
+      "id": "dialogs",
+      "name": "Dialogs",
+      "task_ids": [
+        "media.insert_existing_image",
+        "date.enter_and_correct"
+      ],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [
+        "media.insert_existing_image",
+        "date.enter_and_correct"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "tables",
+      "name": "Tables",
+      "task_ids": [],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [],
+      "notes": ""
+    },
+    {
+      "id": "drag_drop",
+      "name": "Drag-and-drop interfaces",
+      "task_ids": [],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [],
+      "notes": "Requires a non-drag keyboard alternative; not exercised in the first fixture milestone."
+    },
+    {
+      "id": "rich_text",
+      "name": "Rich-text editing controls",
+      "task_ids": [],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [],
+      "notes": "Requires a running Drupal site and CKEditor 5; native fixture textarea is not equivalent."
+    },
+    {
+      "id": "media_library",
+      "name": "Media selection",
+      "task_ids": [
+        "media.insert_existing_image"
+      ],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [
+        "media.insert_existing_image"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "file_upload",
+      "name": "File uploads",
+      "task_ids": [],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [],
+      "notes": ""
+    },
+    {
+      "id": "validation_summary",
+      "name": "Validation summaries",
+      "task_ids": [
+        "media.insert_existing_image",
+        "form.recover_from_validation_error",
+        "form.navigate_complex_form",
+        "date.enter_and_correct"
+      ],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [
+        "media.insert_existing_image",
+        "form.recover_from_validation_error",
+        "form.navigate_complex_form",
+        "date.enter_and_correct"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "status_messages",
+      "name": "Status messages",
+      "task_ids": [
+        "media.insert_existing_image",
+        "form.recover_from_validation_error",
+        "form.navigate_complex_form",
+        "date.enter_and_correct"
+      ],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [
+        "media.insert_existing_image",
+        "form.recover_from_validation_error",
+        "form.navigate_complex_form",
+        "date.enter_and_correct"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "pagination",
+      "name": "Pagination",
+      "task_ids": [],
+      "verified_drupal_tasks": [],
+      "verified_fixture_tasks": [],
+      "notes": ""
+    }
+  ],
+  "gaps": [
+    {
+      "task_id": "media.insert_existing_image",
+      "reason": "Fixture verified only; Drupal target not run."
+    },
+    {
+      "task_id": "form.recover_from_validation_error",
+      "reason": "Fixture verified only; Drupal target not run."
+    },
+    {
+      "task_id": "form.navigate_complex_form",
+      "reason": "Fixture verified only; Drupal target not run."
+    },
+    {
+      "task_id": "date.enter_and_correct",
+      "reason": "Fixture verified only; Drupal target not run."
+    }
+  ],
+  "unbound_components": [
+    "select_controls",
+    "autocomplete",
+    "radio_group",
+    "vertical_tabs",
+    "tables",
+    "drag_drop",
+    "rich_text",
+    "file_upload",
+    "pagination"
+  ]
+}

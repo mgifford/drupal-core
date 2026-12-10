@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" class="govuk-template">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GOV.UK date input — component laboratory</title>
+  <meta name="description" content="Pinned GOV.UK Frontend date input component inside the Observatory comparison laboratory.">
+  <link rel="stylesheet" href="govuk/assets/govuk-frontend.min.css">
+  <style>
+    .govuk-skip-link { position: absolute; inset-block-start: 0; inset-inline-start: 0; transform: translateY(-200%); }
+    .govuk-skip-link:focus { transform: translateY(0); }
+    [hidden] { display: none !important; }
+    .lab-banner { padding: 1rem; background: #0b1b33; color: #fff; }
+    .lab-banner a { color: #fff; }
+    .lab-meta { margin-block: 1rem; padding: 1rem; border-left: 4px solid #1d70b8; background: #f3f2f1; }
+    .lab-status { margin-block-start: 1rem; font-weight: 700; }
+    .lab-status[data-tone="error"] { color: #d4351c; }
+    .lab-note { margin-block: 1rem; font-size: .95rem; }
+    @media (forced-colors: active) { .lab-meta, .lab-banner { border: 1px solid CanvasText; } }
+  </style>
+</head>
+<body class="govuk-template__body">
+  <a class="govuk-skip-link" href="#main">Skip to main content</a>
+  <header class="lab-banner">
+    <p><a href="../">Component laboratory</a> / GOV.UK date input</p>
+    <p><strong>Pinned upstream component:</strong> GOV.UK Frontend 6.6.0, MIT. The component markup/CSS is upstream; the static harness adds a local status and validation layer. Not a GOV.UK service.</p>
+  </header>
+  <main id="main" class="govuk-main-wrapper govuk-width-container">
+    <h1 class="govuk-heading-xl">GOV.UK date input</h1>
+    <p class="govuk-body-l">Enter a date of birth using the upstream three-field date input. This is a component extraction, not a complete GOV.UK application.</p>
+    <div class="lab-meta">
+      <p class="govuk-body"><strong>Task:</strong> <code>date.enter_and_correct</code>. <strong>Fidelity:</strong> extracted upstream component + locally added validation harness.</p>
+      <p class="govuk-body"><a href="../../../../docs/testing/DATE-PICKER-LAB.md">Shared procedures</a> · <a href="../">Comparison</a></p>
+    </div>
+
+    <form id="govuk-form" novalidate>
+      <div id="dob-group" class="govuk-form-group">
+        <fieldset class="govuk-fieldset" role="group" aria-describedby="dob-hint dob-error">
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
+            <h2 class="govuk-fieldset__heading">What is your date of birth?</h2>
+          </legend>
+          <div id="dob-hint" class="govuk-hint">For example, 31 3 1980</div>
+          <p id="dob-error" class="govuk-error-message" hidden><span class="govuk-visually-hidden">Error:</span> Enter a real date of birth.</p>
+          <div class="govuk-date-input" id="dob">
+            <div class="govuk-date-input__item">
+              <div class="govuk-form-group">
+                <label class="govuk-label govuk-date-input__label" for="dob-day">Day</label>
+                <input class="govuk-input govuk-date-input__input govuk-input--width-2" id="dob-day" name="day" type="text" inputmode="numeric" autocomplete="bday-day" maxlength="2" required aria-describedby="dob-hint dob-error">
+              </div>
+            </div>
+            <div class="govuk-date-input__item">
+              <div class="govuk-form-group">
+                <label class="govuk-label govuk-date-input__label" for="dob-month">Month</label>
+                <input class="govuk-input govuk-date-input__input govuk-input--width-2" id="dob-month" name="month" type="text" inputmode="numeric" autocomplete="bday-month" maxlength="2" required aria-describedby="dob-hint dob-error">
+              </div>
+            </div>
+            <div class="govuk-date-input__item">
+              <div class="govuk-form-group">
+                <label class="govuk-label govuk-date-input__label" for="dob-year">Year</label>
+                <input class="govuk-input govuk-date-input__input govuk-input--width-4" id="dob-year" name="year" type="text" inputmode="numeric" autocomplete="bday-year" maxlength="4" required aria-describedby="dob-hint dob-error">
+              </div>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+      <button class="govuk-button" type="submit">Check date</button>
+      <p id="govuk-status" class="lab-status" role="status" aria-live="polite"></p>
+    </form>
+    <p class="lab-note">The upstream date input has no client-side validation. This harness adds only the minimum real-date check needed to observe error recovery; production services validate server-side. The visible DOM is the upstream GOV.UK structure.</p>
+  </main>
+  <script>
+    (function () {
+      var form = document.getElementById('govuk-form');
+      var group = document.getElementById('dob-group');
+      var error = document.getElementById('dob-error');
+      var status = document.getElementById('govuk-status');
+      function fields() { return ['dob-day','dob-month','dob-year'].map(function (id) { return document.getElementById(id); }); }
+      function clear() {
+        group.classList.remove('govuk-form-group--error');
+        error.hidden = true;
+        fields().forEach(function (field) { field.classList.remove('govuk-input--error'); field.removeAttribute('aria-invalid'); });
+        status.textContent = '';
+      }
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        clear();
+        var day = Number(document.getElementById('dob-day').value);
+        var month = Number(document.getElementById('dob-month').value);
+        var year = Number(document.getElementById('dob-year').value);
+        var date = new Date(year, month - 1, day);
+        if (!day || !month || !year || date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day || year < 1900 || year > 2050) {
+          group.classList.add('govuk-form-group--error');
+          error.hidden = false;
+          fields().forEach(function (field) { field.classList.add('govuk-input--error'); field.setAttribute('aria-invalid', 'true'); });
+          status.textContent = 'Error: enter a real date of birth.';
+          status.dataset.tone = 'error';
+          document.getElementById('dob-day').focus();
+          return;
+        }
+        status.textContent = 'Valid date: ' + [day, month, year].map(function (value) { return String(value).padStart(2, '0'); }).join('/') + '. No data was submitted.';
+        status.dataset.tone = 'ok';
+      });
+      fields().forEach(function (field) { field.addEventListener('input', clear); });
+    })();
+  </script>
+</body>
+</html>

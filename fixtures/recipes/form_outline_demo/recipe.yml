@@ -1,0 +1,325 @@
+# Demonstration recipe for the Form Outline experiment.
+#
+# This recipe is intentionally separate from the form_outline module. The
+# module can be installed on its own; this recipe adds a synthetic content
+# type and a form that gives the outline several collapsible sections.
+#
+# The module directory must already be available at modules/custom/form_outline.
+name: 'Form Outline demonstration'
+description: 'Adds a synthetic article content type with core details sections for evaluating the Form Outline module. This is an experiment, not a production content model.'
+type: 'Content type'
+recipes:
+  - core/recipes/basic_html_format_editor
+install:
+  - node
+  - field
+  - text
+  - image
+  - taxonomy
+  - menu_ui
+  - path
+  - options
+  - datetime
+  - form_outline
+config:
+  actions:
+    node.type.form_outline_demo_article:
+      createIfNotExists:
+        langcode: en
+        status: true
+        type: form_outline_demo_article
+        name: 'Form outline demonstration article'
+        description: 'Synthetic content type for the Form Outline experiment. Do not use as a production content model.'
+        help: null
+        new_revision: true
+        preview_mode: 1
+        display_submitted: true
+
+    field.storage.node.body:
+      createIfNotExists:
+        langcode: en
+        status: true
+        id: node.body
+        field_name: body
+        entity_type: node
+        type: text_long
+        settings: {}
+        module: text
+        locked: false
+        cardinality: 1
+        translatable: true
+        indexes: {}
+        persist_with_no_fields: true
+        custom_storage: false
+        dependencies:
+          module:
+            - node
+            - text
+
+    field.field.node.form_outline_demo_article.body:
+      createIfNotExists:
+        langcode: en
+        status: true
+        id: node.form_outline_demo_article.body
+        field_name: body
+        entity_type: node
+        bundle: form_outline_demo_article
+        label: Body
+        description: 'The main article body. Use the text format selector to choose an allowed format.'
+        required: true
+        translatable: true
+        default_value: {}
+        default_value_callback: ''
+        settings:
+          allowed_formats: {}
+        field_type: text_long
+        dependencies:
+          config:
+            - field.storage.node.body
+            - node.type.form_outline_demo_article
+          module:
+            - text
+
+    field.storage.node.field_form_outline_image:
+      createIfNotExists:
+        langcode: en
+        status: true
+        id: node.field_form_outline_image
+        field_name: field_form_outline_image
+        entity_type: node
+        type: image
+        settings:
+          target_type: file
+          display_field: false
+          display_default: false
+          uri_scheme: public
+          default_image:
+            uuid: null
+            alt: ''
+            title: ''
+            width: null
+            height: null
+        module: image
+        locked: false
+        cardinality: 1
+        translatable: true
+        indexes:
+          target_id:
+            - target_id
+        persist_with_no_fields: false
+        custom_storage: false
+        dependencies:
+          module:
+            - file
+            - image
+            - node
+
+    field.field.node.form_outline_demo_article.field_form_outline_image:
+      createIfNotExists:
+        langcode: en
+        status: true
+        id: node.form_outline_demo_article.field_form_outline_image
+        field_name: field_form_outline_image
+        entity_type: node
+        bundle: form_outline_demo_article
+        label: Image
+        description: 'The image is shared media; the alternative text belongs to this occurrence.'
+        required: false
+        translatable: true
+        default_value: {}
+        default_value_callback: ''
+        settings:
+          handler: 'default:file'
+          handler_settings: {}
+          file_directory: '[date:custom:Y]-[date:custom:m]'
+          file_extensions: 'png gif jpg jpeg webp'
+          max_filesize: ''
+          max_resolution: ''
+          min_resolution: ''
+          alt_field: true
+          alt_field_required: true
+          title_field: false
+          title_field_required: false
+          default_image:
+            uuid: null
+            alt: ''
+            title: ''
+            width: null
+            height: null
+        field_type: image
+        dependencies:
+          config:
+            - field.storage.node.field_form_outline_image
+            - node.type.form_outline_demo_article
+          module:
+            - image
+
+    taxonomy.vocabulary.form_outline_demo_tags:
+      createIfNotExists:
+        langcode: en
+        status: true
+        name: 'Form outline demo tags'
+        vid: form_outline_demo_tags
+        description: 'Synthetic tags for the Form Outline demonstration.'
+        hierarchy: 0
+        weight: 0
+        new_revision: false
+
+    field.storage.node.field_form_outline_tags:
+      createIfNotExists:
+        langcode: en
+        status: true
+        id: node.field_form_outline_tags
+        field_name: field_form_outline_tags
+        entity_type: node
+        type: entity_reference
+        settings:
+          target_type: taxonomy_term
+        module: core
+        locked: false
+        cardinality: -1
+        translatable: true
+        indexes: {}
+        persist_with_no_fields: false
+        custom_storage: false
+        dependencies:
+          module:
+            - node
+            - taxonomy
+
+    field.field.node.form_outline_demo_article.field_form_outline_tags:
+      createIfNotExists:
+        langcode: en
+        status: true
+        id: node.form_outline_demo_article.field_form_outline_tags
+        field_name: field_form_outline_tags
+        entity_type: node
+        bundle: form_outline_demo_article
+        label: Tags
+        description: 'Enter a comma-separated list of synthetic tags.'
+        required: false
+        translatable: true
+        default_value: {}
+        default_value_callback: ''
+        settings:
+          handler: 'default:taxonomy_term'
+          handler_settings:
+            target_bundles:
+              form_outline_demo_tags: form_outline_demo_tags
+            sort:
+              field: name
+              direction: asc
+            auto_create: true
+        field_type: entity_reference
+        dependencies:
+          config:
+            - field.storage.node.field_form_outline_tags
+            - node.type.form_outline_demo_article
+            - taxonomy.vocabulary.form_outline_demo_tags
+          module:
+            - taxonomy
+
+    core.entity_form_display.node.form_outline_demo_article.default:
+      createIfNotExists:
+        targetEntityType: node
+        bundle: form_outline_demo_article
+        mode: default
+        status: true
+      setComponents:
+        - name: title
+          options:
+            type: string_textfield
+            weight: -5
+            region: content
+        - name: body
+          options:
+            type: text_textarea
+            weight: 0
+            region: content
+            settings:
+              rows: 12
+              placeholder: ''
+        - name: field_form_outline_image
+          options:
+            type: image_image
+            weight: 1
+            region: content
+            settings:
+              progress_indicator: throbber
+              preview_image_style: thumbnail
+        - name: field_form_outline_tags
+          options:
+            type: entity_reference_autocomplete_tags
+            weight: 2
+            region: content
+            settings:
+              match_operator: CONTAINS
+              match_limit: 10
+              size: 60
+              placeholder: ''
+        - name: path
+          options:
+            type: path
+            weight: 30
+            region: content
+        - name: status
+          options:
+            type: boolean_checkbox
+            weight: 120
+            region: content
+        - name: promote
+          options:
+            type: boolean_checkbox
+            weight: 15
+            region: content
+        - name: sticky
+          options:
+            type: boolean_checkbox
+            weight: 16
+            region: content
+        - name: uid
+          options:
+            type: entity_reference_autocomplete
+            weight: 5
+            region: content
+        - name: created
+          options:
+            type: datetime_timestamp
+            weight: 10
+            region: content
+
+    core.entity_view_display.node.form_outline_demo_article.default:
+      createIfNotExists:
+        targetEntityType: node
+        bundle: form_outline_demo_article
+        mode: default
+        status: true
+      setComponents:
+        - name: body
+          options:
+            type: text_default
+            label: hidden
+            weight: 0
+            region: content
+        - name: field_form_outline_image
+          options:
+            type: image
+            label: hidden
+            settings:
+              image_style: ''
+              image_loading:
+                attribute: lazy
+            weight: -1
+            region: content
+        - name: field_form_outline_tags
+          options:
+            type: entity_reference_label
+            label: above
+            settings:
+              link: false
+            weight: 10
+            region: content
+        - name: links
+          options:
+            weight: 100
+            region: content

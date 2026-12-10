@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:drupal-quality-observatory:schema:accessibility-bindings:0.1.0",
+  "title": "Task-to-test bindings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "updated",
+    "bindings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "target_id",
+          "runner",
+          "method",
+          "status",
+          "notes"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "target_id": {
+            "type": "string"
+          },
+          "runner": {
+            "enum": [
+              "playwright",
+              "phpunit",
+              "manual",
+              "existing-smoke"
+            ]
+          },
+          "spec": {
+            "type": "string"
+          },
+          "test_title": {
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "automated",
+              "manual",
+              "automated+manual"
+            ]
+          },
+          "status": {
+            "enum": [
+              "VERIFIED",
+              "VERIFIED_FIXTURE",
+              "IMPLEMENTED_UNVERIFIED",
+              "NOT_RUN",
+              "SKIPPED",
+              "INCONCLUSIVE",
+              "FAIL"
+            ]
+          },
+          "display_profiles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1
+          },
+          "last_run": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "states": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            },
+            "description": "Interaction-state IDs observed by this binding."
+          },
+          "browser": {
+            "type": "string",
+            "description": "Browser engine/name, or manual."
+          },
+          "assistive_technology": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            },
+            "description": "AT names/versions observed; empty means none/not recorded."
+          }
+        }
+      }
+    }
+  }
+}

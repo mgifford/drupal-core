@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Simplified transit map</title>
+  <desc id="desc">A bus route and a rail line crossing at a central interchange.</desc>
+  <rect width="800" height="600" fill="#f7f9fc"/>
+  <path d="M60 480 C220 420 300 300 420 280 C540 260 620 180 740 120" fill="none" stroke="#1f6fb2" stroke-width="14" stroke-linecap="round"/>
+  <path d="M80 120 L210 220 L390 250 L520 380 L740 480" fill="none" stroke="#2a9d8f" stroke-width="12" stroke-linecap="round"/>
+  <g fill="#1f6fb2"><circle cx="160" cy="466" r="12"/><circle cx="300" cy="340" r="12"/><circle cx="420" cy="280" r="16"/><circle cx="600" cy="220" r="12"/><circle cx="740" cy="120" r="12"/></g>
+  <g fill="#2a9d8f"><circle cx="120" cy="160" r="10"/><circle cx="210" cy="220" r="10"/><circle cx="390" cy="250" r="12"/><circle cx="520" cy="380" r="12"/><circle cx="700" cy="460" r="10"/></g>
+  <circle cx="420" cy="280" r="24" fill="#ffffff" stroke="#232429" stroke-width="6"/>
+  <text x="60" y="560" font-family="system-ui, sans-serif" font-size="24" fill="#232429">Central interchange</text>
+</svg>

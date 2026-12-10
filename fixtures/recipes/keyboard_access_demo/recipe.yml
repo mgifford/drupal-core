@@ -1,0 +1,21 @@
+name: 'Keyboard access demo'
+description: 'Configures a disposable role for the experimental Drupal keyboard access module and an example site-level keymap. This recipe does not install PHP code; install drupal_keyboard_access from modules/custom first.'
+type: 'Site'
+install:
+  - drupal_keyboard_access
+config:
+  strict: false
+  actions:
+    user.role.keyboard_access_demo:
+      createIfNotExists:
+        id: keyboard_access_demo
+        label: 'Keyboard access demo'
+        permissions:
+          - 'access administration pages'
+          - 'access content overview'
+          - 'use experimental keyboard access'
+    drupal_keyboard_access.settings:
+      simpleConfigUpdate:
+        site_overrides:
+          help.shortcuts: 'Alt+Shift+V'
+          form.outline_toggle: null

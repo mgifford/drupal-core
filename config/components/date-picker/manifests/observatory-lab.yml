@@ -1,0 +1,32 @@
+schema_version: 1
+id: observatory-lab
+component_id: date_time_inputs
+title: Observatory segmented and dialog-calendar lab
+provenance:
+  kind: locally_adapted
+  project: Drupal Quality Observatory
+  repository: https://github.com/mgifford/drupal-core
+  package: null
+  release: 'local prototype 2026-12-05'
+  commit: null
+  license: 'Repository prototype; see repository license/terms'
+  tarball: null
+  integrity: null
+  acquired_at: '2026-12-06'
+dependencies: []
+build:
+  instructions: 'No build. Open reports/experiments/date-picker-lab/.'
+  artifacts:
+    - reports/experiments/date-picker-lab/index.html
+  local_modifications:
+    - 'Locally written segmented fieldset and dialog calendar, informed by GOV.UK and APG patterns; not upstream code.'
+supported_tasks: [date.enter_and_correct]
+procedures: [keyboard, validation, display, manual_at]
+evidence:
+  - path: reports/experiments/date-picker-lab/evidence/measurements.json
+    status: VERIFIED_BROWSER_PARTIAL
+    note: 'Chromium fixture only; not an upstream component or Drupal result.'
+limitations:
+  - 'Conceptual/local demonstration. Do not compare its result as if it were a packaged upstream control.'
+  - 'No manual AT or non-Chromium result.'
+upstream_issues: []

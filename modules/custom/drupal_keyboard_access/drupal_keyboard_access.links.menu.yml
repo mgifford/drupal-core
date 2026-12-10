@@ -1,0 +1,5 @@
+drupal_keyboard_access.site_defaults:
+  title: 'Keyboard access'
+  description: 'Configure optional site-level keyboard shortcut defaults.'
+  route_name: drupal_keyboard_access.site_defaults
+  parent: system.admin_config_ui

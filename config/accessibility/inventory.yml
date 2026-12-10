@@ -1,0 +1,165 @@
+schema_version: 1
+updated: '2026-12-05'
+description: |
+  Portable accessibility task and interaction-state inventory for the Drupal
+  Quality Observatory. Task intent is kept separate from Drupal selectors and
+  test runners. Story IDs extend USER-STORIES.md; they do not replace it.
+assessment_targets:
+  - id: drupal-core-site
+    name: Pinned Drupal core installation
+    kind: drupal
+    status: requires_site
+  - id: observatory-fixture
+    name: Observatory static authoring fixture
+    kind: static_fixture
+    status: runnable
+  - id: date-picker-lab
+    name: Observatory date-picker interoperability laboratory
+    kind: static_fixture
+    status: runnable
+components:
+  - date_time_inputs
+  - text_inputs
+  - textareas
+  - select_controls
+  - autocomplete
+  - checkbox_switch
+  - radio_group
+  - details_disclosure
+  - vertical_tabs
+  - dialogs
+  - tables
+  - drag_drop
+  - rich_text
+  - media_library
+  - file_upload
+  - validation_summary
+  - status_messages
+  - pagination
+tasks:
+  - id: media.insert_existing_image
+    title: Insert an existing image into an article
+    actor: content_editor
+    story_ids: ['2.4', '5.1', '5.7']
+    intent: Select an existing image, provide the alternative text needed for this occurrence, insert it, correct a missing-required error, and save the article.
+    components: [media_library, dialogs, text_inputs, validation_summary, status_messages]
+    prerequisites:
+      - authenticated_editor
+      - existing_image_asset
+      - editable_article
+    states:
+      - id: editor_initial
+        description: Article editing form with no image inserted.
+      - id: media_library_open
+        description: Existing-image Media Library dialog is open.
+      - id: asset_selected
+        description: An existing asset is selected and ready to insert.
+      - id: image_inserted
+        description: Image is inserted and the contextual alternative-text field is available.
+      - id: alt_required_error
+        description: Save was attempted without required alternative text.
+      - id: alt_corrected
+        description: Alternative text is supplied and the error is resolved.
+      - id: article_saved
+        description: Article save succeeds and the page reports the result.
+    expected_outcomes:
+      - existing_image_reference_preserved
+      - contextual_alt_associated_with_image
+      - required_error_identifiable_and_focusable
+      - focus_returns_to_media_trigger
+      - article_saved_successfully
+    references:
+      wcag: ['1.1.1', '2.1.1', '2.4.3', '3.3.1', '4.1.2']
+      atag: ['B.2.3']
+
+  - id: form.recover_from_validation_error
+    title: Trigger and recover from a form validation error
+    actor: content_editor
+    story_ids: ['2.2', '3.2', '10.4']
+    intent: Submit an incomplete complex form, find the error summary and associated field, correct the value, and save without losing work.
+    components: [text_inputs, textareas, validation_summary, details_disclosure, status_messages]
+    prerequisites:
+      - authenticated_editor
+      - editable_article
+    states:
+      - id: editor_initial
+        description: Complex article form with fields populated.
+      - id: error_triggered
+        description: Required values are missing and save has been attempted.
+      - id: error_summary_visible
+        description: Error summary is visible and focusable.
+      - id: field_corrected
+        description: The invalid field has been located and corrected.
+      - id: saved
+        description: Save succeeds after correction.
+    expected_outcomes:
+      - error_summary_identifies_each_error
+      - error_message_programmatically_associated
+      - focus_moves_to_error_summary
+      - field_reachable_and_correctable
+      - content_preserved
+      - save_succeeds
+    references:
+      wcag: ['2.4.3', '3.3.1', '3.3.3', '4.1.3']
+      atag: []
+
+  - id: form.navigate_complex_form
+    title: Navigate and complete a complex administrative form
+    actor: content_editor
+    story_ids: ['2.1', '10.7']
+    intent: Use the form outline and disclosure controls to reach a collapsed section, complete the task, and save without keyboard traps or lost context.
+    components: [details_disclosure, checkbox_switch, validation_summary, status_messages, text_inputs]
+    prerequisites:
+      - authenticated_editor
+      - editable_article
+    states:
+      - id: editor_initial
+        description: Long form with collapsed and nested sections.
+      - id: outline_used
+        description: Form outline is visible and has moved focus to a section.
+      - id: section_open
+        description: A collapsed section is open and its content is reachable.
+      - id: errors_present
+        description: Invalid fields are present and linked to the outline.
+      - id: saved
+        description: The form is saved after navigation and correction.
+    expected_outcomes:
+      - outline_links_are_keyboard_operable
+      - collapsed_ancestors_open
+      - focus_moves_to_logical_destination
+      - no_keyboard_trap
+      - form_saved_successfully
+    references:
+      wcag: ['2.1.1', '2.1.2', '2.4.1', '2.4.3', '2.4.7']
+      atag: []
+
+  - id: date.enter_and_correct
+    title: Enter, validate and correct a date
+    actor: content_editor
+    story_ids: ['2.5', '3.2']
+    intent: Enter a constrained date using native and segmented inputs, open the calendar without a mouse, correct an invalid date, and confirm the value.
+    components: [date_time_inputs, dialogs, validation_summary, status_messages]
+    prerequisites:
+      - date_picker_lab_available
+    states:
+      - id: native_initial
+        description: Native date input with instructions and constraints.
+      - id: native_corrected
+        description: Native input has a valid value.
+      - id: segmented_error
+        description: Segmented date fields contain an invalid or incomplete value.
+      - id: calendar_open
+        description: Calendar dialog is open with a keyboard-focusable day grid.
+      - id: date_selected
+        description: A date is selected and focus returns to the trigger.
+      - id: saved
+        description: The lab accepts the selected value.
+    expected_outcomes:
+      - date_instructions_available
+      - keyboard_entry_possible
+      - validation_identifiable
+      - calendar_escape_and_focus_return
+      - selected_value_preserved
+    references:
+      wcag: ['1.3.1', '1.4.10', '2.1.1', '2.4.3', '3.3.1']
+      atag: []

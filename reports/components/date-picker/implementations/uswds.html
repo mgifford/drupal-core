@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>USWDS date picker — component laboratory</title>
+  <meta name="description" content="Pinned USWDS date picker component inside the Observatory comparison laboratory.">
+  <link rel="stylesheet" href="uswds/assets/uswds.min.css">
+  <style>
+    .skip-link { position:absolute; inset-block-start:0; inset-inline-start:0; transform:translateY(-200%); padding:.75rem 1rem; background:#000; color:#fff; z-index:100; }
+    .skip-link:focus { transform:translateY(0); }
+    .lab-banner { padding:1rem; background:#0b1b33; color:#fff; }
+    .lab-banner a { color:#fff; }
+    .lab-meta { margin-block:1rem; padding:1rem; border-inline-start:4px solid #005ea2; background:#f0f0f0; }
+    .lab-status { min-block-size:1.5rem; font-weight:700; }
+    .lab-status[data-tone="error"] { color:#b50909; }
+    @media (forced-colors:active) { .lab-meta { border:1px solid CanvasText; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="lab-banner">
+    <p><a href="../">Component laboratory</a> / USWDS date picker</p>
+    <p><strong>Pinned upstream component:</strong> @uswds/uswds 3.14.0. Assets are unmodified; the page supplies labels, constraints and a local status region.</p>
+  </header>
+  <main id="main" class="usa-section">
+    <div class="grid-container">
+      <h1>USWDS date picker</h1>
+      <p class="usa-intro">The USWDS date picker enhances a text input with a calendar button and an accessible calendar dialog.</p>
+      <div class="lab-meta">
+        <p><strong>Task:</strong> <code>date.enter_and_correct</code>. <strong>Fidelity:</strong> packaged upstream library, unmodified assets.</p>
+        <p><a href="../../../../docs/testing/DATE-PICKER-LAB.md">Shared procedures</a> · <a href="../">Comparison</a></p>
+      </div>
+      <form id="uswds-form" class="usa-form" novalidate>
+        <div class="usa-form-group">
+          <label class="usa-label" for="course-date">Course date</label>
+          <div class="usa-hint" id="course-date-hint">Choose a date in 2026 or 2027. Type MM/DD/YYYY or use the calendar button.</div>
+          <div id="course-date-picker" class="usa-date-picker" data-min-date="2026-01-01" data-max-date="2027-12-31">
+            <input class="usa-input" id="course-date" name="course_date" type="text" aria-describedby="course-date-hint">
+          </div>
+          <p id="uswds-error" class="usa-error-message" hidden>Enter a date in 2026 or 2027.</p>
+        </div>
+        <button type="submit" class="usa-button">Check date</button>
+        <p id="uswds-status" class="lab-status" role="status" aria-live="polite"></p>
+      </form>
+      <p><small>Component version and provenance are recorded in <code>config/components/date-picker/manifests/uswds-date-picker.yml</code>.</small></p>
+    </div>
+  </main>
+  <script src="uswds/assets/uswds-init.min.js"></script>
+  <script src="uswds/assets/uswds.min.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById('uswds-form');
+      var getInput = function () { return document.getElementById('course-date'); };
+      var error = document.getElementById('uswds-error');
+      var status = document.getElementById('uswds-status');
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var input = getInput();
+        error.hidden = true;
+        input.removeAttribute('aria-invalid');
+        var match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(input.value.trim());
+        if (!match) {
+          error.hidden = false;
+          input.setAttribute('aria-invalid', 'true');
+          status.textContent = 'Enter a date in MM/DD/YYYY format.';
+          status.dataset.tone = 'error';
+          input.focus();
+          return;
+        }
+        var month = Number(match[1]);
+        var day = Number(match[2]);
+        var year = Number(match[3]);
+        var date = new Date(year, month - 1, day);
+        if (year < 2026 || year > 2027 || date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+          error.hidden = false;
+          input.setAttribute('aria-invalid', 'true');
+          status.textContent = 'Enter a real date in 2026 or 2027.';
+          status.dataset.tone = 'error';
+          input.focus();
+          return;
+        }
+        status.textContent = 'Valid date value: ' + input.value + '. No data was submitted.';
+        status.dataset.tone = 'ok';
+      });
+      document.getElementById('course-date-picker').addEventListener('change', function () {
+        var input = getInput();
+        if (input.value) {
+          error.hidden = true;
+          input.removeAttribute('aria-invalid');
+          status.textContent = 'Selected: ' + input.value + '.';
+          status.dataset.tone = 'ok';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

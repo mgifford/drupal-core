@@ -1,0 +1,272 @@
+{
+  "schema": "observatory.instrument-sensitivity/1",
+  "generated_at": "2026-12-10T04:23:59.501Z",
+  "fixture": {
+    "page": "/experiments/form-outline/",
+    "source": "reports/experiments/form-outline/",
+    "known_good": "the published fixture, unmodified",
+    "known_defective": "the same page and script served with one injected defect per case",
+    "scenario": "Form Outline: Find an error in a collapsed section"
+  },
+  "tools": {
+    "playwright": "1.61.1",
+    "axe": "4.11.4",
+    "browser_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.7827.55 Safari/537.36"
+  },
+  "limits": [
+    "This validates the measuring instrument against a controlled fixture. It is not an upstream Drupal observation.",
+    "The form outline fixture is synthetic and is not Drupal core, a contributed module or a distribution.",
+    "Only one scenario (form error association and error navigation) is covered.",
+    "axe-core cannot detect a missing error association; that detector is DOM and accessibility-tree based.",
+    "A missing dependency, timeout or failed navigation is reported as INFRASTRUCTURE_ERROR, never as detection.",
+    "browser_user_agent is Playwright's emulated Desktop Chrome user agent, not the host operating system."
+  ],
+  "results": [
+    {
+      "defect": "none",
+      "summary": "Unmodified published fixture (known good).",
+      "expected_signals": [],
+      "expected_quiet": [
+        "scenario-focus",
+        "scenario-error-visible",
+        "scenario-error-association",
+        "scenario-accessible-name",
+        "axe-label"
+      ],
+      "observations": [
+        {
+          "detector": "scenario-focus",
+          "question": "does focus land on the affected field after selecting the error-summary link?",
+          "signal": false,
+          "detail": "existing scenario assertion"
+        },
+        {
+          "detector": "scenario-error-visible",
+          "question": "is the inline error message visible?",
+          "signal": false,
+          "detail": "existing scenario assertion"
+        },
+        {
+          "detector": "scenario-error-association",
+          "question": "does the computed accessible description include the error message?",
+          "signal": false,
+          "detail": "strengthened assertion added by this pilot"
+        },
+        {
+          "detector": "scenario-accessible-name",
+          "question": "does the field still have an accessible name?",
+          "signal": false,
+          "detail": "strengthened assertion added by this pilot"
+        },
+        {
+          "detector": "axe-label",
+          "question": "does the axe-core \"label\" rule flag the field?",
+          "signal": false,
+          "detail": "axe reported no label violation"
+        }
+      ],
+      "missed": [],
+      "unruly": [],
+      "detection": "BASELINE_OK",
+      "execution_status": "PASS"
+    },
+    {
+      "defect": "error-not-associated",
+      "summary": "The error text is shown and aria-invalid is set, but the field never gains aria-describedby pointing at the error.",
+      "expected_signals": [
+        "scenario-error-association"
+      ],
+      "expected_quiet": [
+        "scenario-focus",
+        "scenario-error-visible",
+        "scenario-accessible-name",
+        "axe-label"
+      ],
+      "observations": [
+        {
+          "detector": "scenario-focus",
+          "question": "does focus land on the affected field after selecting the error-summary link?",
+          "signal": false,
+          "detail": "existing scenario assertion"
+        },
+        {
+          "detector": "scenario-error-visible",
+          "question": "is the inline error message visible?",
+          "signal": false,
+          "detail": "existing scenario assertion"
+        },
+        {
+          "detector": "scenario-error-association",
+          "question": "does the computed accessible description include the error message?",
+          "signal": true,
+          "detail": "strengthened assertion added by this pilot"
+        },
+        {
+          "detector": "scenario-accessible-name",
+          "question": "does the field still have an accessible name?",
+          "signal": false,
+          "detail": "strengthened assertion added by this pilot"
+        },
+        {
+          "detector": "axe-label",
+          "question": "does the axe-core \"label\" rule flag the field?",
+          "signal": false,
+          "detail": "axe reported no label violation"
+        }
+      ],
+      "missed": [],
+      "unruly": [],
+      "detection": "DETECTED",
+      "execution_status": "PASS",
+      "limitation": "axe-core has no rule for a missing description on an existing error. The pre-pilot scenario, which checked only focus and visibility, was blind to this defect; that gap is why the accessible-description check was added."
+    },
+    {
+      "defect": "focus-not-restored",
+      "summary": "Selecting the error from the summary no longer moves focus to the affected field.",
+      "expected_signals": [
+        "scenario-focus"
+      ],
+      "expected_quiet": [
+        "scenario-error-visible",
+        "scenario-error-association",
+        "scenario-accessible-name",
+        "axe-label"
+      ],
+      "observations": [
+        {
+          "detector": "scenario-focus",
+          "question": "does focus land on the affected field after selecting the error-summary link?",
+          "signal": true,
+          "detail": "existing scenario assertion"
+        },
+        {
+          "detector": "scenario-error-visible",
+          "question": "is the inline error message visible?",
+          "signal": false,
+          "detail": "existing scenario assertion"
+        },
+        {
+          "detector": "scenario-error-association",
+          "question": "does the computed accessible description include the error message?",
+          "signal": false,
+          "detail": "strengthened assertion added by this pilot"
+        },
+        {
+          "detector": "scenario-accessible-name",
+          "question": "does the field still have an accessible name?",
+          "signal": false,
+          "detail": "strengthened assertion added by this pilot"
+        },
+        {
+          "detector": "axe-label",
+          "question": "does the axe-core \"label\" rule flag the field?",
+          "signal": false,
+          "detail": "axe reported no label violation"
+        }
+      ],
+      "missed": [],
+      "unruly": [],
+      "detection": "DETECTED",
+      "execution_status": "PASS"
+    },
+    {
+      "defect": "label-removed",
+      "summary": "The visible label element is removed from the alternative text field.",
+      "expected_signals": [
+        "axe-label",
+        "scenario-accessible-name"
+      ],
+      "expected_quiet": [
+        "scenario-focus",
+        "scenario-error-visible",
+        "scenario-error-association"
+      ],
+      "observations": [
+        {
+          "detector": "scenario-focus",
+          "question": "does focus land on the affected field after selecting the error-summary link?",
+          "signal": false,
+          "detail": "existing scenario assertion"
+        },
+        {
+          "detector": "scenario-error-visible",
+          "question": "is the inline error message visible?",
+          "signal": false,
+          "detail": "existing scenario assertion"
+        },
+        {
+          "detector": "scenario-error-association",
+          "question": "does the computed accessible description include the error message?",
+          "signal": false,
+          "detail": "strengthened assertion added by this pilot"
+        },
+        {
+          "detector": "scenario-accessible-name",
+          "question": "does the field still have an accessible name?",
+          "signal": true,
+          "detail": "strengthened assertion added by this pilot"
+        },
+        {
+          "detector": "axe-label",
+          "question": "does the axe-core \"label\" rule flag the field?",
+          "signal": true,
+          "detail": "axe violations: label"
+        }
+      ],
+      "missed": [],
+      "unruly": [],
+      "detection": "DETECTED",
+      "execution_status": "PASS",
+      "limitation": "The text field can still be operated by keyboard, so the interaction parts of the scenario still pass. Only the naming checks catch it."
+    },
+    {
+      "defect": "error-not-shown",
+      "summary": "The error text and association exist in the DOM, but the error element stays hidden.",
+      "expected_signals": [
+        "scenario-error-visible"
+      ],
+      "expected_quiet": [
+        "scenario-focus",
+        "scenario-error-association",
+        "scenario-accessible-name"
+      ],
+      "observations": [
+        {
+          "detector": "scenario-focus",
+          "question": "does focus land on the affected field after selecting the error-summary link?",
+          "signal": false,
+          "detail": "existing scenario assertion"
+        },
+        {
+          "detector": "scenario-error-visible",
+          "question": "is the inline error message visible?",
+          "signal": true,
+          "detail": "existing scenario assertion"
+        },
+        {
+          "detector": "scenario-error-association",
+          "question": "does the computed accessible description include the error message?",
+          "signal": false,
+          "detail": "strengthened assertion added by this pilot"
+        },
+        {
+          "detector": "scenario-accessible-name",
+          "question": "does the field still have an accessible name?",
+          "signal": false,
+          "detail": "strengthened assertion added by this pilot"
+        },
+        {
+          "detector": "axe-label",
+          "question": "does the axe-core \"label\" rule flag the field?",
+          "signal": false,
+          "detail": "axe reported no label violation"
+        }
+      ],
+      "missed": [],
+      "unruly": [],
+      "detection": "DETECTED",
+      "execution_status": "PASS",
+      "limitation": "Text referenced by aria-describedby can still be exposed when it is visually hidden, so the accessible description alone does not prove the error is visible. axe-core has no rule for this either."
+    }
+  ]
+}

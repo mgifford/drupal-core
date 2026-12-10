@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en" data-theme="system" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personalized keyboard access prototype</title>
+  <meta name="description" content="An independent prototype of user-controlled, documented keyboard shortcuts and a command palette for Drupal administration.">
+  <link rel="stylesheet" href="../form-outline/form-outline.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="shortcuts.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body class="experiment-page" data-page="admin">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="admin-header">
+    <div class="admin-header__inner">
+      <p class="wordmark"><span class="wordmark__drop" aria-hidden="true"></span> Drupal <span class="wordmark__product">Keyboard access</span></p>
+      <p class="prototype-badge">Independent prototype</p>
+    </div>
+  </header>
+
+  <div class="breadcrumb-bar">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        <li><a href="#main">Home</a></li>
+        <li><a href="#content-overview">Content</a></li>
+        <li aria-current="page">Edit Article</li>
+      </ol>
+    </nav>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <div class="page-heading">
+      <div>
+        <h1>Personalized keyboard access</h1>
+        <p class="page-subtitle">Useful defaults, user control, a command palette and documentation generated from the same command registry.</p>
+      </div>
+      <p class="prototype-note" role="note">Independent prototype, not an official Drupal feature. Content and saves are synthetic. Shortcuts are experimental and have not been tested with assistive technology.</p>
+    </div>
+
+    <nav class="content-tabs" aria-label="Experiment pages">
+      <ul>
+        <li><a href="index.html" aria-current="page">Demo</a></li>
+        <li><a href="preferences.html">Keyboard preferences</a></li>
+        <li><a href="shortcut-tester.html">Shortcut tester</a></li>
+        <li><a href="documentation.html">Documentation</a></li>
+      </ul>
+    </nav>
+
+    <p id="shortcut-status" class="demo-status" role="status" aria-live="polite" data-shortcut-status></p>
+
+    <div class="admin-topbar">
+      <button type="button" id="command-palette-button" class="button button--primary" data-command="navigation.command_palette" aria-haspopup="dialog" aria-controls="command-palette" aria-keyshortcuts="Alt+Shift+K">
+        Commands <kbd data-binding-for="navigation.command_palette">Alt+Shift+K</kbd>
+      </button>
+      <button type="button" id="keyboard-help-button" class="button" data-command="help.shortcuts" aria-haspopup="dialog" aria-controls="keyboard-help-dialog" aria-keyshortcuts="Alt+Shift+H">
+        Keyboard help <kbd data-binding-for="help.shortcuts">Alt+Shift+H</kbd>
+      </button>
+      <button type="button" id="nav-toggle-button" class="button" data-command="navigation.toggle" aria-controls="admin-nav" aria-expanded="true">Toggle navigation</button>
+      <div class="admin-topbar__search">
+        <label for="admin-search">Search content</label>
+        <input id="admin-search" type="search" placeholder="Search titles or status" autocomplete="off">
+      </div>
+      <button type="button" id="outline-toggle-button" class="button" data-command="form.outline_toggle" aria-pressed="true" aria-keyshortcuts="Alt+Shift+O">Hide form outline</button>
+      <a class="button" href="preferences.html">Preferences</a>
+      <a class="button" href="documentation.html">Docs</a>
+    </div>
+
+    <div class="admin-shell">
+      <nav id="admin-nav" class="admin-sidebar" aria-label="Administration">
+        <h2>Administration</h2>
+        <ul>
+          <li><a href="#main" aria-current="page">Dashboard</a></li>
+          <li><a href="#content-overview" data-command-link="navigation.content">Content</a></li>
+          <li><a href="#article-form">Add article</a></li>
+          <li><a href="#media-library-section" data-command-link="navigation.media">Media library</a></li>
+          <li><button type="button" data-destination="modules" aria-haspopup="dialog">Extend</button></li>
+          <li><button type="button" data-destination="permissions" aria-haspopup="dialog">Permissions</button></li>
+          <li><a href="preferences.html">Keyboard preferences</a></li>
+          <li><a href="documentation.html">Keyboard documentation</a></li>
+        </ul>
+      </nav>
+
+      <div id="admin-main" class="admin-main">
+        <section id="content-overview" class="form-section form-section--static" aria-labelledby="content-heading">
+          <h2 id="content-heading">Content</h2>
+          <p class="description">Synthetic content. The search field filters this table.</p>
+          <div class="table-wrap">
+            <table class="content-table">
+              <caption>Recent content</caption>
+              <thead><tr><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+              <tbody id="content-rows">
+                <tr data-title="Designing for everyone" data-status="published"><th scope="row">Designing for everyone</th><td>Article</td><td>Published</td><td><button type="button" class="button button--small" data-edit-article>Edit</button></td></tr>
+                <tr data-title="Street trees and shade" data-status="draft"><th scope="row">Street trees and shade</th><td>Article</td><td>Draft</td><td><button type="button" class="button button--small" data-edit-article>Edit</button></td></tr>
+                <tr data-title="Accessible crossings" data-status="review"><th scope="row">Accessible crossings</th><td>Article</td><td>Needs review</td><td><button type="button" class="button button--small" data-edit-article>Edit</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="content-empty" hidden>No content matches that search.</p>
+        </section>
+
+        <section id="media-library-section" class="form-section form-section--static" aria-labelledby="media-heading">
+          <h2 id="media-heading">Media Library</h2>
+          <p class="description">Reused from the contextual alternative text experiment. These are local SVG assets.</p>
+          <div class="media-grid">
+            <article class="media-card">
+              <img src="../contextual-alt-text/assets/street-scene.svg" alt="Street scene with a cycling lane, trees, a crossing and a bus." width="1200" height="800">
+              <h3>Street scene</h3>
+              <p class="description">Cycling lane, trees, crossing, buildings, bus.</p>
+            </article>
+            <article class="media-card">
+              <img src="../contextual-alt-text/assets/courtyard.svg" alt="Courtyard with trees, benches and planters." width="800" height="600">
+              <h3>Courtyard</h3>
+              <p class="description">Trees, benches and a paved path.</p>
+            </article>
+            <article class="media-card">
+              <img src="../contextual-alt-text/assets/transit-map.svg" alt="Simplified transit map with a bus route and a rail line." width="800" height="600">
+              <h3>Transit map</h3>
+              <p class="description">Bus route, rail line and interchange.</p>
+            </article>
+          </div>
+        </section>
+
+        <div class="article-layout" id="article-layout">
+          <form id="article-form" class="entity-form" novalidate>
+            <section id="form-error-summary" class="error-summary" tabindex="-1" aria-labelledby="form-error-heading" hidden>
+              <h2 id="form-error-heading">Errors need attention</h2>
+              <p>Use <strong>Find first validation error</strong> or the links below. This is simulated.</p>
+              <ul id="form-error-list"></ul>
+            </section>
+
+            <details id="section-title" class="form-section" data-shortcut-section open>
+              <summary><span class="section-title">Title and summary</span></summary>
+              <div class="section-content">
+                <div class="form-item">
+                  <label for="article-title">Title <span class="form-required" aria-hidden="true">*</span></label>
+                  <input id="article-title" name="title" type="text" value="Designing for everyone" required aria-required="true" aria-describedby="article-title-help">
+                  <p class="description" id="article-title-help">Required. This title appears in listings.</p>
+                  <p id="article-title-error" class="field-error" hidden></p>
+                </div>
+                <div class="form-item">
+                  <label for="article-summary">Summary</label>
+                  <textarea id="article-summary" rows="3">A practical guide to accessible street design and content editing.</textarea>
+                </div>
+              </div>
+            </details>
+
+            <details id="section-body" class="form-section" data-shortcut-section open>
+              <summary><span class="section-title">Body</span></summary>
+              <div class="section-content">
+                <div class="form-item">
+                  <label for="article-body">Body <span class="form-required" aria-hidden="true">*</span></label>
+                  <textarea id="article-body" rows="10" required aria-required="true" aria-describedby="article-body-help">Good administration forms make the whole task visible. Keyboard shortcuts can help people move faster, but they cannot replace clear controls, labels and validation.
+
+This synthetic article is used to demonstrate command execution, form navigation and validation error discovery.</textarea>
+                  <p class="description" id="article-body-help">Required. This prototype uses a plain text area, not CKEditor 5.</p>
+                  <p id="article-body-error" class="field-error" hidden></p>
+                </div>
+              </div>
+            </details>
+
+            <details id="section-media" class="form-section" data-shortcut-section>
+              <summary><span class="section-title">Media</span></summary>
+              <div class="section-content">
+                <div class="form-item">
+                  <label for="article-alt">Alternative text <span class="form-required" aria-hidden="true">*</span></label>
+                  <input id="article-alt" type="text" required aria-required="true" aria-describedby="article-alt-help">
+                  <p class="description" id="article-alt-help">Describe the image's purpose in this article.</p>
+                  <p id="article-alt-error" class="field-error" hidden></p>
+                </div>
+              </div>
+            </details>
+
+            <details id="section-menu" class="form-section" data-shortcut-section>
+              <summary><span class="section-title">Menu settings</span></summary>
+              <div class="section-content">
+                <div class="form-item form-item--checkbox">
+                  <input id="provide-menu" type="checkbox">
+                  <label for="provide-menu">Provide a menu link</label>
+                </div>
+                <div class="form-item">
+                  <label for="menu-title">Menu link title</label>
+                  <input id="menu-title" type="text">
+                </div>
+              </div>
+            </details>
+
+            <details id="section-publishing" class="form-section" data-shortcut-section>
+              <summary><span class="section-title">Publishing options</span></summary>
+              <div class="section-content">
+                <div class="form-item form-item--checkbox">
+                  <input id="article-published" type="checkbox" checked>
+                  <label for="article-published">Published</label>
+                </div>
+                <div class="form-item form-item--checkbox">
+                  <input id="article-promoted" type="checkbox">
+                  <label for="article-promoted">Promoted to front page</label>
+                </div>
+              </div>
+            </details>
+
+            <details id="section-revision" class="form-section" data-shortcut-section>
+              <summary><span class="section-title">Revision information</span></summary>
+              <div class="section-content">
+                <div class="form-item form-item--checkbox">
+                  <input id="create-revision" type="checkbox" checked>
+                  <label for="create-revision">Create a new revision</label>
+                </div>
+                <div class="form-item">
+                  <label for="revision-log">Revision log message</label>
+                  <textarea id="revision-log" rows="3">Clarify the introduction.</textarea>
+                </div>
+              </div>
+            </details>
+
+            <div class="form-actions">
+              <button type="button" id="save-draft" class="button button--primary" data-command="content.save_draft" aria-keyshortcuts="Alt+Shift+S">Save draft (simulated) <kbd data-binding-for="content.save_draft">Alt+Shift+S</kbd></button>
+              <button type="button" id="preview-content" class="button" data-command="content.preview" aria-keyshortcuts="Alt+Shift+V">Preview <kbd data-binding-for="content.preview">Alt+Shift+V</kbd></button>
+              <button type="button" id="publish-content" class="button">Publish (simulated)</button>
+              <p class="form-actions__note">No data is sent. Save, preview and publish are simulated.</p>
+            </div>
+            <p id="editor-status" class="demo-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <nav id="article-outline" class="form-outline" aria-labelledby="article-outline-heading">
+            <div class="form-outline__header">
+              <h2 id="article-outline-heading">Form outline</h2>
+              <button type="button" id="outline-hide" class="button button--small" data-command="form.outline_toggle">Hide</button>
+            </div>
+            <p class="form-outline__help">Jump to a form section. Shortcuts are an additional route, not the only route.</p>
+            <ol class="outline-list">
+              <li><a class="outline-link" href="#section-title">Title and summary</a></li>
+              <li><a class="outline-link" href="#section-body">Body</a></li>
+              <li><a class="outline-link" href="#section-media">Media</a></li>
+              <li><a class="outline-link" href="#section-menu">Menu settings</a></li>
+              <li><a class="outline-link" href="#section-publishing">Publishing options</a></li>
+              <li><a class="outline-link" href="#section-revision">Revision information</a></li>
+            </ol>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <div id="modules-destination" hidden></div>
+    <div id="permissions-destination" hidden></div>
+
+    <section class="prose-card" aria-labelledby="about-heading">
+      <h2 id="about-heading">What this prototype demonstrates</h2>
+      <ul>
+        <li>Commands have stable IDs; key bindings are a separate, replaceable layer.</li>
+        <li>Defaults, site-level overrides and personal overrides are resolved in that order, with the person last.</li>
+        <li>Every command has a conventional control and a command palette entry. Shortcuts are optional.</li>
+        <li>Duplicate bindings are detected; the engine does not silently choose one.</li>
+        <li>Known external conflicts are attributed and shown as warnings, not guarantees.</li>
+        <li>Documentation is generated from the command registry and the effective keymap.</li>
+      </ul>
+      <p><a href="preferences.html">Change your shortcuts</a> or <a href="documentation.html">read the generated reference</a>.</p>
+    </section>
+  </main>
+
+  <dialog id="command-palette" class="command-palette-dialog" aria-labelledby="palette-heading">
+    <div class="dialog-header">
+      <h2 id="palette-heading">Command palette</h2>
+      <button type="button" id="palette-close" class="button button--small">Close</button>
+    </div>
+    <div class="dialog-body">
+      <div class="palette-search">
+        <label for="palette-search">Search commands and destinations</label>
+        <input id="palette-search" type="search" autocomplete="off" aria-describedby="palette-help" aria-controls="palette-results">
+      </div>
+      <p id="palette-help" class="palette-help">Type to filter. Use Up and Down arrows to move, Enter to run, Escape to close. Unavailable commands are marked.</p>
+      <p id="palette-count" class="palette-help" role="status" aria-live="polite"></p>
+      <ul id="palette-results" class="palette-results" aria-label="Command results"></ul>
+      <p id="palette-empty" hidden>No commands match that search.</p>
+    </div>
+  </dialog>
+
+  <dialog id="keyboard-help-dialog" class="keyboard-help-dialog" aria-labelledby="help-heading">
+    <div class="dialog-header">
+      <h2 id="help-heading">Keyboard shortcuts</h2>
+      <button type="button" id="help-close" class="button button--small">Close</button>
+    </div>
+    <div class="dialog-body">
+      <p>These are your effective bindings. Custom and disabled entries are marked.</p>
+      <div class="table-wrap">
+        <table class="keyboard-help-table">
+          <caption>Effective keyboard shortcuts</caption>
+          <thead><tr><th scope="col">Command</th><th scope="col">Binding</th><th scope="col">State</th></tr></thead>
+          <tbody id="help-rows"></tbody>
+        </table>
+      </div>
+      <p><a href="preferences.html">Change keyboard preferences</a> or <a href="documentation.html">open the full documentation</a>.</p>
+    </div>
+  </dialog>
+
+  <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-heading">
+    <div class="dialog-header">
+      <h2 id="preview-heading">Preview</h2>
+      <button type="button" id="preview-close" class="button button--small">Close</button>
+    </div>
+    <div class="dialog-body">
+      <h3 id="preview-title"></h3>
+      <p id="preview-summary"></p>
+      <div id="preview-body"></div>
+      <p class="description">Preview only. Nothing is published.</p>
+    </div>
+  </dialog>
+
+  <dialog id="destination-dialog" class="destination-dialog" aria-labelledby="destination-heading">
+    <div class="dialog-header">
+      <h2 id="destination-heading">Destination</h2>
+      <button type="button" id="destination-close" class="button button--small">Close</button>
+    </div>
+    <div class="dialog-body">
+      <p id="destination-text"></p>
+      <p class="description">This is a simulated Drupal administrative destination, not a real page.</p>
+    </div>
+  </dialog>
+
+  <footer class="page-footer">
+    <p>Personalized keyboard access prototype. Synthetic content only. Independent experiment, not an official Drupal feature.</p>
+  </footer>
+</body>
+</html>

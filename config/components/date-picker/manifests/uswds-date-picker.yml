@@ -1,0 +1,39 @@
+schema_version: 1
+id: uswds-date-picker
+component_id: date_time_inputs
+title: USWDS date picker
+provenance:
+  kind: packaged_library
+  project: U.S. Web Design System (USWDS)
+  repository: https://github.com/uswds/uswds
+  package: '@uswds/uswds'
+  release: '3.14.0'
+  commit: null
+  license: 'See LICENSE.md (USWDS)'
+  tarball: https://registry.npmjs.org/@uswds/uswds/-/uswds-3.14.0.tgz
+  integrity: sha512-kwZ50TqGszxj3+MQhm+c84hI0y8rIKoc7ZLKbuHg+8rTkFisp9lXOMRD2wclyyuYZahpADxMvaPong7bwL7cew==
+  shasum: c959628988fb35503292d2151f441b372d30746a
+  acquired_at: '2026-12-06'
+dependencies: []
+build:
+  instructions: 'Vendored dist CSS/JS, required fonts and calendar icons. See implementations/uswds/SOURCE.md.'
+  artifacts:
+    - reports/components/date-picker/implementations/uswds.html
+    - reports/components/date-picker/implementations/uswds/assets/uswds.min.css
+    - reports/components/date-picker/implementations/uswds/assets/uswds.min.js
+  local_modifications:
+    - 'Page adds a local status/error layer, constraints and skip-link styling; USWDS assets are unmodified.'
+supported_tasks: [date.enter_and_correct]
+procedures: [keyboard, validation, display, locale, mobile, manual_at]
+evidence:
+  - path: reports/components/date-picker/evidence/uswds-date-picker/3.14.0/measurements.json
+    status: VERIFIED_BROWSER_PARTIAL
+    note: 'Chromium automation only; known aria-allowed-attr finding on calendar day buttons; no AT.'
+limitations:
+  - 'USWDS uses MM/DD/YYYY display format in this configuration; locale behavior is not tested.'
+  - 'The bundled JS adds the calendar behavior; no-JS fallback is the text field only.'
+  - 'No manual AT or non-Chromium result.'
+  - 'Observed 2026-12-06: calendar day buttons use aria-selected, which is not allowed on a button; axe aria-allowed-attr (critical). Assets were not modified.'
+  - 'USWDS publishes its own accessibility test status; this Observatory result is independent and limited.'
+upstream_issues:
+  - https://github.com/uswds/uswds/issues

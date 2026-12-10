@@ -21,7 +21,12 @@
     "test:menu:devel:reorder-proof:headed": "playwright test tests/a11y-menu-devel-reorder-proof.spec.ts --headed",
     "test:modal": "playwright test --grep 'Virtual SR.*modal'",
     "test:multi-scanner:core-baseline": "A11Y_SCAN_MODE=core-baseline playwright test --grep 'Multi-Scanner Crawl'",
-    "test:multi-scanner:seeded-benchmark": "A11Y_SCAN_MODE=seeded-benchmark playwright test --grep 'Multi-Scanner Crawl'"
+    "test:multi-scanner:seeded-benchmark": "A11Y_SCAN_MODE=seeded-benchmark playwright test --grep 'Multi-Scanner Crawl'",
+    "test:experiments": "playwright test --config=playwright.experiments.config.ts",
+    "test:keyboard": "playwright test --config=playwright.experiments.config.ts experiments/keyboard-shortcuts.spec.ts",
+    "test:keyboard:module": "playwright test --config=playwright.experiments.config.ts experiments/keyboard-access-module.spec.ts",
+    "test:observatory": "playwright test --config=playwright.observatory.config.ts",
+    "test:components": "playwright test --config=playwright.observatory.config.ts observatory/component-date-picker.spec.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

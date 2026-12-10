@@ -1,0 +1,4 @@
+administer form outline:
+  title: 'Administer form outline'
+  description: 'Configure which entity forms show the form outline.'
+  restrict access: true

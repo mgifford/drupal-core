@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "name": "Example site-level defaults",
+  "note": "A site may change or disable optional defaults. An individual user override always wins.",
+  "bindings": {
+    "content.preview": "Alt+Shift+V",
+    "navigation.toggle": null
+  }
+}

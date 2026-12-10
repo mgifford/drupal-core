@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Component research | Drupal Quality Observatory</title>
+  <meta name="description" content="Pinned, cross-project component research from the Drupal Quality Observatory. Interactive comparisons, procedures and evidence.">
+  <style>
+    :root { color-scheme: light dark; --page:#eef2f8; --card:#fff; --text:#202633; --muted:#566276; --border:#bcc7d7; --link:#003ecc; --focus:#1d7a4f; }
+    @media (prefers-color-scheme: dark) { :root { --page:#101722; --card:#1a2331; --text:#e8edf5; --muted:#bcc8d8; --border:#3b4b63; --link:#8cb8ff; --focus:#68e0a1; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--page); color:var(--text); font:16px/1.5 system-ui, sans-serif; }
+    main { max-inline-size:64rem; margin-inline:auto; padding:2rem 1rem 4rem; }
+    a { color:var(--link); }
+    :focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+    .skip-link { position:fixed; inset-block-start:.5rem; inset-inline-start:.5rem; padding:.75rem 1rem; background:#000; color:#fff; transform:translateY(-200%); }
+    .skip-link:focus { transform:translateY(0); }
+    .card { margin-block:1.5rem; padding:1.25rem; border:1px solid var(--border); background:var(--card); }
+    .muted { color:var(--muted); }
+    @media (forced-colors:active) { .card { border:1px solid CanvasText; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <main id="main" tabindex="-1">
+    <h1>Component research</h1>
+    <p class="muted">Pinned implementations, shared tasks and procedures, and historical evidence. These are not conformance claims or production recommendations.</p>
+    <section class="card" aria-labelledby="date-heading">
+      <h2 id="date-heading">Date and datetime inputs</h2>
+      <p>Native HTML, GOV.UK Frontend, Duet, USWDS and the Observatory's locally adapted lab, with blocked Drupal/Wagtail candidates. Includes source/version manifests, shared procedures, browser evidence and an upstream release check.</p>
+      <p><a href="date-picker/">Open the date-picker comparison</a></p>
+      <p class="muted">Status: actual packaged/extracted components run in Chromium; Drupal/Wagtail environments are blocked; no manual AT evidence.</p>
+    </section>
+    <p><a href="../experiments/">All experiments</a> · <a href="../../docs/testing/COMPONENT-ROADMAP.md">Component roadmap</a> · <a href="../../docs/testing/WAGTAIL-LESSONS.md">Wagtail lessons</a></p>
+  </main>
+</body>
+</html>

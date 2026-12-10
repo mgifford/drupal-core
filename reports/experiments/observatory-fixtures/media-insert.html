@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-theme="system" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media insertion fixture | Observatory accessibility tasks</title>
+  <meta name="description" content="A synthetic CMS authoring fixture for an accessibility task: insert an existing image, recover from a missing alternative text error, and save.">
+  <link rel="stylesheet" href="../form-outline/form-outline.css">
+  <style>
+    .fixture-main { max-inline-size: 70rem; }
+    .fixture-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); gap: var(--space-l); align-items: start; }
+    .fixture-side { padding: var(--space-m); border: 1px solid var(--border); background: var(--panel-bg); }
+    .fixture-side h2 { margin-block-start: 0; font-size: 1rem; }
+    .fixture-side ol { padding-inline-start: 1.2rem; }
+    .media-selection { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-s); }
+    .asset-option { display: grid; gap: .4rem; padding: .45rem; border: 2px solid var(--border); background: var(--card-bg); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+    .asset-option[aria-pressed="true"] { border-color: var(--link); box-shadow: 0 0 0 2px var(--link); }
+    .asset-option img { display: block; inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; border: 1px solid var(--border); }
+    .asset-option span { font-size: .85rem; }
+    .media-inserted { margin-block: var(--space-s); padding: var(--space-s); border: 1px solid var(--border); background: var(--panel-bg); }
+    .media-inserted img { display: block; max-inline-size: 100%; block-size: auto; margin-block-end: var(--space-s); border: 1px solid var(--border); }
+    .media-dialog { inline-size: min(52rem, 94vw); max-block-size: 90vh; padding: 0; border: 1px solid var(--border-strong); background: var(--card-bg); color: var(--text); }
+    .media-dialog::backdrop { background: rgba(8, 15, 28, .55); }
+    .media-dialog__header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: var(--space-s) var(--space-m); border-block-end: 1px solid var(--border); background: var(--panel-bg); }
+    .media-dialog__header h2 { margin: 0; font-size: 1.1rem; }
+    .media-dialog__body { padding: var(--space-m); overflow: auto; }
+    .media-dialog__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-start: var(--space-m); }
+    .fixture-note { margin-block: var(--space-s); padding: var(--space-s); border-inline-start: 4px solid var(--link); background: var(--panel-bg); font-size: .9rem; }
+    @media (max-width: 850px) { .fixture-grid { grid-template-columns: 1fr; } }
+    @media (forced-colors: active) { .asset-option, .media-dialog, .media-inserted, .fixture-side { border: 1px solid CanvasText; } }
+  </style>
+  <script src="media-insert.js" defer></script>
+</head>
+<body class="experiment-page" data-page="media-fixture">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="admin-header"><div class="admin-header__inner"><p class="wordmark"><span class="wordmark__drop" aria-hidden="true"></span> Drupal <span class="wordmark__product">Observatory fixture</span></p><p class="prototype-badge">Synthetic task fixture</p></div></header>
+  <div class="breadcrumb-bar"><nav aria-label="Breadcrumb"><ol class="breadcrumb"><li><a href="../">Experiments</a></li><li><a href="index.html">Accessibility fixtures</a></li><li aria-current="page">Insert media</li></ol></nav></div>
+  <main id="main" tabindex="-1" class="fixture-main">
+    <div class="page-heading">
+      <div><h1>Insert an existing image</h1><p class="page-subtitle">A complete authoring task fixture: open Media Library, choose an existing asset, insert it, recover from a missing required alternative-text error, and save.</p></div>
+      <p class="prototype-note" role="note">Synthetic fixture, not Drupal. It mirrors the task shape and accessibility expectations so the Observatory can test the workflow without a site. Drupal verification is separate and not claimed.</p>
+    </div>
+    <nav class="content-tabs" aria-label="Fixture pages"><ul><li><a href="media-insert.html" aria-current="page">Media insertion</a></li><li><a href="../form-outline/">Validation</a></li><li><a href="../date-picker-lab/">Date picker lab</a></li></ul></nav>
+    <p id="fixture-status" class="demo-status" role="status" aria-live="polite"></p>
+
+    <div class="fixture-grid">
+      <form id="article-form" class="entity-form" novalidate>
+        <section id="error-summary" class="error-summary" tabindex="-1" aria-labelledby="error-summary-heading" hidden>
+          <h2 id="error-summary-heading">Errors need attention</h2>
+          <p>The article was not saved. Fix the following:</p>
+          <ul id="error-list"></ul>
+        </section>
+        <section class="form-section form-section--static" aria-labelledby="content-heading">
+          <h2 id="content-heading">Content</h2>
+          <div class="form-item">
+            <label for="article-title">Title <span class="form-required" aria-hidden="true">*</span></label>
+            <input id="article-title" name="title" type="text" value="Street trees and shade" required aria-required="true" aria-describedby="article-title-help">
+            <p id="article-title-help" class="description">Required. The title appears in listings.</p>
+            <p id="article-title-error" class="field-error" hidden></p>
+          </div>
+          <div class="form-item">
+            <label for="article-body">Body <span class="form-required" aria-hidden="true">*</span></label>
+            <textarea id="article-body" name="body" rows="7" required aria-required="true" aria-describedby="article-body-help">Trees make streets cooler and more comfortable. This synthetic article is used to exercise an image insertion task.</textarea>
+            <p id="article-body-help" class="description">Required.</p>
+            <p id="article-body-error" class="field-error" hidden></p>
+          </div>
+        </section>
+
+        <section id="section-media" class="form-section form-section--static" aria-labelledby="media-heading">
+          <h2 id="media-heading">Image</h2>
+          <p class="description">Choose an existing image from the Media Library. Alternative text is required for this occurrence.</p>
+          <button type="button" id="open-media" class="button button--primary" aria-haspopup="dialog" aria-controls="media-dialog">Add media</button>
+          <p id="media-status" class="description" role="status" aria-live="polite">No image inserted.</p>
+          <div id="inserted-media" class="media-inserted" hidden>
+            <img id="inserted-image" src="" alt="" width="1200" height="800">
+            <div class="form-item">
+              <label for="media-alt">Alternative text <span class="form-required" aria-hidden="true">*</span></label>
+              <input id="media-alt" name="media_alt" type="text" required aria-required="true" aria-describedby="media-alt-help media-alt-error">
+              <p id="media-alt-help" class="description">Describe the image's purpose in this article, not its appearance.</p>
+              <p id="media-alt-error" class="field-error" hidden></p>
+            </div>
+          </div>
+          <p id="media-error" class="field-error" hidden></p>
+        </section>
+
+        <div class="form-actions">
+          <button type="submit" id="save-article" class="button button--primary">Save article (simulated)</button>
+          <button type="button" id="reset-fixture" class="button">Reset fixture</button>
+          <p class="form-actions__note">Nothing is sent to a server.</p>
+        </div>
+      </form>
+
+      <aside class="fixture-side" aria-labelledby="task-heading">
+        <h2 id="task-heading">Task checkpoints</h2>
+        <ol>
+          <li>Open Media Library with the keyboard.</li>
+          <li>Select an existing image; check focus and selection state.</li>
+          <li>Insert it; provide required alternative text.</li>
+          <li>Save without text and recover from the error.</li>
+          <li>Correct the error and save.</li>
+        </ol>
+        <p class="description">The fixture deliberately requires alternative text and does not submit anywhere.</p>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="media-dialog" class="media-dialog" aria-labelledby="media-dialog-heading">
+    <div class="media-dialog__header">
+      <h2 id="media-dialog-heading">Media Library</h2>
+      <button type="button" id="close-media" class="button button--small">Close</button>
+    </div>
+    <div class="media-dialog__body">
+      <p id="media-dialog-help">Select one existing image. Use Tab to move and Enter or Space to select.</p>
+      <div id="media-grid" class="media-selection" role="group" aria-label="Existing media assets" aria-describedby="media-dialog-help">
+        <button type="button" class="asset-option" data-asset-id="street" data-asset-src="../contextual-alt-text/assets/street-scene.svg" data-asset-width="1200" data-asset-height="800" aria-pressed="false">
+          <img src="../contextual-alt-text/assets/street-scene.svg" alt="Street with a protected cycling lane, trees, a crossing and a bus." width="1200" height="800">
+          <span><strong>Street scene</strong><br>Cycling lane and crossing</span>
+        </button>
+        <button type="button" class="asset-option" data-asset-id="courtyard" data-asset-src="../contextual-alt-text/assets/courtyard.svg" data-asset-width="800" data-asset-height="600" aria-pressed="false">
+          <img src="../contextual-alt-text/assets/courtyard.svg" alt="Courtyard with trees, benches and planters." width="800" height="600">
+          <span><strong>Courtyard</strong><br>Trees, benches and planters</span>
+        </button>
+        <button type="button" class="asset-option" data-asset-id="transit" data-asset-src="../contextual-alt-text/assets/transit-map.svg" data-asset-width="800" data-asset-height="600" aria-pressed="false">
+          <img src="../contextual-alt-text/assets/transit-map.svg" alt="Simplified transit map with a bus route and a rail line." width="800" height="600">
+          <span><strong>Transit map</strong><br>Bus route and rail line</span>
+        </button>
+      </div>
+      <p id="selection-status" class="description" role="status" aria-live="polite">No image selected.</p>
+      <div class="media-dialog__actions">
+        <button type="button" id="insert-media" class="button button--primary" disabled>Insert selected image</button>
+        <button type="button" id="cancel-media" class="button">Cancel</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="page-footer"><p>Observatory accessibility task fixture. Synthetic content only; not official Drupal documentation.</p></footer>
+</body>
+</html>
