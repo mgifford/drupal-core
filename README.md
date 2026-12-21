@@ -1,14 +1,16 @@
-# Drupal Quality Observatory
+# Drupal Main Observatory
 
-**Open-source testing and reporting to help improve the accessibility, performance, sustainability, and overall quality of Drupal.**
+**Deep, repeatable testing of Drupal's git `main` branch, to find and confirm quality problems soon after they land.**
 
-The Drupal Quality Observatory aims to provide reproducible evidence about how Drupal changes over time, where problems exist, and whether changes are improving the experience for people using Drupal.
+The Drupal Main Observatory tests the development branch of Drupal Core (`main` in the [Drupal Core source repository](https://git.drupalcode.org/project/drupal)) across a range of quality indicators, with accessibility as a leading one. It aims to catch errors quickly, confirm them with reproducible evidence, and show how Drupal changes over time and whether those changes improve the experience for people using Drupal.
+
+This repository was previously named `drupal-core`. GitHub redirects old repository links. Published reports have moved from `mgifford.github.io/drupal-core/` to `mgifford.github.io/drupal-main-observatory/`.
 
 The initial focus is **Drupal Core and the modules, themes, recipes, and configurations most closely associated with it**. The project will expand to Drupal CMS and other parts of the Drupal ecosystem as its testing infrastructure develops.
 
 Rather than relying on isolated scans or scores, the goal is to understand what is changing, why it matters, and what evidence supports each finding.
 
-**[Explore the published reports](https://mgifford.github.io/drupal-core/)**
+**[Explore the published reports](https://mgifford.github.io/drupal-main-observatory/)**
 
 > **Project status:** The published reports currently represent historical testing, primarily from March to July 2026. Work is underway to establish reproducible, regularly updated testing against current Drupal development versions. The full observatory described here is not yet operational.
 
@@ -61,7 +63,7 @@ Drupal CMS is a priority for expanded coverage, but its results must remain dist
 
 ## Explore the reports
 
-The [GitHub Pages reporting site](https://mgifford.github.io/drupal-core/) provides access to previous accessibility and sustainability investigations.
+The [GitHub Pages reporting site](https://mgifford.github.io/drupal-main-observatory/) provides access to previous accessibility and sustainability investigations.
 
 Published material includes:
 
@@ -90,6 +92,14 @@ An issue that disappears from a scan is not necessarily fixed. Changes in test c
 The intended workflow is to acquire known Drupal revisions, create reproducible test environments, execute representative user journeys, and compare evidence across runs.
 
 The project uses tools such as Playwright, axe-core, and Lighthouse, with additional tools and integrations where they provide useful evidence.
+
+Drupal has many interactive elements, such as dropbuttons, dialogs, drag-and-drop tables, autocomplete fields, and the CKEditor 5 editor. Crawling page URLs does not reach them, so the plan is to:
+
+- Explore interactive elements with [Playwright MCP](https://github.com/microsoft/playwright-mcp), then turn what it finds into reviewed Playwright tests.
+- Check what a screen reader announces with [Guidepup](https://www.guidepup.dev/): its virtual screen reader in automated runs, and real VoiceOver in local runs.
+- Measure energy use in Firefox with the [Firefox Profiler](https://profiler.firefox.com/) power tracks, through [Firefox Energy Scanner](https://github.com/mgifford/firefox-energy-scanner), on hardware that supports them.
+
+Today the multi-page axe-core crawl and the Playwright MCP configuration have been verified. The Guidepup tests exist but have not yet been run against a site, and energy measurement is not implemented. See the [capability inventory](docs/architecture/CAPABILITY-INVENTORY.md) for current status.
 
 Each assessment should record the relevant software revisions, configurations, testing conditions, tools, and coverage.
 
@@ -125,7 +135,7 @@ You can help by:
 - Improving reports, documentation, and data visualizations.
 - Helping build reproducible testing infrastructure.
 
-[Explore issues and opportunities to contribute](https://github.com/mgifford/drupal-core/issues)
+[Explore issues and opportunities to contribute](https://github.com/mgifford/drupal-main-observatory/issues)
 
 [View the project development plan](docs/architecture/MIGRATION-PLAN.md)
 
@@ -151,7 +161,7 @@ Follow the current setup instructions before running tests that require a Drupal
 
 ## Project status and limitations
 
-The Drupal Quality Observatory is under active development.
+The Drupal Main Observatory is under active development.
 
 Existing reports and testing code provide a foundation, but parts of the infrastructure are historical, being restored, or not yet independently verified.
 

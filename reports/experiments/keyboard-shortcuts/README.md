@@ -1,6 +1,6 @@
 # Personalized keyboard access — static experiment
 
-**Live page:** https://mgifford.github.io/drupal-core/experiments/keyboard-shortcuts/
+**Live page:** https://mgifford.github.io/drupal-main-observatory/experiments/keyboard-shortcuts/
 
 This is an independent development prototype, not official Drupal documentation or a production module. It demonstrates a command registry, personalized keymaps, conflict detection, a shortcut recorder, a command palette and generated documentation.
 

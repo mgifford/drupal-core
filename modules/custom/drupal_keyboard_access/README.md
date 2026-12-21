@@ -1,6 +1,6 @@
 # Drupal Keyboard Access (experimental)
 
-A development-only module for the [Drupal Quality Observatory](https://github.com/mgifford/drupal-core). It prototypes user-controlled keyboard shortcuts, a permission-checked command palette, conflict detection, site-level defaults, portable keymaps and generated documentation for Drupal administration.
+A development-only module for the [Drupal Main Observatory](https://github.com/mgifford/drupal-main-observatory). It prototypes user-controlled keyboard shortcuts, a permission-checked command palette, conflict detection, site-level defaults, portable keymaps and generated documentation for Drupal administration.
 
 It is **not** an official Drupal module, a production recommendation, a security-reviewed release, or a WCAG/ATAG conformance claim. No Drupal 11 or 12 installation has been verified in this session.
 

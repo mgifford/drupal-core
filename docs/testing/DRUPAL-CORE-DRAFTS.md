@@ -8,7 +8,7 @@ Checked 2026-12-05. No public issue, comment or merge request was created. Do no
 
 ### Draft comment
 
-> I have been building an independent, site-free date/datetime laboratory for the Drupal Quality Observatory. It currently compares native `date`, native `datetime-local`, a segmented day/month/year fieldset and a keyboard-operable dialog calendar under light/dark/forced-colors/320 px/RTL/text-spacing configurations.
+> I have been building an independent, site-free date/datetime laboratory for the Drupal Main Observatory. It currently compares native `date`, native `datetime-local`, a segmented day/month/year fieldset and a keyboard-operable dialog calendar under light/dark/forced-colors/320 px/RTL/text-spacing configurations.
 >
 > The automated fixture checks cover keyboard entry, validation/error association, calendar arrows/Enter/Escape, focus return and reflow. They do **not** establish how the browser-native picker or assistive technology behaves; a pinned Drupal site and manual AT sessions are still required.
 >

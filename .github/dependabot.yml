@@ -1,4 +1,4 @@
-# Dependabot scope for the mgifford/drupal-core fork.
+# Dependabot scope for the mgifford/drupal-main-observatory fork.
 # The fork = ddev test instance of Drupal core main (synced weekly from
 # GitLab) + a thin fork tooling layer. See AGENTS.md / .agents/ for policy.
 version: 2

@@ -135,7 +135,12 @@ function displayId(prefix, fullDigestHex) {
   return `${prefix}-${fullDigestHex.slice(0, 12).toUpperCase()}`;
 }
 
-/** The scope this repository publishes fingerprints under. */
+/**
+ * The scope this repository publishes fingerprints under. It keeps the
+ * repository's former URL on purpose: scope_id is hashed into every pattern
+ * fingerprint, so changing it after the rename to drupal-main-observatory
+ * would change every A11Y-PAT ID and break comparison with earlier runs.
+ */
 const DRUPAL_CORE_TARGET = {
   scope_type: 'repository',
   scope_id: 'https://github.com/mgifford/drupal-core',

@@ -3,8 +3,8 @@
 Complete evaluation of all proposed accessibility patches for Drupal Core.
 
 Generated: {{ date }}  
-Repository: https://github.com/mgifford/drupal-core  
-GitHub Pages: https://mgifford.github.io/drupal-core/
+Repository: https://github.com/mgifford/drupal-main-observatory  
+GitHub Pages: https://mgifford.github.io/drupal-main-observatory/
 
 ---
 
@@ -302,7 +302,7 @@ To contribute accessibility patches:
 ## Questions?
 
 For questions about these evaluations:
-- Open an issue: https://github.com/mgifford/drupal-core/issues
+- Open an issue: https://github.com/mgifford/drupal-main-observatory/issues
 - Reference this page in your issue
 - Provide specific patch name or evaluation question
 

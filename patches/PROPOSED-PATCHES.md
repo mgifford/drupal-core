@@ -199,10 +199,10 @@ For each patch:
 
 ## References
 
-- Reports: https://mgifford.github.io/drupal-core/
-- Theme-specific: https://mgifford.github.io/drupal-core/themes/
-- Pattern report: https://mgifford.github.io/drupal-core/pattern-report-latest.html
-- RTL analysis: https://mgifford.github.io/drupal-core/RTL-THEME-ANALYSIS-latest.html
+- Reports: https://mgifford.github.io/drupal-main-observatory/
+- Theme-specific: https://mgifford.github.io/drupal-main-observatory/themes/
+- Pattern report: https://mgifford.github.io/drupal-main-observatory/pattern-report-latest.html
+- RTL analysis: https://mgifford.github.io/drupal-main-observatory/RTL-THEME-ANALYSIS-latest.html
 
 ## Issue Queue Links
 

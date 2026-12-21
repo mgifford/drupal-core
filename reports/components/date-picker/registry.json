@@ -291,8 +291,8 @@
       "title": "Observatory segmented and dialog-calendar lab",
       "provenance": {
         "kind": "locally_adapted",
-        "project": "Drupal Quality Observatory",
-        "repository": "https://github.com/mgifford/drupal-core",
+        "project": "Drupal Main Observatory",
+        "repository": "https://github.com/mgifford/drupal-main-observatory",
         "package": null,
         "release": "local prototype 2026-12-05",
         "commit": null,

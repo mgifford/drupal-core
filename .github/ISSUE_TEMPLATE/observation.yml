@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Record what you saw and the exact environment, so the problem can be checked again later.
-        See [Recording discovered issues](https://github.com/mgifford/drupal-core/blob/main/docs/testing/recording-issues.md) for how an observation becomes a confirmed or upstream issue.
+        See [Recording discovered issues](https://github.com/mgifford/drupal-main-observatory/blob/main/docs/testing/recording-issues.md) for how an observation becomes a confirmed or upstream issue.
         Raw automated scanner results stay in run evidence until a person confirms them.
   - type: textarea
     id: symptom

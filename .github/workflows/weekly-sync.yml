@@ -1,4 +1,4 @@
-# Weekly upstream check for the mgifford/drupal-core fork.
+# Weekly upstream check for the mgifford/drupal-main-observatory fork.
 # Fetches Drupal core's `main` from GitLab's canonical repo (git.drupalcode.org)
 # and compares it with this fork's `main`. Fork main carries fork-only commits,
 # so upstream can never be fast-forwarded into it. This workflow never pushes

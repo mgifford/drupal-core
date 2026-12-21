@@ -11,7 +11,7 @@ All proposed accessibility patches have been comprehensively tested and document
 ### 🌐 GitHub Pages (Recommended)
 **Visual interface with navigation:**
 ```
-https://mgifford.github.io/drupal-core/patches/
+https://mgifford.github.io/drupal-main-observatory/patches/
 ```
 
 Direct access via web browser - includes:
@@ -23,7 +23,7 @@ Direct access via web browser - includes:
 ### 📂 Repository Files
 **Direct access via GitHub:**
 ```
-https://github.com/mgifford/drupal-core/tree/main/patches
+https://github.com/mgifford/drupal-main-observatory/tree/main/patches
 ```
 
 All files available for direct viewing and download:
@@ -206,8 +206,8 @@ npm run a11y:evaluate-patch a11y-DRUPAL-A11Y-001-file-widget-display-labels
 
 ## 🔐 GitHub Repositories
 
-- **Source:** https://github.com/mgifford/drupal-core
-- **Pages:** https://mgifford.github.io/drupal-core/
+- **Source:** https://github.com/mgifford/drupal-main-observatory
+- **Pages:** https://mgifford.github.io/drupal-main-observatory/
 - **Branch:** main (latest)
 - **Patches:** `/patches/` directory
 
@@ -238,7 +238,7 @@ patches/
 
 ## 🚀 Next Steps
 
-1. **Review Evaluations** - Start with https://mgifford.github.io/drupal-core/patches/
+1. **Review Evaluations** - Start with https://mgifford.github.io/drupal-main-observatory/patches/
 2. **File Issues** - Use reports as reference for drupal.org issue queue
 3. **Update Patches** - Modify patches to work with current Drupal code
 4. **Re-Evaluate** - Run evaluation script again after updates
@@ -248,5 +248,5 @@ patches/
 
 **Status:** ✅ All evaluations complete and published  
 **Last Updated:** May 6, 2026  
-**Accessible:** https://mgifford.github.io/drupal-core/patches/
+**Accessible:** https://mgifford.github.io/drupal-main-observatory/patches/
 

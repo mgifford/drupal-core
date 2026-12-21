@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:drupal-quality-observatory:schema:quality-evidence:0.2.0",
-  "title": "Drupal Quality Observatory evidence manifest",
+  "title": "Drupal Main Observatory evidence manifest",
   "description": "One test run: what was tested, how, what the browser and Drupal recorded, and where the evidence is. Version 0.x may change without a migration. 0.2.0 adds optional measurement parameters and inputs and the energy-scanner-results artifact kind; manifests that declare 0.1.0 still validate, but may not use those additions. See docs/observability/evidence-schema.md.",
   "type": "object",
   "additionalProperties": false,

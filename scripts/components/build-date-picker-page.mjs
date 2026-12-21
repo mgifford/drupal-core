@@ -44,7 +44,7 @@ const html = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Date and datetime component laboratory | Drupal Quality Observatory</title>
+  <title>Date and datetime component laboratory | Drupal Main Observatory</title>
   <meta name="description" content="A pinned, cross-project comparison of date and datetime implementations, with shared tasks, procedures and evidence. Not a conformance claim.">
   <style>
     :root { color-scheme: light dark; --page:#eef2f8; --card:#fff; --text:#202633; --muted:#566276; --border:#bcc7d7; --link:#003ecc; --focus:#1d7a4f; }

@@ -47,7 +47,7 @@ weighted or turned into one score.
 - The only sustainability report is dated 2026-07-05. Its script,
   `analyze-sustainability.js`, was deleted by the same commit. The Pages
   workflow copies `reports/*` to the site root, so the report is still
-  published: <https://mgifford.github.io/drupal-core/sustainability-report-latest.html>
+  published: <https://mgifford.github.io/drupal-main-observatory/sustainability-report-latest.html>
   answered HTTP 200 on 2026-11-25. `reports/index.html` did not link to it
   then; #109 and #112 added a "Sustainability (historical)" card that does.
 - The "How alignment is measured" section of `WSG-ALIGNMENT.md` describes

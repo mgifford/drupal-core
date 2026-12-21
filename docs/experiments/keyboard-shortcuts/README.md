@@ -2,7 +2,7 @@
 
 **Status:** static prototype verified locally; functional Drupal module present but not runtime-verified. No core changes.
 
-- Static demo: https://mgifford.github.io/drupal-core/experiments/keyboard-shortcuts/
+- Static demo: https://mgifford.github.io/drupal-main-observatory/experiments/keyboard-shortcuts/
 - Source: `reports/experiments/keyboard-shortcuts/`
 - Drupal module: `modules/custom/drupal_keyboard_access/`
 - Shared task spec: `docs/testing/experiments/keyboard-shortcuts.feature`

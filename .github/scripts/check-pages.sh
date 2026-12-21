@@ -64,7 +64,7 @@ OWNER="${GITHUB_REPOSITORY_OWNER:-mgifford}"
 if [ -n "$GITHUB_REPOSITORY" ]; then
   REPO_NAME="${GITHUB_REPOSITORY#*/}"
 else
-  REPO_NAME="drupal-core"
+  REPO_NAME="drupal-main-observatory"
 fi
 # Convert owner and repo name to lowercase for standard GitHub Pages domain/path structure
 OWNER_LOWER=$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')

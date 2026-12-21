@@ -21,7 +21,7 @@ Record exact versions and dates for every session.
 
 ## Static demonstration
 
-URL: `https://mgifford.github.io/drupal-core/experiments/form-outline/`
+URL: `https://mgifford.github.io/drupal-main-observatory/experiments/form-outline/`
 (local copy: `reports/experiments/form-outline/index.html`).
 
 Drupal module: use a disposable site after applying

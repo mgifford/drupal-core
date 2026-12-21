@@ -1,6 +1,6 @@
-# Drupal Quality Observatory: Agent Instructions
+# Drupal Main Observatory: Agent Instructions
 
-These instructions govern work on the **Drupal Quality Observatory** in this repository. The Observatory is an independent testing and reporting project. It is not the canonical Drupal source repository, and its purpose is not to maintain a second patch-evaluation lab.
+These instructions govern work on the **Drupal Main Observatory** in this repository. The Observatory is an independent testing and reporting project. It is not the canonical Drupal source repository, and its purpose is not to maintain a second patch-evaluation lab.
 
 ## Scope and instruction boundaries
 
@@ -14,6 +14,10 @@ When editing Drupal source under `core/`, follow `core/AGENTS.md` and Drupal cod
 ## Mission and assessment scope
 
 Build reliable, reproducible evidence about the accessibility, performance, sustainability, and user experience of Drupal over time.
+
+The primary target is the `main` branch of Drupal Core from `https://git.drupalcode.org/project/drupal`. The aim is to catch and confirm problems there soon after they land.
+
+This repository was renamed from `mgifford/drupal-core`. Where `drupal-core` names Drupal Core the product (the `config/sources.yml` source ID, evidence `product` values, DDEV project names), keep it. Keep the fingerprint `scope_id` in `tools/a11y-fingerprints.js` unchanged as well: it is hashed into every pattern fingerprint.
 
 Start with Drupal Core and closely related modules, themes, recipes, installation profiles, and configurations. Extend to Drupal CMS and other Drupal distributions or ecosystem projects through explicitly declared assessment targets, not by treating all Drupal installations as equivalent.
 
