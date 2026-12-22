@@ -2,7 +2,7 @@
 
 One place for everything needed to run this testing environment — for
 Drupal core today and the Drupal CMS parallel track as it lands
-([#36](https://github.com/mgifford/drupal-core/issues/36)). Process detail
+([#36](https://github.com/mgifford/drupal-main-observatory/issues/36)). Process detail
 lives in [A11Y-PROCESS.md](A11Y-PROCESS.md); this file is setup, variations,
 publishing, and the failure modes we have already hit so nobody hits them
 twice.
@@ -17,7 +17,7 @@ twice.
 ## 2. Drupal core site (this repo)
 
 ```bash
-git clone git@github.com:mgifford/drupal-core.git && cd drupal-core
+git clone git@github.com:mgifford/drupal-main-observatory.git && cd drupal-main-observatory
 
 # DDEV project: .ddev/config.yaml is committed (project drupal-core,
 # type drupal12, PHP 8.5, Node.js 24, docroot at the repo root: core dev
@@ -67,7 +67,7 @@ Sanity check: `curl -sk -o /dev/null -w "%{http_code}" https://drupal-core.ddev.
 | Base URL / creds | env | `DRUPAL_BASE_URL`, `DRUPAL_ADMIN_USER`, `DRUPAL_ADMIN_PASS` |
 | Reports dir | env | `A11Y_REPORTS_DIR` — analyzers read/write an alternate tree (used for testing and for the CMS namespace) |
 
-**Drupal CMS (parallel track, [#36](https://github.com/mgifford/drupal-core/issues/36)):** second
+**Drupal CMS (parallel track, [#36](https://github.com/mgifford/drupal-main-observatory/issues/36)):** second
 DDEV project from the `drupal/cms` template; `SITE_PROFILE=cms` selects its
 own page inventory (`lib/pages-cms.ts`), theme configs, and `reports/cms/`
 namespace. Same suite, same analyzers — never fork the code, parameterize it.
@@ -97,7 +97,7 @@ npx playwright test tests/a11y-axe-crawl.spec.ts --grep "(Theme: Olivero — ano
 
 ## 5. Publishing (GitHub Pages)
 
-`reports/` deploys to <https://mgifford.github.io/drupal-core/> via
+`reports/` deploys to <https://mgifford.github.io/drupal-main-observatory/> via
 `.github/workflows/pages.yml` on any push to `main` touching `reports/**`.
 So publishing is just:
 
@@ -110,7 +110,7 @@ git push origin main
 Committed reports are the trend history: dated `bugs-*.json` files, the
 append-only `sustainability/history.json`, and `ax-tree/latest/*.yml`
 (git-diffable accessibility trees). The nightly automation of this loop is
-[#34](https://github.com/mgifford/drupal-core/issues/34); design in
+[#34](https://github.com/mgifford/drupal-main-observatory/issues/34); design in
 [NIGHTLY-PIPELINE.md](NIGHTLY-PIPELINE.md).
 
 ## 6. Known bugs vs. discovered bugs

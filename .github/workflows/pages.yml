@@ -76,8 +76,8 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           # Deploy the combined _site/ directory
-          # Result: https://mgifford.github.io/drupal-core/ shows root content
-          # and docs are available at https://mgifford.github.io/drupal-core/docs/
+          # Result: https://mgifford.github.io/drupal-main-observatory/ shows root content
+          # and docs are available at https://mgifford.github.io/drupal-main-observatory/docs/
           path: _site/
 
       - name: Deploy to GitHub Pages

@@ -107,7 +107,7 @@ No owner is recorded beyond the repository owner (mgifford) unless noted.
 | Issue artifacts at repository root | `3370946-*`, `3083103-*`, `3243173-*`, `3587680-*`, `3593539-*`, `3614293-*`, `3617875-*`, `ISSUE-*.md` | | HISTORICAL | Before and after logs, screenshots and patches. | Phase 1 cleanup: move to `reports/legacy/issues/` with redirects only if URLs are published. Do not delete. |
 | Sidebar errors issue pack | `testing/issue-3619387-sidebar-errors/` | DDEV, Guidepup | SUPERSEDED | Core Lab does this job. | Keep as history. |
 | Patch evaluation process | PATCH-EVALUATION-GUIDE.md, PATCH-EVALUATIONS.md, PATCH-*.md | Removed evaluator scripts | SUPERSEDED | Overlaps Core Lab. | Mark as historical. Link to Core Lab. |
-| Published reports | `reports/` (newest 2026-07-19) | Pages workflow | HISTORICAL | Public at mgifford.github.io/drupal-core. | Keep paths. Add `reports/runs/` beside them in Phase 8. |
+| Published reports | `reports/` (newest 2026-07-19) | Pages workflow | HISTORICAL | Public at mgifford.github.io/drupal-main-observatory. | Keep paths. Add `reports/runs/` beside them in Phase 8. |
 | Accessibility documentation drafts | `documentation-new/` (published at `/docs/`) | Pages workflow | HISTORICAL | | Keep. Note that the new `docs/` folder is not published. |
 | OpenACR pilot | `openacr-pilot/` | | HISTORICAL | | Phase 9 integration candidate. |
 | Agent skills | `.agents/skills/` (13), `.claude/skills/` (10 duplicated names), `.claude/agents/` | Agent clients | PARTIAL | Two copies of the same skills can drift apart. | Phase 1 cleanup: one source, one link. |

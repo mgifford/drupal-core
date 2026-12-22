@@ -1,7 +1,7 @@
 # Recording discovered issues
 
 Problems found while installing or testing Drupal are recorded as
-[GitHub issues in this repository](https://github.com/mgifford/drupal-core/issues).
+[GitHub issues in this repository](https://github.com/mgifford/drupal-main-observatory/issues).
 Labels show how far each one has got.
 
 | Stage | Label | Meaning |
@@ -142,7 +142,7 @@ not be reached.
 
 ## The published reports site
 
-The reports at https://mgifford.github.io/drupal-core/ are an archived
+The reports at https://mgifford.github.io/drupal-main-observatory/ are an archived
 snapshot of scans from March to July 2026, against Drupal core as it was
 then. Their URLs stay in place. Problems found since then belong in the
 issue tracker, not in those pages.

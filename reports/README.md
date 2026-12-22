@@ -2,7 +2,7 @@
 
 This directory stores generated accessibility and quality reports for the Default Admin theme and Drupal core.
 
-Reports are published as a static site at **<https://mgifford.github.io/drupal-core/>** via GitHub Pages whenever changes are pushed to `main`. See `.github/workflows/pages.yml`.
+Reports are published as a static site at **<https://mgifford.github.io/drupal-main-observatory/>** via GitHub Pages whenever changes are pushed to `main`. See `.github/workflows/pages.yml`.
 
 ---
 

@@ -22,7 +22,7 @@ A few questions I would value your perspective on:
 4. Are there lessons from the `scope="global"` decision and the Mousetrap teardown/unbind behavior that a Drupal implementation should avoid?
 5. Would a small interoperability note/tests comparing Wagtail and Drupal keymap semantics be useful to your accessibility work?
 
-My current prototype is at `https://mgifford.github.io/drupal-core/experiments/keyboard-shortcuts/` (static, synthetic) and the Drupal module is in the same repository under `modules/custom/drupal_keyboard_access/`. It is experimental and not a conformance claim. I am happy to share the command/keymap contract and test scenarios; I would rather align early than create another incompatible shortcut vocabulary.
+My current prototype is at `https://mgifford.github.io/drupal-main-observatory/experiments/keyboard-shortcuts/` (static, synthetic) and the Drupal module is in the same repository under `modules/custom/drupal_keyboard_access/`. It is experimental and not a conformance claim. I am happy to share the command/keymap contract and test scenarios; I would rather align early than create another incompatible shortcut vocabulary.
 
 **[Space for your introduction and any project-specific context.]**
 

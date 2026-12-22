@@ -93,10 +93,10 @@ narrative:
   and estimates **CO2 per page view** with [CO2.js](https://www.thegreenwebfoundation.org/co2-js/)
   (Sustainable Web Design model v4).
 - Results append to a public, per-page **trend history**
-  ([`reports/sustainability/history.json`](https://github.com/mgifford/drupal-core/blob/main/reports/sustainability/history.json)),
+  ([`reports/sustainability/history.json`](https://github.com/mgifford/drupal-main-observatory/blob/main/reports/sustainability/history.json)),
   so regressions in page weight or requests are visible per release —
   the same regression discipline core applies to accessibility.
-- Reports publish to <https://mgifford.github.io/drupal-core/>.
+- Reports publish to <https://mgifford.github.io/drupal-main-observatory/>.
 - [WSG-STAR-AUTOMATION.md](WSG-STAR-AUTOMATION.md) classifies all 34 STAR
   *Web Development* techniques by machine-testability: 13 are page-level
   automatable (2 already running), 12 partial (CI/build level), 9 manual/
@@ -145,6 +145,6 @@ Feedback we can bring the IG from this exercise:
 ---
 
 *Maintained alongside the accessibility testing harness at
-[github.com/mgifford/drupal-core](https://github.com/mgifford/drupal-core).
+[github.com/mgifford/drupal-main-observatory](https://github.com/mgifford/drupal-main-observatory).
 Corrections welcome — every claim above should stay verifiable; if you find
 one that isn't, file an issue.*

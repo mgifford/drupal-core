@@ -1,7 +1,7 @@
 # Form Outline module
 
 Status: **experimental**, not an official Drupal core feature. This module is
-part of the Drupal Quality Observatory's Form Outline experiment.
+part of the Drupal Main Observatory's Form Outline experiment.
 
 ## What it does
 

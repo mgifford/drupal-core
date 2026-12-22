@@ -2,7 +2,7 @@ schema_version: 1
 updated: '2026-12-05'
 description: |
   Portable accessibility task and interaction-state inventory for the Drupal
-  Quality Observatory. Task intent is kept separate from Drupal selectors and
+  Main Observatory. Task intent is kept separate from Drupal selectors and
   test runners. Story IDs extend USER-STORIES.md; they do not replace it.
 assessment_targets:
   - id: drupal-core-site
