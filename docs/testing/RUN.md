@@ -59,9 +59,10 @@ comparison is information only: the run's status stays as the tests set it.
   and resolved findings, violations and needs-review results alike,
   grouped by rule, page and result. Findings of a page that did not run
   this time are counted as not checked. Only the previous run is compared
-  with, so a finding that comes back after it was resolved counts as new. When the two manifests are not comparable (another axe-core or
-  browser version, say), the findings are counted as not comparable and
-  the reason is noted.
+  with, so a finding that comes back after it was resolved counts as new.
+  When the two manifests are not comparable (another axe-core or browser
+  version, say), the findings are counted as not comparable and the
+  reason is noted.
 - **Lab metrics** (Lighthouse timings, transfer bytes and request counts)
   that moved by at least 20% and by at least a floor for their unit: 50 ms,
   2 KB, 2 requests, or 0.02 for layout shift. Lab values from one machine
@@ -71,6 +72,8 @@ comparison is information only: the run's status stays as the tests set it.
 - **Drupal log messages** not in the previous run's list, with numbers
   ignored so that `/node/4` and `/node/5` count as one message, and the
   change in the error count. New messages are listed, never a failure.
+  Each run's log summary keeps at most 25 groups, so on a busy log a
+  message the previous run had but did not list can show as new.
 - **Upstream commits** since the previous scanned commit, up to 10 listed.
 
 A file one of the runs no longer has (its evidence manifest, say) becomes a

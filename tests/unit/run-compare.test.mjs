@@ -260,3 +260,13 @@ test('the summary of a run that failed early has no suites and one line per fail
   assert.match(summary, /^- Smoke: not run$/m);
   assert.match(summary, /^- Stage ddev-start: INFRASTRUCTURE_ERROR: ddev start failed: Docker is not running$/m);
 });
+
+test('every new log message is kept in run.json; the summary lists 10 and says how many more', (t) => {
+  const { root, previous, current } = records(t);
+  const entries = Array.from({ length: 12 }, (_, i) => ({ severity: 'error', type: `type-${String.fromCharCode(97 + i)}`, message: 'boom', count: 1 }));
+  const c = compareRecords(previous, { ...current, site_log: { ...current.site_log, entries } }, root);
+  assert.equal(c.log.new_messages.length, 12);
+  const summary = formatDailySummary({ ...current, comparison: c });
+  assert.equal((summary.match(/^- New log message:/gm) ?? []).length, 10);
+  assert.match(summary, /- and 2 more new log messages in run\.json/);
+});

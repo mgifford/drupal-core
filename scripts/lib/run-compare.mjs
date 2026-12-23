@@ -221,7 +221,7 @@ export function compareRecords(previous, current, root) {
     log = {
       errors: { before: previous.site_log.errors, now: current.site_log.errors },
       warnings: { before: previous.site_log.warnings, now: current.site_log.warnings },
-      new_messages: current.site_log.entries.filter((e) => !seen.has(logKey(e))).slice(0, LIST_LIMIT),
+      new_messages: current.site_log.entries.filter((e) => !seen.has(logKey(e))),
     };
   }
   else {
@@ -311,8 +311,11 @@ export function formatDailySummary(record) {
     if (c.log && c.log.errors.now !== c.log.errors.before) {
       lines.push(`- Drupal log errors: ${c.log.errors.before} -> ${c.log.errors.now}`);
     }
-    for (const e of c.log?.new_messages ?? []) {
+    for (const e of c.log?.new_messages.slice(0, LIST_LIMIT) ?? []) {
       lines.push(`- New log message: ${e.severity} ${e.type}: ${e.message.slice(0, 160)}${e.count > 1 ? ` (x${e.count})` : ''}`);
+    }
+    if ((c.log?.new_messages.length ?? 0) > LIST_LIMIT) {
+      lines.push(`- and ${c.log.new_messages.length - LIST_LIMIT} more new log messages in run.json`);
     }
     if (lines.length === before) {
       lines.push(c.notes.length
