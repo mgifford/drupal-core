@@ -217,7 +217,12 @@ the checkout the site runs from.
   implicit role by default (`allowImplicit: true`), so the main scan never
   reports one. The second pass runs that rule alone with `allowImplicit:
   false` and keeps only what the main scan did not report. It ignores `ul`
-  and `ol`, where core sets `role="list"` on purpose. W3C ARIA in HTML says
+  and `ol`, where core sets `role="list"` on purpose. It has two limits. It
+  counts only elements exposed to assistive technology: axe returns a hidden
+  element as "needs review", which the pass does not read, so a role inside a
+  closed menu or a collapsed `details` is missed. And axe 4.14 lists some
+  implicit roles among the element's allowed roles, such as `role="form"` on
+  `form`, and those are never reported. W3C ARIA in HTML says
   setting implicit roles is NOT RECOMMENDED, but they change nothing for
   assistive technology. So the findings are recorded only in the scenario and
   `crawl-coverage.json`: they never fail the test and are not manifest
@@ -248,7 +253,8 @@ gitignored):
   `skipped` (with the reason, for example no test credentials), `not-scanned`
   (with the error) or `not-run` (filtered out, or the run stopped). Each page
   also has `redundant_roles`: a list of role findings, or `null` when the
-  check did not run or failed (`redundant_roles_error` says why). The totals
+  check did not run (the page was not scanned) or failed
+  (`redundant_roles_error` then says why). The totals
   count them by kind.
 
 **The baseline** is different from the login form's. It is recorded from one
