@@ -1061,6 +1061,10 @@ async function performRun(options, deps, record, runDir) {
   if (redacted.length) {
     record.notes.push(`The test password appeared in ${redacted.map((f) => path.relative(root, f)).join(', ')} and was replaced with [REDACTED].`);
   }
+  // run.json is written from the record: take the log summary from the redacted file.
+  if (record.site_log && redacted.some((f) => path.basename(f) === 'site-log.json')) {
+    record.site_log = { ...readJson(path.join(runDir, 'site-log.json')), file: record.site_log.file };
+  }
   const testedCommit = record.suites.smoke?.tested_commit;
   const testedOther = Boolean(testedCommit && pinned && testedCommit !== pinned.resolved_commit);
   if (testedOther) {

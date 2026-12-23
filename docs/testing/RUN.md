@@ -85,8 +85,8 @@ nothing.
 
 | Path | What it is |
 | --- | --- |
-| `workspaces/installations/<source>/<commit>/` | The installation: the code at the pinned commit, `.ddev/`, `vendor/`, `sites/default/settings*.php`, and `.observatory/` (the test account script, the fixture recipe and `state.json`). One per commit, reused by later runs. |
-| `workspaces/runs/<source>/<run-id>/run.json` | The run record: source and commit, installation, every stage with its status, duration and detail, both suite results, the upstream changes, disk use, and tool versions. |
+| `workspaces/installations/<source>/<commit>/` | The installation: the code at the pinned commit, `.ddev/`, `vendor/`, `sites/default/settings*.php`, and `.observatory/` (the test account, site state and site log scripts, the fixture recipe and `state.json`). One per commit, reused by later runs. |
+| `workspaces/runs/<source>/<run-id>/run.json` | The run record: source and commit, installation, every stage with its status, duration and detail, the suite results (smoke, evidence and, with `--crawl`, crawl), the Drupal log summary, the upstream changes, disk use, and tool versions. |
 | `workspaces/runs/<source>/<run-id>/*.log` | One log per command stage, and copies of `playwright-results.json` and `run-info.json`. |
 | `workspaces/runs/<source>/<run-id>/site-log.json` | The Drupal log summary for the run: counts per severity and the grouped messages, errors first: at most 25, and only as many as fit in 6000 bytes (`listed` of `groups`). Messages may hold paths inside the container. |
 | `workspaces/state/run.lock` | Present while a run is in progress. |

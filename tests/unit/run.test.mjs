@@ -194,6 +194,11 @@ function fakes(root, { fail = null, outer = false, smoke = { expected: 5 }, ddev
       if (siteLog === 'throw') {
         throw new Error('simulated failure');
       }
+      if (siteLog === 'password') {
+        // As if Drupal had logged the test password.
+        const password = calls.find((c) => c.args.includes(TEST_USER))?.input?.trim();
+        return { code: 0, error: null, output: `${JSON.stringify({ ...SITE_LOG, entries: [{ ...SITE_LOG.entries[0], message: `login failed for ${password}` }] })}\n` };
+      }
       return siteLog ? { code: 0, error: null, output: `${typeof siteLog === 'string' ? siteLog : JSON.stringify(siteLog)}\n` } : { code: 255, error: null, output: 'PHP Fatal error\n' };
     }
     if (command === 'npm') {
@@ -774,6 +779,24 @@ test('an unreadable site log is a warning, never a test result or an infrastruct
     finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  }
+});
+
+test('a test password in Drupal\'s log is redacted in site-log.json and run.json', async () => {
+  const { tmp, root, config } = fixture();
+  try {
+    const { calls, deps } = fakes(root, { siteLog: 'password' });
+    const record = await runObservatory({ root, config, sourceId: 'core' }, deps);
+    const password = calls.find((c) => c.args.includes(TEST_USER)).input.trim();
+    assert.equal(record.site_log.entries[0].message, 'login failed for [REDACTED]');
+    const runDir = path.join(root, 'workspaces/runs/core', record.run_id);
+    for (const file of ['site-log.json', 'run.json']) {
+      assert.ok(!fs.readFileSync(path.join(runDir, file), 'utf8').includes(password), file);
+    }
+    assert.match(record.notes.join(' '), /site-log\.json/);
+  }
+  finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
 
