@@ -51,7 +51,7 @@ Candidate patch, notes and evidence: `patches/default-admin-redundant-landmark-r
 
 ### Draft issue
 
-The checks described in the draft were run by Claude Code, not by hand. Repeat or confirm them, and add the AI disclosure, before posting.
+The checks described in the draft were run by Claude Code, not by hand. Repeat or confirm them, and add the AI disclosure, before posting. Step 1 of "Steps to reproduce" is read from the template; it has not been checked on a running site.
 
 - **Title:** Remove redundant WAI-ARIA role attributes from Default Admin templates
 - **Project / version / component:** Drupal core, `main`, Admin theme

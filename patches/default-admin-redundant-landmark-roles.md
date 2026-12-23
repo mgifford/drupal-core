@@ -103,7 +103,7 @@ Sources: W3C ARIA in HTML, Recommendation 11 August 2026, section 4 (https://www
 Run from the main checkout root, the folder that holds the bare upstream store `workspaces/sources/drupal-core`. The browser steps need a normal terminal, because headless Chromium cannot start inside the agent sandbox.
 
 ```bash
-B=workspaces/sources/drupal-core; U=$(mktemp -d)
+B=workspaces/sources/drupal-core; U=$(mktemp -d "$TMPDIR/upstream.XXXXXX")
 GIT_INDEX_FILE=$TMPDIR/upstream.idx git --git-dir=$B --work-tree=$U read-tree main
 GIT_INDEX_FILE=$TMPDIR/upstream.idx git --git-dir=$B --work-tree=$U checkout-index -a -f
 python3 -I patches/default-admin-redundant-landmark-roles-evidence/redundant-roles.py $U
