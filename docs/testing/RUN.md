@@ -40,6 +40,52 @@ After that, the run lists the upstream changes since the previous scanned
 commit, as `sources updates --since` does. It measures the disk the run
 used and writes the run record.
 
+## Comparison and daily summary
+
+Last, the run compares itself with the previous comparable run and writes
+a short summary, `summary.md`, next to `run.json`
+([`scripts/lib/run-compare.mjs`](../../scripts/lib/run-compare.mjs)). The
+comparison is information only: the run's status stays as the tests set it.
+
+- **Which run.** The latest earlier run of the same source with the same
+  `--crawl` and `--lighthouse` options whose smoke suite ran. Runs with
+  other options have other suites and pages, so they are not compared.
+- **Suite statuses** that changed, including Lighthouse.
+- **Smoke tests** that fail now and did not before, and those that failed
+  before and passed now (a skipped or missing test is not counted as
+  passing), from the two `playwright-results.json` copies.
+- **Axe findings** of the evidence suite and of the crawl, through the
+  evidence comparison (`tests/playwright/lib/evidence/compare.mjs`): new
+  and resolved findings, violations and needs-review results alike,
+  grouped by rule, page and result. Findings of a page that did not run
+  this time are counted as not checked. Only the previous run is compared
+  with, so a finding that comes back after it was resolved counts as new. When the two manifests are not comparable (another axe-core or
+  browser version, say), the findings are counted as not comparable and
+  the reason is noted.
+- **Lab metrics** (Lighthouse timings, transfer bytes and request counts)
+  that moved by at least 20% and by at least a floor for their unit: 50 ms,
+  2 KB, 2 requests, or 0.02 for layout shift. Lab values from one machine
+  are noisy; these thresholds are starting points (`METRIC_NOISE`).
+  Modelled emissions follow from transfer bytes and are not compared again.
+  Only comparable manifests are compared.
+- **Drupal log messages** not in the previous run's list, with numbers
+  ignored so that `/node/4` and `/node/5` count as one message, and the
+  change in the error count. New messages are listed, never a failure.
+- **Upstream commits** since the previous scanned commit, up to 10 listed.
+
+A file one of the runs no longer has (its evidence manifest, say) becomes a
+note in the comparison, not an error. The summary lists up to 10 finding
+groups per suite and 20 metric changes; `comparison` in `run.json` has
+them all.
+
+**Cold and warm sites.** A run of a new commit installs a new site, whose
+caches start empty; later runs of that commit reuse it. On 2026-12-23 the
+Lighthouse speed index of `/user/login` was 676 ms on the first run of a
+new installation and 290 ms on a later run of the same commit. A metric
+change between a fresh and a reused installation may be this, not the
+code: the summary states whether each run created or reused its
+installation.
+
 ## Options, statuses and exit codes
 
 | Option | Meaning |
@@ -88,6 +134,7 @@ nothing.
 | `workspaces/installations/<source>/<commit>/` | The installation: the code at the pinned commit, `.ddev/`, `vendor/`, `sites/default/settings*.php`, and `.observatory/` (the test account, site state and site log scripts, the fixture recipe and `state.json`). One per commit, reused by later runs. |
 | `workspaces/runs/<source>/<run-id>/run.json` | The run record: source and commit, installation, every stage with its status, duration and detail, the suite results (smoke, evidence and, with `--crawl`, crawl), the Drupal log summary, the upstream changes, disk use, and tool versions. |
 | `workspaces/runs/<source>/<run-id>/*.log` | One log per command stage, and copies of `playwright-results.json` and `run-info.json`. |
+| `workspaces/runs/<source>/<run-id>/summary.md` | The daily summary: results, what changed since the previous comparable run, and the upstream commits. The comparison itself is `comparison` in `run.json`. |
 | `workspaces/runs/<source>/<run-id>/site-log.json` | The Drupal log summary for the run: counts per severity and the grouped messages, errors first: at most 25, and only as many as fit in 6000 bytes (`listed` of `groups`). Messages may hold paths inside the container. |
 | `workspaces/state/run.lock` | Present while a run is in progress. |
 | `tests/playwright/reports/evidence/<run-id>/` | The evidence manifest, report and `source-provenance.json`. |
