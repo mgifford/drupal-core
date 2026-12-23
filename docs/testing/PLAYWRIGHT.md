@@ -229,7 +229,8 @@ the checkout the site runs from.
   findings or baseline keys. Each finding has a kind:
   - `redundant`: the role repeats the element's own role.
   - `context-override`: a `header` or `footer` inside `article`, `aside`,
-    `main`, `nav` or `section` was given `banner` or `contentinfo`. There it
+    `main`, `nav` or `section`, or an element with the matching role
+    (`region` for `section`), was given `banner` or `contentinfo`. There it
     is not a landmark, so the role changes it. This is a wrong role, not a
     redundant one.
   - `context-unchecked`: a `header` or `footer` whose context the crawl could
