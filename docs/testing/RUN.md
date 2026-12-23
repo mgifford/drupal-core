@@ -3,10 +3,11 @@
 This is a minimal Phase 3 from
 [MIGRATION-PLAN.md](../architecture/MIGRATION-PLAN.md). One command scans the
 latest upstream Drupal core instead of this fork's modified checkout.
-- **Manual only.** Nothing is scheduled. Owner decision D5 says scans will
-  run on the local machine. Phase 10 will document an opt-in launchd or
-  cron job that calls this command, and will never install it
-  automatically. The command is built to be called that way: no prompts,
+- **Manual unless you schedule it.** Owner decision D5 says scans run on
+  the local machine. `daily` runs the full run and the cleanup, and
+  `schedule` writes a launchd agent and a cron line for it, which you
+  install yourself; nothing is installed automatically (see "Daily run and
+  schedule"). The command is built to be called that way: no prompts,
   clear exit codes, new credentials every run, one run at a time, and
   recovery after an interrupted run.
 - **Separate from the root site.** The DDEV site at the repository root
@@ -140,6 +141,8 @@ nothing.
 | `workspaces/runs/<source>/<run-id>/summary.md` | The daily summary: results, what changed since the previous comparable run, and the upstream commits. The comparison itself is `comparison` in `run.json`. |
 | `workspaces/runs/<source>/<run-id>/site-log.json` | The Drupal log summary for the run: counts per severity and the grouped messages, errors first: at most 25, and only as many as fit in 6000 bytes (`listed` of `groups`). Messages may hold paths inside the container. |
 | `workspaces/state/run.lock` | Present while a run is in progress. |
+| `workspaces/schedule/local.drupal-main-observatory.daily.plist` | The launchd agent `schedule` wrote, for you to copy into `~/Library/LaunchAgents/`. |
+| `workspaces/logs/daily.log` | Output of scheduled `daily` runs, appended. Not rotated. |
 | `tests/playwright/reports/evidence/<run-id>/` | The evidence manifest, report and `source-provenance.json`. |
 
 ## Safety
@@ -285,9 +288,57 @@ To remove one installation by hand, run the commands in steps 1 and 3 with
 the project and folder named. To remove the pinned checkout as well, see
 "Not covered yet" in [SOURCES.md](SOURCES.md).
 
+## Daily run and schedule
+
+`daily` is what a schedule runs:
+
+```bash
+node scripts/drupal-test.mjs daily
+```
+
+1. It checks that Docker answers (`docker info`, 30 seconds). If not, it
+   prints why and exits 4 without a run (3 if `docker` is not found), so a
+   morning when Docker Desktop is not running leaves one clear line in the
+   log. The first line of each run's output gives its start time.
+2. It runs `run --latest --crawl --lighthouse`: the full run against the
+   branch tip, with its comparison and `summary.md`.
+3. It runs `prune --yes --keep 7` (`--keep <n>` to change).
+
+The exit code is the run's. A prune failure (a run holding the lock, say)
+sets it only when the run itself passed. Log errors never fail it.
+
+`schedule` writes a launchd agent for 06:00 every day (`--at HH:MM` for
+another time) and prints the commands to install, check and remove it, and
+the same job as a cron line:
+
+```bash
+node scripts/drupal-test.mjs schedule
+```
+
+It installs nothing and runs no `launchctl` or `crontab` command: copying
+the file into `~/Library/LaunchAgents/` and running
+`launchctl bootstrap gui/<uid> <file>` is yours to do. To stop the job,
+`launchctl bootout gui/<uid>/local.drupal-main-observatory.daily` and delete
+the file. `bootstrap` refuses a job that is already loaded, so remove the
+old one before installing a new file.
+
+Things to know about the job:
+
+- **PATH.** launchd and cron start jobs with only the system folders on
+  `PATH`. `schedule` records the folders where it finds `node`, `ddev`,
+  `docker` and `git` now, and the absolute path of `node`. With nvm or
+  Homebrew, that path names one Node version: after changing versions, run
+  `schedule` again, remove the installed job and install the new file. It
+  exits 3 and names any tool it cannot find.
+- **Sleep.** If the Mac is asleep at 06:00, launchd runs the job when it
+  wakes. If it is off, that day is skipped. cron skips the day in both
+  cases.
+- **Docker Desktop** has to be running. `daily` does not start it.
+- **Log.** Output is appended to `workspaces/logs/daily.log`, which is not
+  rotated. Each run's own records are under `workspaces/runs/` as usual.
+
 ## Not covered yet
 
-- **No schedule.** That is Phase 10.
 - **Crawl baseline per source.** `crawl-installed.drupal-core.json` was
   recorded on 2026-12-23 from upstream `c1024f1b532c` (17 keys on 5 pages,
   none reviewed by a person). A run with `--crawl` and no

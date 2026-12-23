@@ -5,6 +5,7 @@
  * Only implemented commands are listed. See docs/architecture/MIGRATION-PLAN.md
  * for the commands planned in later phases.
  */
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXIT, collectChecks, exitCodeFor, formatReport } from './lib/doctor.mjs';
@@ -18,6 +19,7 @@ import {
 } from './lib/sources.mjs';
 import { formatRunSummary, runObservatory } from './lib/run.mjs';
 import { DEFAULT_KEEP, formatPrune, pruneInstallations } from './lib/retention.mjs';
+import { DEFAULT_TIME, formatSchedule, runDaily, writeSchedule } from './lib/daily.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -32,6 +34,10 @@ Commands:
                            that commit and run the smoke suite against it.
   prune [--keep <n>]       List, or with --yes remove, run installations
                            beyond the most recently used.
+  daily                    Check Docker, run --latest --crawl --lighthouse,
+                           then prune --yes. What the schedule runs.
+  schedule [--at HH:MM]    Write a launchd agent file and a cron line for
+                           daily runs. Installs nothing.
 
 Options:
   -h, --help               Show help for the tool or a command.
@@ -99,6 +105,33 @@ See docs/testing/RUN.md.
   --json       Print the result as JSON.
 `;
 
+const DAILY_USAGE = `Usage: node scripts/drupal-test.mjs daily [<source>] [--keep <n>] [--json]
+
+What the daily schedule runs. Checks that Docker answers (exit 4 without a
+run if not, 3 if docker is not found), then runs \`run --latest --crawl --lighthouse\`, then
+\`prune --yes --keep <n>\` (default ${DEFAULT_KEEP}). The exit code is the run's; a prune
+failure sets it only when the run passed. Each run writes its own run.json
+and summary.md. See docs/testing/RUN.md.
+
+  --keep <n>   Installations to keep after the run (default ${DEFAULT_KEEP}).
+  --json       Print the result as JSON.
+`;
+
+const SCHEDULE_USAGE = `Usage: node scripts/drupal-test.mjs schedule [<source>] [--at HH:MM] [--json]
+
+Writes workspaces/schedule/local.drupal-main-observatory.daily.plist, a
+launchd agent that runs \`daily\` every day at --at (default ${DEFAULT_TIME}), and prints
+the commands to install, check and remove it, plus the same job as a cron
+line. It installs nothing and runs no launchctl or crontab command: that is
+yours to do (decision D5). The job gets the current folders of node, ddev,
+docker and git on its PATH; after moving any of them (changing Node versions
+with nvm or Homebrew, say), run \`schedule\` again, remove the installed job
+and install the new file. See docs/testing/RUN.md.
+
+  --at HH:MM   Time of day, 24-hour clock (default ${DEFAULT_TIME}).
+  --json       Print the result as JSON.
+`;
+
 const RUN_USAGE = `Usage: node scripts/drupal-test.mjs run [<source>] [--latest | --ref <commit>]
                                      [--since <commit>] [--offline] [--crawl]
                                      [--lighthouse] [--json]
@@ -108,8 +141,9 @@ workspaces/installations/ with its own DDEV project, installs the Standard
 profile with .agents/scripts/site-install.php, creates a test account with a
 new random password, runs \`npm run test:smoke\` and the evidence runner
 against that site, stops it, and lists the upstream changes since the
-previous scanned run. Manual only: nothing is scheduled. The DDEV project at
-the repository root is never used. See docs/testing/RUN.md.
+previous scanned run. For scheduled runs, see \`daily\` and \`schedule\`.
+The DDEV project at the repository root is never used. See
+docs/testing/RUN.md.
 
   --latest           Fetch and pin the branch tip (the default).
   --ref <commit>     Pin this commit instead.
@@ -355,6 +389,94 @@ function prune(args) {
   return result.exit_code;
 }
 
+function gitSourceId(source) {
+  const config = loadConfig(ROOT);
+  const id = source ?? config.defaults?.source;
+  if (config.sources[id]?.type !== 'git') {
+    throw new SourceError(`unknown or non-git source "${id}"; see \`sources list\``, EXIT.CONFIG);
+  }
+  return { config, id };
+}
+
+async function daily(args) {
+  if (args.includes('-h') || args.includes('--help')) {
+    process.stdout.write(DAILY_USAGE);
+    return EXIT.OK;
+  }
+  const { options, source } = parseArgs(args, { flags: ['--json'], values: ['--keep'] });
+  const keep = options.keep === undefined ? DEFAULT_KEEP : (/^\d+$/.test(options.keep) ? Number(options.keep) : NaN);
+  if (!Number.isInteger(keep) || keep < 1) {
+    throw new SourceError('--keep must be a whole number of at least 1', EXIT.CONFIG);
+  }
+  const { config, id } = gitSourceId(source);
+  if (!options.json) {
+    // First, so the appended log is dated even if the run stops early.
+    process.stdout.write(`\nDaily Observatory run of ${id}, started ${new Date().toISOString()}\n`);
+  }
+  const result = await runDaily({ root: ROOT, config, sourceId: id, keep });
+  if (options.json) {
+    process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+    return result.exit_code;
+  }
+  const out = [];
+  if (!result.docker.ok) {
+    out.push(result.exit_code === EXIT.DEPENDENCY
+      ? 'docker was not found on PATH; no run today. Run `schedule` again after installing it.'
+      : `Docker did not answer (${result.docker.detail || 'no detail'}); no run today. Start Docker Desktop, or run \`daily\` by hand later.`);
+  }
+  if (result.record) {
+    out.push('', formatRunSummary(result.record));
+    if (result.record.updates) {
+      out.push('', `Upstream changes since ${short(result.record.since.commit)} (${result.record.since.from}):`, TEXT.updates(result.record.updates));
+    }
+  }
+  if (result.prune) {
+    out.push('', formatPrune(result.prune));
+  }
+  if (result.prune_error) {
+    out.push('', `Prune did not run: ${result.prune_error.message}`);
+  }
+  out.push('', `Daily run finished ${new Date().toISOString()}, exit ${result.exit_code}`, '');
+  process.stdout.write(out.join('\n') + '\n');
+  return result.exit_code;
+}
+
+/** The first executable called `name` on PATH, or null. */
+function findOnPath(name) {
+  for (const dir of (process.env.PATH ?? '').split(path.delimiter).filter((d) => path.isAbsolute(d))) {
+    const file = path.join(dir, name);
+    try {
+      fs.accessSync(file, fs.constants.X_OK);
+      if (fs.statSync(file).isFile()) {
+        return file;
+      }
+    }
+    catch {
+      // Not here.
+    }
+  }
+  return null;
+}
+
+function schedule(args) {
+  if (args.includes('-h') || args.includes('--help')) {
+    process.stdout.write(SCHEDULE_USAGE);
+    return EXIT.OK;
+  }
+  const { options, source } = parseArgs(args, { flags: ['--json'], values: ['--at'] });
+  const { config, id } = gitSourceId(source);
+  const result = writeSchedule({
+    root: ROOT,
+    nodePath: process.execPath,
+    found: { node: process.execPath, ddev: findOnPath('ddev'), docker: findOnPath('docker'), git: findOnPath('git') },
+    at: options.at ?? DEFAULT_TIME,
+    sourceId: id === config.defaults?.source ? null : id,
+    uid: process.getuid?.() ?? '$(id -u)',
+  });
+  process.stdout.write((options.json ? JSON.stringify(result, null, 2) : formatSchedule(result)) + '\n');
+  return result.missing.length ? EXIT.DEPENDENCY : EXIT.OK;
+}
+
 const [command, ...args] = process.argv.slice(2);
 try {
   if (command === '-h' || command === '--help' || command === 'help') {
@@ -372,6 +494,12 @@ try {
   }
   else if (command === 'prune') {
     process.exitCode = prune(args);
+  }
+  else if (command === 'daily') {
+    process.exitCode = await daily(args);
+  }
+  else if (command === 'schedule') {
+    process.exitCode = schedule(args);
   }
   else {
     process.stderr.write(`${command ? `Unknown command: ${command}\n\n` : ''}${USAGE}`);
