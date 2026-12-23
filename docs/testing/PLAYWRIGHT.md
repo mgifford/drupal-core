@@ -229,6 +229,11 @@ the checkout the site runs from.
     redundant one.
   - `context-unchecked`: a `header` or `footer` whose context the crawl could
     not check, for example inside an iframe.
+  - `axe-implicit-only`: a role axe treats as the element's own where ARIA in
+    HTML gives the element none. So far this is only `role="button"` on
+    `summary`. ARIA in HTML allows no role on the `summary` of a `details`
+    element, and core sets `role="button"` on `summary` in several templates
+    on purpose. These are counted apart and are not called redundant.
 
 **What it keeps** (in `tests/playwright/reports/evidence/<run id>/`, which is
 gitignored):

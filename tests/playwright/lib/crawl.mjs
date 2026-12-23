@@ -173,6 +173,15 @@ export const REDUNDANT_ROLE_CHECK = { id: 'aria-allowed-role', options: { allowI
  */
 const CONTEXT_LANDMARKS = { header: 'banner', footer: 'contentinfo' };
 
+/**
+ * Roles axe 4.14 takes as an element's own where W3C ARIA in HTML gives the
+ * element no corresponding role. summary is one: ARIA in HTML allows no role
+ * on the summary of a details element, but axe treats it as a button. Core
+ * sets role="button" on summary in several templates on purpose, so these
+ * are reported apart, not as redundant.
+ */
+const AXE_ONLY_IMPLICIT = { summary: 'button' };
+
 function ruleNodes(results, ruleId) {
   return (results?.violations ?? []).filter((rule) => rule.id === ruleId).flatMap((rule) => rule.nodes);
 }
@@ -215,14 +224,17 @@ export function contextSelectors(nodes) {
  *   true when the element is inside article, aside, main, nav or section (or
  *   an element with the matching role), false when it is not, null when the
  *   selector found nothing
- * @returns {Array<{kind: 'redundant'|'context-override'|'context-unchecked', role: string, element: string|null, target: unknown}>}
+ * @returns {Array<{kind: 'redundant'|'context-override'|'context-unchecked'|'axe-implicit-only', role: string, element: string|null, target: unknown}>}
  *   redundant: the role repeats the element's implicit role;
  *   context-override: a scoped header or footer made a banner or contentinfo
  *   landmark, which changes its role (a wrong role, not a redundant one);
- *   context-unchecked: a header or footer whose context could not be checked.
+ *   context-unchecked: a header or footer whose context could not be checked;
+ *   axe-implicit-only: axe takes the role as the element's own, ARIA in HTML
+ *   does not (AXE_ONLY_IMPLICIT).
  */
 export function classifyRoleNodes(nodes, scoped) {
   const kindOf = (node) => {
+    if (node.roles.includes(AXE_ONLY_IMPLICIT[node.element])) return 'axe-implicit-only';
     const landmark = CONTEXT_LANDMARKS[node.element];
     if (!landmark || !node.roles.includes(landmark)) return 'redundant';
     const inside = node.target?.length === 1 ? scoped[node.target[0]] : undefined;
@@ -307,6 +319,7 @@ export function summarizeCoverage({ runId, profile, pages, records }) {
       redundant_roles: roles('redundant'),
       role_context_overrides: roles('context-override'),
       role_context_unchecked: roles('context-unchecked'),
+      role_axe_implicit_only: roles('axe-implicit-only'),
       role_check_errors: rows.filter((row) => row.redundant_roles_error).length,
     },
   };

@@ -127,7 +127,7 @@ test('summarizeCoverage lists every planned page, including ones with no result'
   assert.equal(coverage.pages[3].scenario_id, 'crawl-installed-d');
   assert.deepEqual(coverage.totals, {
     planned: 4, scanned: 1, skipped: 1, not_scanned: 1, not_run: 1, violations: 2, new: 1, resolved: 1,
-    redundant_roles: 0, role_context_overrides: 0, role_context_unchecked: 0, role_check_errors: 0,
+    redundant_roles: 0, role_context_overrides: 0, role_context_unchecked: 0, role_axe_implicit_only: 0, role_check_errors: 0,
   });
   assert.equal(coverage.pages[0].redundant_roles, null, 'a record from before the check existed is not checked');
   assert.equal(coverage.pages[3].redundant_roles, null);
@@ -222,6 +222,7 @@ test('contextSelectors asks the page only about headers and footers it can find 
 test('classifyRoleNodes separates repeated roles from header and footer landmarks set inside a section', () => {
   const nodes = [
     { target: ['main'], element: 'main', roles: ['main'] },
+    { target: ['details > summary'], element: 'summary', roles: ['button'] },
     { target: ['.layout-container > header'], element: 'header', roles: ['banner'] },
     { target: ['article > header'], element: 'header', roles: ['banner'] },
     { target: ['#gone'], element: 'footer', roles: ['contentinfo'] },
@@ -232,6 +233,8 @@ test('classifyRoleNodes separates repeated roles from header and footer landmark
     { kind: 'redundant', role: 'banner', element: 'header', target: ['.layout-container > header'] },
     { kind: 'context-unchecked', role: 'contentinfo', element: 'footer', target: ['#gone'] },
     { kind: 'context-override', role: 'banner', element: 'header', target: ['article > header'] },
+    // ARIA in HTML gives summary no implicit role; axe calls it a button.
+    { kind: 'axe-implicit-only', role: 'button', element: 'summary', target: ['details > summary'] },
     { kind: 'context-unchecked', role: 'contentinfo', element: 'footer', target: ['iframe', 'footer'] },
     { kind: 'redundant', role: 'main', element: 'main', target: ['main'] },
   ]);
@@ -245,17 +248,18 @@ test('summarizeCoverage counts role findings by kind and pages where the check f
         { kind: 'redundant', role: 'navigation', element: 'nav', target: ['.pager'] },
         { kind: 'redundant', role: 'main', element: 'main', target: ['main'] },
         { kind: 'context-override', role: 'banner', element: 'header', target: ['article > header'] },
+        { kind: 'axe-implicit-only', role: 'button', element: 'summary', target: ['summary'] },
       ] }),
       record('b', 'scanned', 't2', { redundant_roles: null, redundant_roles_error: 'Script Timeout' }),
       record('c', 'scanned', 't3', { redundant_roles: [] }),
     ],
   });
-  assert.equal(coverage.pages[0].redundant_roles.length, 3);
+  assert.equal(coverage.pages[0].redundant_roles.length, 4);
   assert.equal(coverage.pages[1].redundant_roles_error, 'Script Timeout');
   assert.deepEqual(coverage.pages[2].redundant_roles, []);
-  const { redundant_roles, role_context_overrides, role_context_unchecked, role_check_errors } = coverage.totals;
-  assert.deepEqual({ redundant_roles, role_context_overrides, role_context_unchecked, role_check_errors },
-    { redundant_roles: 2, role_context_overrides: 1, role_context_unchecked: 0, role_check_errors: 1 });
+  const { redundant_roles, role_context_overrides, role_context_unchecked, role_axe_implicit_only, role_check_errors } = coverage.totals;
+  assert.deepEqual({ redundant_roles, role_context_overrides, role_context_unchecked, role_axe_implicit_only, role_check_errors },
+    { redundant_roles: 2, role_context_overrides: 1, role_context_unchecked: 0, role_axe_implicit_only: 1, role_check_errors: 1 });
   // Role findings never become baseline keys.
   assert.deepEqual(baselineFromCoverage(coverage, { drupalCommit: null, recordedAt: 'now' }).pages.a.accepted, []);
 });
