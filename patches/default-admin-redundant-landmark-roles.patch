@@ -1,0 +1,246 @@
+diff --git a/core/themes/default_admin/css/theme/maintenance-page.css b/core/themes/default_admin/css/theme/maintenance-page.css
+index 88c1cb8..df379de 100644
+--- a/core/themes/default_admin/css/theme/maintenance-page.css
++++ b/core/themes/default_admin/css/theme/maintenance-page.css
+@@ -71,7 +71,7 @@ h3 {
+  */
+ @media all and (max-width: 48em) {
+   /* 768px */
+-  header[role="banner"] {
++  header {
+     position: relative;
+   }
+   .step-indicator {
+diff --git a/core/themes/default_admin/css/theme/maintenance-page.pcss.css b/core/themes/default_admin/css/theme/maintenance-page.pcss.css
+index 61a1f9b..e86b3c5 100644
+--- a/core/themes/default_admin/css/theme/maintenance-page.pcss.css
++++ b/core/themes/default_admin/css/theme/maintenance-page.pcss.css
+@@ -64,7 +64,7 @@ h3 {
+  */
+ @media all and (max-width: 48em) {
+   /* 768px */
+-  header[role="banner"] {
++  header {
+     position: relative;
+   }
+   .step-indicator {
+diff --git a/core/themes/default_admin/js/mobile.install.js b/core/themes/default_admin/js/mobile.install.js
+index a55e120..c9a5f1f 100644
+--- a/core/themes/default_admin/js/mobile.install.js
++++ b/core/themes/default_admin/js/mobile.install.js
+@@ -15,7 +15,7 @@
+   function installStepsSetup() {
+     const steps = document.querySelectorAll('.task-list li');
+     if (steps.length) {
+-      const header = document.querySelector('header[role="banner"]');
++      const header = document.querySelector('header');
+       const stepIndicator = document.createElement('div');
+       stepIndicator.className = 'step-indicator';
+       stepIndicator.innerHTML = `${findActiveStep(steps)}/${steps.length}`;
+diff --git a/core/themes/default_admin/templates/navigation/breadcrumb.html.twig b/core/themes/default_admin/templates/navigation/breadcrumb.html.twig
+index b2bf0fc..886a34e 100644
+--- a/core/themes/default_admin/templates/navigation/breadcrumb.html.twig
++++ b/core/themes/default_admin/templates/navigation/breadcrumb.html.twig
+@@ -8,7 +8,7 @@
+  */
+ #}
+ {% if breadcrumb %}
+-  <nav class="breadcrumb" role="navigation" aria-labelledby="system-breadcrumb">
++  <nav class="breadcrumb" aria-labelledby="system-breadcrumb">
+     <h2 id="system-breadcrumb" class="visually-hidden">{{ 'Breadcrumb'|t }}</h2>
+     <ol class="breadcrumb__list">
+     {% for item in breadcrumb %}
+diff --git a/core/themes/default_admin/templates/navigation/toolbar.html.twig b/core/themes/default_admin/templates/navigation/toolbar.html.twig
+index 24fafad..5878445 100644
+--- a/core/themes/default_admin/templates/navigation/toolbar.html.twig
++++ b/core/themes/default_admin/templates/navigation/toolbar.html.twig
+@@ -32,10 +32,10 @@
+         {{ tab.link }}
+         <div{{ tray.attributes }}>
+           {% if tray.label %}
+-            <nav class="toolbar-lining clearfix" role="navigation" aria-label="{{ tray.label }}">
++            <nav class="toolbar-lining clearfix" aria-label="{{ tray.label }}">
+               <h3 class="toolbar-tray-name visually-hidden">{{ tray.label }}</h3>
+           {% else %}
+-            <nav class="toolbar-lining clearfix" role="navigation">
++            <nav class="toolbar-lining clearfix">
+           {% endif %}
+           {{- tray.links -}}
+           </nav>
+diff --git a/core/themes/default_admin/templates/page/page--layout-builder.html.twig b/core/themes/default_admin/templates/page/page--layout-builder.html.twig
+index 96c2b5b..b2080ea 100644
+--- a/core/themes/default_admin/templates/page/page--layout-builder.html.twig
++++ b/core/themes/default_admin/templates/page/page--layout-builder.html.twig
+@@ -42,7 +42,7 @@
+ 
+ <div class="layout-container">
+   {{ page.pre_content }}
+-  <main class="page-content clearfix" role="main">
++  <main class="page-content clearfix">
+     {% if page.content.local_actions_block %}
+       {{ page.content|without(local_actions_block) }}
+     {% else %}
+diff --git a/core/themes/default_admin/templates/page/page.html.twig b/core/themes/default_admin/templates/page/page.html.twig
+index 9dffb4f..0422405 100644
+--- a/core/themes/default_admin/templates/page/page.html.twig
++++ b/core/themes/default_admin/templates/page/page.html.twig
+@@ -59,7 +59,7 @@
+     <div class="breadcrumb-wrapper">
+     {% if route_name == 'entity.node.canonical' %}
+       <div class="region region-breadcrumb">
+-        <nav class="breadcrumb" role="navigation" aria-labelledby="system-breadcrumb">
++        <nav class="breadcrumb" aria-labelledby="system-breadcrumb">
+           <h2 id="system-breadcrumb" class="visually-hidden">{{ 'Breadcrumb'|t }}</h2>
+           <ol class="breadcrumb__list">
+             <li class="breadcrumb__item">
+@@ -103,7 +103,7 @@
+ 
+ <div class="layout-container">
+   {{ page.pre_content }}
+-  <main class="page-content clearfix" role="main">
++  <main class="page-content clearfix">
+     <div class="visually-hidden"><a id="main-content" tabindex="-1"></a></div>
+     {{ page.highlighted }}
+     {% if page.help %}
+diff --git a/core/themes/default_admin/templates/system/install-page.html.twig b/core/themes/default_admin/templates/system/install-page.html.twig
+index 223e224..e1dd802 100644
+--- a/core/themes/default_admin/templates/system/install-page.html.twig
++++ b/core/themes/default_admin/templates/system/install-page.html.twig
+@@ -11,7 +11,7 @@
+ #}
+ <div class="layout-container">
+ 
+-  <header role="banner">
++  <header>
+     {% if site_name %}
+       <h1 class="site-name">
+         {{ site_name }}
+@@ -23,12 +23,12 @@
+   </header>
+ 
+   {% if page.sidebar_first %}
+-    <aside class="layout-sidebar-first" role="complementary">
++    <aside class="layout-sidebar-first">
+       {{ page.sidebar_first }}
+     </aside>{# /.layout-sidebar-first #}
+   {% endif %}
+ 
+-  <main role="main" class="main-content">
++  <main class="main-content">
+     {% if title %}
+       <h2 class="heading-c">{{ title }}</h2>
+     {% endif %}
+@@ -37,13 +37,13 @@
+   </main>
+ 
+   {% if page.sidebar_second %}
+-    <aside class="layout-sidebar-second" role="complementary">
++    <aside class="layout-sidebar-second">
+       {{ page.sidebar_second }}
+     </aside>{# /.layout-sidebar-second #}
+   {% endif %}
+ 
+   {% if page.page_bottom %}
+-    <footer role="contentinfo">
++    <footer>
+       {{ page.page_bottom }}
+     </footer>
+   {% endif %}
+diff --git a/core/themes/default_admin/templates/system/maintenance-page--front.html.twig b/core/themes/default_admin/templates/system/maintenance-page--front.html.twig
+index ce79425..23dd5bc 100644
+--- a/core/themes/default_admin/templates/system/maintenance-page--front.html.twig
++++ b/core/themes/default_admin/templates/system/maintenance-page--front.html.twig
+@@ -14,19 +14,19 @@
+ #}
+ <div class="layout-container">
+ 
+-  <header role="banner">
++  <header>
+     {% if site_name %}
+       <h2 class="site-name site-name--subtle">{{ site_name }}</h2>
+     {% endif %}
+   </header>
+ 
+   {% if page.sidebar_first %}
+-    <aside class="layout-sidebar-first" role="complementary">
++    <aside class="layout-sidebar-first">
+       {{ page.sidebar_first }}
+     </aside>{# /.layout-sidebar-first #}
+   {% endif %}
+ 
+-  <main role="main" class="main-content main-content--attached">
++  <main class="main-content main-content--attached">
+     {% if title %}
+       <h1 class="title title--broad">{{ title }}</h1>
+     {% endif %}
+@@ -37,7 +37,7 @@
+   </main>
+ 
+   {% if page.page_bottom %}
+-    <footer role="contentinfo">
++    <footer>
+       {{ page.page_bottom }}
+     </footer>
+   {% endif %}
+diff --git a/core/themes/default_admin/templates/system/maintenance-page.html.twig b/core/themes/default_admin/templates/system/maintenance-page.html.twig
+index 0af4a92..3e64029 100644
+--- a/core/themes/default_admin/templates/system/maintenance-page.html.twig
++++ b/core/themes/default_admin/templates/system/maintenance-page.html.twig
+@@ -15,19 +15,19 @@
+ #}
+ <div class="layout-container">
+ 
+-  <header role="banner">
++  <header>
+     {% if site_name %}
+       <h2 class="site-name">{{ site_name }}</h2>
+     {% endif %}
+   </header>
+ 
+   {% if page.sidebar_first %}
+-    <aside class="layout-sidebar-first" role="complementary">
++    <aside class="layout-sidebar-first">
+       {{ page.sidebar_first }}
+     </aside>{# /.layout-sidebar-first #}
+   {% endif %}
+ 
+-  <main role="main" class="main-content">
++  <main class="main-content">
+     {% if title %}
+       <h1 class="title">{{ title }}</h1>
+     {% endif %}
+@@ -38,7 +38,7 @@
+   </main>
+ 
+   {% if page.page_bottom %}
+-    <footer role="contentinfo">
++    <footer>
+       {{ page.page_bottom }}
+     </footer>
+   {% endif %}
+diff --git a/core/themes/default_admin/templates/views/pager.html.twig b/core/themes/default_admin/templates/views/pager.html.twig
+index 50c8c1d..5cc0ef7 100644
+--- a/core/themes/default_admin/templates/views/pager.html.twig
++++ b/core/themes/default_admin/templates/views/pager.html.twig
+@@ -36,7 +36,7 @@
+  */
+ #}
+ {% if items %}
+-  <nav class="pager" role="navigation" aria-labelledby="{{ heading_id }}">
++  <nav class="pager" aria-labelledby="{{ heading_id }}">
+     <{{ pagination_heading_level }} id="{{ heading_id }}" class="visually-hidden">{{ 'Pagination'|t }}</{{ pagination_heading_level }}>
+     <ul class="pager__items js-pager__items">
+       {# Print first item if we are not on the first page. #}
+diff --git a/core/themes/default_admin/templates/views/views-mini-pager.html.twig b/core/themes/default_admin/templates/views/views-mini-pager.html.twig
+index 978c380..db7f4a1 100644
+--- a/core/themes/default_admin/templates/views/views-mini-pager.html.twig
++++ b/core/themes/default_admin/templates/views/views-mini-pager.html.twig
+@@ -19,7 +19,7 @@
+   ]
+ %}
+ {% if items.previous or items.next %}
+-  <nav{{ attributes.addClass('pager').setAttribute('role', 'navigation').setAttribute('aria-labelledby', heading_id) }}>
++  <nav{{ attributes.addClass('pager').setAttribute('aria-labelledby', heading_id) }}>
+     <{{ pagination_heading_level }} id="{{ heading_id }}" class="visually-hidden">{{ 'Pagination'|t }}</{{ pagination_heading_level }}>
+     <ul{{ content_attributes.addClass('pager__items', 'js-pager__items') }}>
+       {% if items.previous %}

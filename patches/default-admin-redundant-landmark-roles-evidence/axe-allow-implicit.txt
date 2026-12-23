@@ -1,0 +1,89 @@
+== allowImplicit: true
+breadcrumb.after.html  axe 4.14.1  violations=0
+breadcrumb.before.html  axe 4.14.1  violations=0
+control.html  axe 4.14.1  violations=0
+install-page.after.html  axe 4.14.1  violations=0
+install-page.before.html  axe 4.14.1  violations=0
+maintenance-page--front.after.html  axe 4.14.1  violations=0
+maintenance-page--front.before.html  axe 4.14.1  violations=0
+maintenance-page.after.html  axe 4.14.1  violations=0
+maintenance-page.before.html  axe 4.14.1  violations=0
+page--layout-builder.after.html  axe 4.14.1  violations=0
+page--layout-builder.before.html  axe 4.14.1  violations=0
+page.after.html  axe 4.14.1  violations=0
+page.before.html  axe 4.14.1  violations=0
+pager.after.html  axe 4.14.1  violations=0
+pager.before.html  axe 4.14.1  violations=0
+toolbar.after.html  axe 4.14.1  violations=0
+toolbar.before.html  axe 4.14.1  violations=0
+views-mini-pager.after.html  axe 4.14.1  violations=0
+views-mini-pager.before.html  axe 4.14.1  violations=0
+== allowImplicit: false
+breadcrumb.after.html  axe 4.14.1  violations=0
+breadcrumb.before.html  axe 4.14.1  violations=1
+    <nav class="breadcrumb" role="navigation" aria-labelledby="s => ARIA role navigation is not allowed for given element
+control.html  axe 4.14.1  violations=2
+    <ul role="list" class="menu"><li>One</li></ul> => ARIA role list is not allowed for given element
+    <header role="banner">inside article</header> => ARIA role banner is not allowed for given element
+install-page.after.html  axe 4.14.1  violations=0
+install-page.before.html  axe 4.14.1  violations=5
+    <header role="banner">
+    
+      <h1 class="site-name">
+    => ARIA role banner is not allowed for given element
+    <aside class="layout-sidebar-first" role="complementary">
+   => ARIA role complementary is not allowed for given element
+    <main role="main" class="main-content">
+    
+      <h2 class => ARIA role main is not allowed for given element
+    <aside class="layout-sidebar-second" role="complementary">
+  => ARIA role complementary is not allowed for given element
+    <footer role="contentinfo">
+      Text
+    </footer> => ARIA role contentinfo is not allowed for given element
+maintenance-page--front.after.html  axe 4.14.1  violations=0
+maintenance-page--front.before.html  axe 4.14.1  violations=4
+    <header role="banner">
+    
+      <h2 class="site-name site- => ARIA role banner is not allowed for given element
+    <aside class="layout-sidebar-first" role="complementary">
+   => ARIA role complementary is not allowed for given element
+    <main role="main" class="main-content main-content--attached => ARIA role main is not allowed for given element
+    <footer role="contentinfo">
+      Text
+    </footer> => ARIA role contentinfo is not allowed for given element
+maintenance-page.after.html  axe 4.14.1  violations=0
+maintenance-page.before.html  axe 4.14.1  violations=4
+    <header role="banner">
+    
+      <h2 class="site-name">Text => ARIA role banner is not allowed for given element
+    <aside class="layout-sidebar-first" role="complementary">
+   => ARIA role complementary is not allowed for given element
+    <main role="main" class="main-content">
+    
+      <h1 class => ARIA role main is not allowed for given element
+    <footer role="contentinfo">
+      Text
+    </footer> => ARIA role contentinfo is not allowed for given element
+page--layout-builder.after.html  axe 4.14.1  violations=0
+page--layout-builder.before.html  axe 4.14.1  violations=1
+    <main class="page-content clearfix" role="main">
+    
+       => ARIA role main is not allowed for given element
+page.after.html  axe 4.14.1  violations=0
+page.before.html  axe 4.14.1  violations=2
+    <nav class="breadcrumb" role="navigation" aria-labelledby="s => ARIA role navigation is not allowed for given element
+    <main class="page-content clearfix" role="main">
+    <div cl => ARIA role main is not allowed for given element
+pager.after.html  axe 4.14.1  violations=0
+pager.before.html  axe 4.14.1  violations=1
+    <nav class="pager" role="navigation" aria-labelledby="headin => ARIA role navigation is not allowed for given element
+toolbar.after.html  axe 4.14.1  violations=0
+toolbar.before.html  axe 4.14.1  violations=2
+    <nav class="toolbar-lining clearfix" role="navigation" aria- => ARIA role navigation is not allowed for given element
+    <nav class="toolbar-lining clearfix" role="navigation">
+     => ARIA role navigation is not allowed for given element
+views-mini-pager.after.html  axe 4.14.1  violations=0
+views-mini-pager.before.html  axe 4.14.1  violations=1
+    <nav class="pager" role="navigation" aria-labelledby="headin => ARIA role navigation is not allowed for given element
+exit=0

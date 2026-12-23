@@ -1,0 +1,24 @@
+core/modules/field_ui/src/Controller/FieldStorageAddController.php	145	?	button	code: check element	
+core/modules/media_library/src/MediaLibraryUiBuilder.php	236	?	button	code: check element	
+core/themes/default_admin/src/Hook/PreprocessHooks.php	1259	?	button	code: check element	
+core/themes/default_admin/templates/navigation/breadcrumb.html.twig	11	nav	navigation	labelled	
+core/themes/default_admin/templates/navigation/toolbar.html.twig	35	nav	navigation	labelled	
+core/themes/default_admin/templates/navigation/toolbar.html.twig	38	nav	navigation		
+core/themes/default_admin/templates/page/page--layout-builder.html.twig	45	main	main		
+core/themes/default_admin/templates/page/page.html.twig	62	nav	navigation	labelled	
+core/themes/default_admin/templates/page/page.html.twig	106	main	main		
+core/themes/default_admin/templates/system/install-page.html.twig	14	header	banner		redundant only at page level; inside article/section a header is not a banner
+core/themes/default_admin/templates/system/install-page.html.twig	26	aside	complementary		
+core/themes/default_admin/templates/system/install-page.html.twig	31	main	main		
+core/themes/default_admin/templates/system/install-page.html.twig	40	aside	complementary		
+core/themes/default_admin/templates/system/install-page.html.twig	46	footer	contentinfo		redundant only at page level; inside article/section a footer is not contentinfo
+core/themes/default_admin/templates/system/maintenance-page--front.html.twig	17	header	banner		redundant only at page level; inside article/section a header is not a banner
+core/themes/default_admin/templates/system/maintenance-page--front.html.twig	24	aside	complementary		
+core/themes/default_admin/templates/system/maintenance-page--front.html.twig	29	main	main		
+core/themes/default_admin/templates/system/maintenance-page--front.html.twig	40	footer	contentinfo		redundant only at page level; inside article/section a footer is not contentinfo
+core/themes/default_admin/templates/system/maintenance-page.html.twig	18	header	banner		redundant only at page level; inside article/section a header is not a banner
+core/themes/default_admin/templates/system/maintenance-page.html.twig	25	aside	complementary		
+core/themes/default_admin/templates/system/maintenance-page.html.twig	30	main	main		
+core/themes/default_admin/templates/system/maintenance-page.html.twig	41	footer	contentinfo		redundant only at page level; inside article/section a footer is not contentinfo
+core/themes/default_admin/templates/views/pager.html.twig	39	nav	navigation	labelled	
+core/themes/default_admin/templates/views/views-mini-pager.html.twig	22	nav	navigation	via setAttribute	
