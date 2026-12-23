@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { EXIT } from '../../scripts/lib/exit-codes.mjs';
 import {
+  describeSiteLog, parseSiteLog,
   TEST_USER,
   acquireRunLock,
   ddevConfigYaml,
@@ -145,6 +146,8 @@ function fixture() {
   for (const [file, content] of Object.entries({
     '.agents/scripts/site-install.php': '<?php echo "installed\\n";\n',
     'scripts/observatory/test-account.php': '<?php\n',
+    'scripts/observatory/site-state.php': '<?php\n',
+    'scripts/observatory/site-log.php': '<?php\n',
     'fixtures/recipes/observatory_smoke/recipe.yml': 'name: test\n',
   })) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -164,7 +167,12 @@ function fixture() {
  * `outer` is set: then it reports the outer project, as DDEV 1.25 does for
  * an unregistered nested one.
  */
-function fakes(root, { fail = null, outer = false, smoke = { expected: 5 }, ddevMissing = false } = {}) {
+const SITE_LOG = { available: true, since: 1, counts: { emergency: 0, alert: 0, critical: 0, error: 2, warning: 1 }, groups: 2, entries: [
+  { severity: 'error', type: 'php', message: 'Warning: Undefined array key "x" in example()', count: 2, last: 2 },
+  { severity: 'warning', type: 'page not found', message: '/missing', count: 1, last: 2 },
+] };
+
+function fakes(root, { fail = null, outer = false, smoke = { expected: 5 }, ddevMissing = false, siteLog = SITE_LOG, lighthouse = true, crawlTotals = { planned: 24, scanned: 24, violations: 4, new: 0, resolved: 0 } } = {}) {
   const calls = [];
   const reports = path.join(root, 'tests/playwright/reports');
   const exec = async (command, args, opts) => {
@@ -181,6 +189,12 @@ function fakes(root, { fail = null, outer = false, smoke = { expected: 5 }, ddev
     }
     if (line.includes('test-account.php')) {
       return { code: 0, error: null, output: `created test account uid 2\n` };
+    }
+    if (line.includes('site-log.php')) {
+      if (siteLog === 'throw') {
+        throw new Error('simulated failure');
+      }
+      return siteLog ? { code: 0, error: null, output: `${typeof siteLog === 'string' ? siteLog : JSON.stringify(siteLog)}\n` } : { code: 255, error: null, output: 'PHP Fatal error\n' };
     }
     if (command === 'npm') {
       fs.mkdirSync(reports, { recursive: true });
@@ -200,6 +214,20 @@ function fakes(root, { fail = null, outer = false, smoke = { expected: 5 }, ddev
       fs.mkdirSync(dir, { recursive: true });
       const record = args[args.indexOf('--provenance-record') + 1];
       fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ run: { run_id: path.basename(dir), status: 'PASS' }, target: { source: { provenance_record: fs.existsSync(record) ? 'source-provenance.json' : null } } }));
+      if (args.includes('tests/crawl')) {
+        fs.writeFileSync(path.join(dir, 'crawl-coverage.json'), JSON.stringify({ profile: 'installed', totals: { not_scanned: 0, skipped: 0, not_run: 0, ...crawlTotals }, pages: [
+          { page_id: 'admin-content', path: '/admin/content', status: 'scanned', reason: null, http_status: 200, violation_keys: ['empty-table-header [".x"]', 'label-title-only [".y"]'], new: ['label-title-only [".y"]'], resolved: [] },
+          { page_id: 'node-add-article', path: '/node/add/article', status: 'not-scanned', reason: '/node/add/article returned HTTP 404. A page in lib/pages.ts is missing or broken.', http_status: 404, violation_keys: [], new: [], resolved: [] },
+        ] }));
+      }
+      if (args.includes('--lighthouse')) {
+        if (!lighthouse) {
+          // evidence.mjs exits 1 when a requested Lighthouse step is not PASS.
+          return { code: 1, error: null, output: 'evidence: the Lighthouse step could not start\n' };
+        }
+        fs.mkdirSync(path.join(dir, 'lighthouse'), { recursive: true });
+        fs.writeFileSync(path.join(dir, 'lighthouse/results.json'), JSON.stringify({ status: 'PASS', reason: null, runs_per_page: 3, pages: [{}, {}] }));
+      }
       return { code: 0, error: null, output: '' };
     }
     return { code: 0, error: null, output: '' };
@@ -231,7 +259,8 @@ function fakes(root, { fail = null, outer = false, smoke = { expected: 5 }, ddev
   return { calls, deps: { exec, capture, log: () => {} } };
 }
 
-const ddevCalls = (calls) => calls.filter((c) => c.command === 'ddev' && !c.capture).map((c) => c.args.join(' '));
+// The site-log call carries the time the suites started; tests compare it without the time.
+const ddevCalls = (calls) => calls.filter((c) => c.command === 'ddev' && !c.capture).map((c) => c.args.join(' ').replace(/(site-log\.php) \d+$/, '$1 <since>'));
 
 test('a run pins, builds, tests and records; a second run reuses the installation', async () => {
   const { tmp, root, config, commit } = fixture();
@@ -243,7 +272,8 @@ test('a run pins, builds, tests and records; a second run reuses the installatio
     assert.equal(record.source.commit, commit);
     assert.equal(record.source.is_latest_known, true);
     assert.equal(record.source.provenance_record, `workspaces/checkouts/core/${commit}.json`);
-    assert.deepEqual(record.stages.map((s) => s.name), ['pin', 'installation', 'ddev-register', 'ddev-start', 'composer-install', 'site-install', 'fixtures', 'test-account', 'site-check', 'smoke', 'evidence', 'ddev-stop']);
+    assert.deepEqual(record.stages.map((s) => s.name), ['pin', 'installation', 'ddev-register', 'ddev-start', 'composer-install', 'site-install', 'fixtures', 'test-account', 'site-check', 'smoke', 'evidence', 'site-log', 'ddev-stop']);
+    assert.deepEqual(record.options, { crawl: false, lighthouse: false });
 
     // The installation is its own worktree and DDEV project; the checkout stays clean.
     const inst = path.join(root, 'workspaces/installations/core', commit);
@@ -266,8 +296,11 @@ test('a run pins, builds, tests and records; a second run reuses the installatio
       'exec php .agents/scripts/site-install.php',
       'exec php core/scripts/dr recipe:apply --no-interaction .observatory/recipes/observatory_smoke',
       `exec php .observatory/test-account.php ${TEST_USER}`,
+      'exec php .observatory/site-log.php <since>',
       `stop ${name}`,
     ]);
+    assert.ok(fs.existsSync(path.join(inst, '.observatory/site-state.php')));
+    assert.ok(fs.existsSync(path.join(inst, '.observatory/site-log.php')));
 
     // The password goes in on stdin and into the test environment only.
     const password = calls.find((c) => c.args.includes(TEST_USER)).input.trim();
@@ -287,6 +320,14 @@ test('a run pins, builds, tests and records; a second run reuses the installatio
     assert.equal(record.suites.smoke.tested_commit, commit);
     assert.equal(record.suites.evidence.status, 'PASS');
     assert.equal(record.suites.evidence.provenance_record, 'source-provenance.json');
+    assert.equal(record.suites.evidence.lighthouse, undefined);
+    assert.equal(record.suites.crawl, undefined);
+    // Drupal's log during the suites: counted, never a test result.
+    assert.equal(record.site_log.errors, 2);
+    assert.equal(record.site_log.warnings, 1);
+    assert.equal(record.site_log.file, path.join('workspaces/runs/core', record.run_id, 'site-log.json'));
+    assert.match(record.stages.find((s) => s.name === 'site-log').detail, /2 errors and 1 warning logged during the suites \(2 distinct messages\)/);
+    assert.match(formatRunSummary(record), /log: +error php: Warning: Undefined array key "x" in example\(\) \(x2\)/);
     assert.equal(record.disk.installation_kb, 2048);
     assert.equal(record.since, null);
     assert.match(record.notes.join(' '), /No earlier scanned run/);
@@ -306,6 +347,16 @@ test('a run pins, builds, tests and records; a second run reuses the installatio
     assert.equal(again.since.commit, commit);
     assert.match(again.since.from, new RegExp(record.run_id));
     assert.equal(again.updates.commit_count, 0);
+
+    // A changed fixture recipe is applied again to the reused site.
+    fs.appendFileSync(path.join(root, 'fixtures/recipes/observatory_smoke/recipe.yml'), '# changed\n');
+    const third = fakes(root);
+    const changed = await runObservatory({ root, config, sourceId: 'core' }, third.deps);
+    assert.equal(changed.status, 'PASS');
+    assert.equal(changed.stages.find((s) => s.name === 'site-install').status, 'reused');
+    assert.equal(changed.stages.find((s) => s.name === 'fixtures').status, 'ok');
+    assert.match(changed.stages.find((s) => s.name === 'fixtures').detail, /applied again: the recipe changed/);
+    assert.ok(ddevCalls(third.calls).some((c) => c.includes('recipe:apply')));
   }
   finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -661,4 +712,103 @@ test('run rejects bad usage before doing anything', () => {
   assert.equal(cli('--since', 'HEAD~1').status, EXIT.CONFIG);
   assert.equal(cli('drupal-cms-project').status, EXIT.CONFIG);
   assert.equal(cli('--frobnicate').status, EXIT.CONFIG);
+});
+
+test('--crawl and --lighthouse crawl the installation and run Lighthouse after the evidence suite', async () => {
+  const { tmp, root, config, commit } = fixture();
+  try {
+    const { calls, deps } = fakes(root);
+    const record = await runObservatory({ root, config, sourceId: 'core', crawl: true, lighthouse: true }, deps);
+    assert.equal(record.status, 'PASS', JSON.stringify(record.stages, null, 2));
+    assert.deepEqual(record.options, { crawl: true, lighthouse: true });
+    assert.deepEqual(record.stages.map((s) => s.name).slice(-5), ['smoke', 'evidence', 'crawl', 'site-log', 'ddev-stop']);
+
+    const inst = path.join(root, 'workspaces/installations/core', commit);
+    const [evidence, crawl, ...more] = calls.filter((c) => c.args.includes('tests/playwright/scripts/evidence.mjs'));
+    assert.equal(more.length, 0);
+    assert.deepEqual(evidence.args.slice(-2), ['--lighthouse', 'desktop']);
+    assert.ok(!crawl.args.includes('--lighthouse'));
+    assert.deepEqual(crawl.args.slice(-2), ['--tests', 'tests/crawl']);
+    // The crawl reads the installation's themes with the state script and
+    // compares with the baseline recorded for this source.
+    assert.equal(crawl.env.DRUPAL_SITE_DIR, inst);
+    assert.equal(crawl.env.DRUPAL_SITE_STATE_SCRIPT, '.observatory/site-state.php');
+    assert.equal(crawl.env.CRAWL_BASELINE_TARGET, 'core');
+    assert.equal(crawl.env.CRAWL_THEME, '');
+    assert.equal(crawl.env.DRUPAL_BASE_URL, record.installation.base_url);
+
+    assert.equal(record.suites.evidence.lighthouse.status, 'PASS');
+    assert.match(record.stages.find((s) => s.name === 'evidence').detail, /Lighthouse PASS/);
+    assert.equal(record.suites.crawl.status, 'PASS');
+    assert.equal(record.suites.crawl.baseline_target, 'core');
+    assert.equal(record.suites.crawl.totals.scanned, 24);
+    assert.match(record.stages.find((s) => s.name === 'crawl').detail, /24 of 24 pages scanned, 4 violation\(s\), 0 not in the baseline, 0 resolved/);
+    // Each page, scanned or not, is listed in the record and the summary.
+    assert.deepEqual(record.suites.crawl.pages.map((p) => [p.path, p.status, p.http_status, p.violations, p.new]), [
+      ['/admin/content', 'scanned', 200, 2, 1],
+      ['/node/add/article', 'not-scanned', 404, 0, 0],
+    ]);
+    const summary = formatRunSummary(record);
+    assert.match(summary, /\/admin\/content +scanned +200 +2 violation\(s\), 1 not in the baseline/);
+    assert.match(summary, /\/node\/add\/article +not-scanned +404 +\/node\/add\/article returned HTTP 404$/m);
+  }
+  finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('an unreadable site log is a warning, never a test result or an infrastructure error', async () => {
+  // A failed command, a malformed summary, and an error inside the stage.
+  for (const siteLog of [null, JSON.stringify({ available: true, counts: null, entries: [] }), 'throw']) {
+    const { tmp, root, config } = fixture();
+    try {
+      const { deps } = fakes(root, { siteLog });
+      const record = await runObservatory({ root, config, sourceId: 'core' }, deps);
+      assert.equal(record.status, 'PASS', JSON.stringify(record.stages, null, 2));
+      assert.equal(record.exit_code, 0);
+      assert.equal(record.stages.find((s) => s.name === 'site-log').status, 'warning');
+      assert.equal(record.stages.find((s) => s.name === 'ddev-stop').status, 'ok');
+      assert.equal(record.site_log, undefined);
+      assert.match(record.notes.join(' '), /log could not be read/);
+    }
+    finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+});
+
+test('a requested Lighthouse step that wrote nothing makes the evidence suite INCONCLUSIVE', async () => {
+  const { tmp, root, config } = fixture();
+  try {
+    const { deps } = fakes(root, { lighthouse: false });
+    const record = await runObservatory({ root, config, sourceId: 'core', lighthouse: true }, deps);
+    assert.equal(record.suites.evidence.status, 'INCONCLUSIVE');
+    assert.equal(record.suites.evidence.lighthouse.status, 'INFRASTRUCTURE_ERROR');
+    assert.match(record.stages.find((s) => s.name === 'evidence').detail, /Lighthouse INFRASTRUCTURE_ERROR/);
+    assert.equal(record.status, 'INCONCLUSIVE');
+  }
+  finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('parseSiteLog reads only the summary line, and describes a site without dblog', () => {
+  assert.equal(parseSiteLog(''), null);
+  assert.equal(parseSiteLog('PHP Fatal error: oops'), null);
+  assert.equal(parseSiteLog('{"available":true}'), null);
+  const summary = parseSiteLog(`Some DDEV message\n${JSON.stringify(SITE_LOG)}\n`);
+  assert.equal(summary.errors, 2);
+  assert.equal(summary.warnings, 1);
+  assert.equal(summary.counts.critical, 0);
+  assert.equal(summary.entries.length, 2);
+  assert.equal(parseSiteLog(JSON.stringify({ available: true, counts: null, entries: [] })), null);
+  // Malformed entries are dropped, not passed on to the summary.
+  assert.deepEqual(parseSiteLog(JSON.stringify({ ...SITE_LOG, entries: [null, { message: 1 }, SITE_LOG.entries[0]] })).entries, [SITE_LOG.entries[0]]);
+  // A full summary from site-log.php stays under 6000 bytes, after DDEV's own lines.
+  const full = { ...SITE_LOG, groups: 40, listed: 11, entries: Array.from({ length: 11 }, (_, i) => ({ severity: 'error', type: 'php', message: 'x'.repeat(300 + i), count: 1, last: 2 })) };
+  assert.equal(parseSiteLog(`Container started\n${JSON.stringify(full)}`).entries.length, 11);
+  const off = parseSiteLog(JSON.stringify({ available: false, since: 1, counts: {}, entries: [] }));
+  assert.equal(off.errors, 0);
+  assert.match(describeSiteLog(off), /Database Logging module is not installed/);
+  assert.equal(describeSiteLog({ ...summary, errors: 1, warnings: 0, groups: 1 }), '1 error and 0 warnings logged during the suites (1 distinct message)');
 });

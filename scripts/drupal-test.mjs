@@ -79,7 +79,8 @@ Subcommands:
 `;
 
 const RUN_USAGE = `Usage: node scripts/drupal-test.mjs run [<source>] [--latest | --ref <commit>]
-                                     [--since <commit>] [--offline] [--json]
+                                     [--since <commit>] [--offline] [--crawl]
+                                     [--lighthouse] [--json]
 
 Pins a commit of a git source, builds a disposable installation of it under
 workspaces/installations/ with its own DDEV project, installs the Standard
@@ -94,7 +95,15 @@ the repository root is never used. See docs/testing/RUN.md.
   --since <commit>   List upstream changes since this commit instead of the
                      commit of the previous scanned run.
   --offline          Pin from the local store without fetching.
+  --crawl            Also run the multi-page axe crawl against the site,
+                     compared with baselines/axe/crawl-installed.<source>.json.
+  --lighthouse       Also run Lighthouse (desktop, lab values only) after
+                     the evidence suite. Needs the lighthouse package in
+                     tests/playwright.
   --json             Print the run record as JSON.
+
+Every run also records Drupal log entries of warning severity and above
+logged during the suites. They are counted, never a test result.
 
 The run status is PASS, FAIL, INCONCLUSIVE, SKIPPED, NOT_RUN or
 INFRASTRUCTURE_ERROR. A failed fetch, DDEV start, Composer install, site
@@ -281,7 +290,7 @@ async function run(args) {
     process.stdout.write(RUN_USAGE);
     return EXIT.OK;
   }
-  const { options, source } = parseArgs(args, { flags: ['--json', '--offline', '--latest'], values: ['--ref', '--since'] });
+  const { options, source } = parseArgs(args, { flags: ['--json', '--offline', '--latest', '--crawl', '--lighthouse'], values: ['--ref', '--since'] });
   if (options.latest && options.ref) {
     throw new SourceError('use either --latest or --ref, not both', EXIT.CONFIG);
   }
@@ -295,7 +304,7 @@ async function run(args) {
   if (config.sources[id]?.type !== 'git') {
     throw new SourceError(Object.hasOwn(config.sources, id ?? '') ? `"${id}" is a ${config.sources[id].type} source; run supports git sources only` : `unknown source "${id}"; see \`sources list\``, EXIT.CONFIG);
   }
-  const record = await runObservatory({ root: ROOT, config, sourceId: id, ref: options.ref ?? null, offline: Boolean(options.offline), since: options.since ?? null });
+  const record = await runObservatory({ root: ROOT, config, sourceId: id, ref: options.ref ?? null, offline: Boolean(options.offline), since: options.since ?? null, crawl: Boolean(options.crawl), lighthouse: Boolean(options.lighthouse) });
   if (options.json) {
     process.stdout.write(JSON.stringify(record, null, 2) + '\n');
   }

@@ -31,7 +31,9 @@ node scripts/drupal-test.mjs run --latest
 | `test-account` | Creates or updates the account `observatory-test`, with the administrator role and a new random password (see "Test account"). | INFRASTRUCTURE_ERROR |
 | `site-check` | Records the PHP version and expects HTTP 200 from `/user/login`. Checks that the installation is at the pinned commit and that no tracked file differs from it (Composer scaffolding could change one). | INFRASTRUCTURE_ERROR; a changed tracked file turns a pass into INCONCLUSIVE |
 | `smoke` | `npm run test:smoke` with `DRUPAL_BASE_URL` set to the installation's site and `DRUPAL_SOURCE_DIR` set to the pinned checkout. | the suite's own status |
-| `evidence` | `node tests/playwright/scripts/evidence.mjs run --provenance-record <the checkout's record>` ([observability README](../observability/README.md)). The manifest's `target.source.provenance_record` names the copy in the evidence folder. | the manifest's status |
+| `evidence` | `node tests/playwright/scripts/evidence.mjs run --provenance-record <the checkout's record>` ([observability README](../observability/README.md)). The manifest's `target.source.provenance_record` names the copy in the evidence folder. With `--lighthouse`, the evidence runner also runs Lighthouse (desktop, lab values only) after the tests, as `--lighthouse desktop`. | the manifest's status; a Lighthouse step that is not PASS makes a PASS INCONCLUSIVE |
+| `crawl` | Only with `--crawl`. The multi-page axe crawl (`evidence.mjs run --tests tests/crawl`) against the installation's site, installed profile only. Upstream has no Drush, so the crawl reads the site's themes with `.observatory/site-state.php` (`DRUPAL_SITE_STATE_SCRIPT`) and changes nothing. It compares with `tests/playwright/baselines/axe/crawl-installed.<source>.json` (`CRAWL_BASELINE_TARGET`), not with the fork's `crawl-installed.json`. The run summary lists every planned page with its status, HTTP status and violation count, and the reason for any page not scanned (`suites.crawl.pages` in `run.json`). | the manifest's status: violations not in that baseline FAIL |
+| `site-log` | `ddev exec php .observatory/site-log.php <time the suites started>`: Drupal log entries of warning severity and above logged during the suites, grouped by message, from the Database Logging module. Written to `site-log.json`. | never a test result (owner decision of 2026-12-22): counted and listed; a log that cannot be read is a warning |
 | `ddev-stop` | `ddev stop <project>`. The database volume stays for the next run. | a note only |
 
 After that, the run lists the upstream changes since the previous scanned
@@ -46,6 +48,8 @@ used and writes the run record.
 | `--ref <commit>` | Pin this commit instead. A commit missing from the local store must be the full 40-character SHA. |
 | `--since <commit>` | List upstream changes since this commit. Without it, the run uses the commit of the newest earlier run whose smoke suite exercised a site (PASS, FAIL or INCONCLUSIVE). |
 | `--offline` | Pin from the local store without fetching. The record then says the commit is not known to be the latest. |
+| `--crawl` | Also run the multi-page axe crawl against the installation's site (stage `crawl`). |
+| `--lighthouse` | Also run Lighthouse after the evidence suite. Needs the `lighthouse` package: `npm --prefix tests/playwright ci --ignore-scripts`. |
 | `--json` | Print the run record as JSON. |
 | `<source>` | A git source from `config/sources.yml`. The default is `drupal-core`. |
 
@@ -84,6 +88,7 @@ nothing.
 | `workspaces/installations/<source>/<commit>/` | The installation: the code at the pinned commit, `.ddev/`, `vendor/`, `sites/default/settings*.php`, and `.observatory/` (the test account script, the fixture recipe and `state.json`). One per commit, reused by later runs. |
 | `workspaces/runs/<source>/<run-id>/run.json` | The run record: source and commit, installation, every stage with its status, duration and detail, both suite results, the upstream changes, disk use, and tool versions. |
 | `workspaces/runs/<source>/<run-id>/*.log` | One log per command stage, and copies of `playwright-results.json` and `run-info.json`. |
+| `workspaces/runs/<source>/<run-id>/site-log.json` | The Drupal log summary for the run: counts per severity and the grouped messages, errors first: at most 25, and only as many as fit in 6000 bytes (`listed` of `groups`). Messages may hold paths inside the container. |
 | `workspaces/state/run.lock` | Present while a run is in progress. |
 | `tests/playwright/reports/evidence/<run-id>/` | The evidence manifest, report and `source-provenance.json`. |
 
@@ -161,9 +166,12 @@ and to Playwright in its environment, and does not print it.
 
 - **The Standard profile.** Upstream's Standard no longer creates content
   types (drupal.org #3587118), and the smoke suite creates a Basic page.
-- **The `observatory_smoke` recipe.** It installs `node` and creates a
-  Basic page content type with a `createIfNotExists` config action. It has
-  no body field, because the smoke suite does not use one.
+- **The `observatory_smoke` recipe.** It installs `node` and creates the
+  Basic page and Article content types with `createIfNotExists` config
+  actions: the smoke suite uses Basic page, and the axe crawl scans both
+  add forms. They have no body or other fields. A reused site gets the
+  recipe again when its files changed (`fixtures_digest` in
+  `.observatory/state.json`).
 - **The runtime.** The run reads the PHP and Node.js versions from the
   pinned commit's `core/composer.json` and `core/package.json`, using each
   constraint's lower bound. The database is fixed at MariaDB 11.8 and the
@@ -195,6 +203,16 @@ in [SOURCES.md](SOURCES.md).
 ## Not covered yet
 
 - **No schedule.** That is Phase 10.
+- **Crawl baseline per source.** `crawl-installed.drupal-core.json` was
+  recorded on 2026-12-23 from upstream `c1024f1b532c` (17 keys on 5 pages,
+  none reviewed by a person). A run with `--crawl` and no
+  `crawl-installed.<source>.json` fails the crawl with "No baseline file".
+  Record one from a complete crawl with
+  `CRAWL_BASELINE_TARGET=<source> node tests/playwright/scripts/crawl-baseline.mjs tests/playwright/reports/evidence/<run id>`,
+  review it, and commit it.
+- **Errors outside Drupal's log.** The `site-log` stage reads the Database
+  Logging module only. A fatal error that stops Drupal before it can log,
+  and browser console errors, are not recorded yet.
 - **Fixed scope.** There are no profiles, no other recipe sets and no
   database snapshots per commit, lock digest and recipe set. Those are the
   rest of Phase 3.
