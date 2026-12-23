@@ -60,6 +60,8 @@ function writeCoverage(): void {
   const t = coverage.totals;
   console.log(`\ncrawl: profile ${coverage.profile}, ${t.scanned} of ${t.planned} pages scanned, ${t.skipped} skipped, ` +
     `${t.not_scanned} not scanned, ${t.not_run} not run; ${t.violations} violation(s), ${t.new} new, ${t.resolved} resolved.`);
+  console.log(`  Roles (informational): ${t.redundant_roles} redundant, ${t.role_context_overrides} header/footer landmark override(s), ` +
+    `${t.role_context_unchecked} unchecked, ${t.role_check_errors} page(s) where the check failed.`);
   for (const page of coverage.pages.filter((row) => row.status !== 'scanned')) {
     console.log(`  ${page.status}: ${page.page_id} (${page.path}): ${page.reason}`);
   }
