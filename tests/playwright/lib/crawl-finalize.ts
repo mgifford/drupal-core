@@ -16,8 +16,10 @@
  * next crawl restores the state it left first, and
  * `npm --prefix tests/playwright run crawl:restore` does so by hand.
  *
- * Drush runs through `ddev exec dr` in DRUPAL_SOURCE_DIR (the checkout the
- * site is served from; default: this repository).
+ * Drush runs through `ddev exec dr` in DRUPAL_SITE_DIR, else DRUPAL_SOURCE_DIR
+ * (the checkout the site is served from; default: this repository). With
+ * DRUPAL_SITE_STATE_SCRIPT set (a site without Drush, see lib/crawl-site.mjs),
+ * the themes are read with that script and never changed.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -31,8 +33,9 @@ export const CRAWL_PAGES = [...anonymousPages, ...adminPages];
 
 /** The site under test, with its state file (gitignored under reports/). */
 export const site = crawlSite({
-  siteDir: path.resolve(process.env.DRUPAL_SOURCE_DIR ?? path.join(__dirname, '../../..')),
+  siteDir: path.resolve(process.env.DRUPAL_SITE_DIR ?? process.env.DRUPAL_SOURCE_DIR ?? path.join(__dirname, '../../..')),
   stateFile: path.join(__dirname, '../reports/crawl-site-state.json'),
+  stateScript: process.env.DRUPAL_SITE_STATE_SCRIPT || null,
 });
 
 function writeCoverage(): void {

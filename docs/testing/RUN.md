@@ -3,10 +3,11 @@
 This is a minimal Phase 3 from
 [MIGRATION-PLAN.md](../architecture/MIGRATION-PLAN.md). One command scans the
 latest upstream Drupal core instead of this fork's modified checkout.
-- **Manual only.** Nothing is scheduled. Owner decision D5 says scans will
-  run on the local machine. Phase 10 will document an opt-in launchd or
-  cron job that calls this command, and will never install it
-  automatically. The command is built to be called that way: no prompts,
+- **Manual unless you schedule it.** Owner decision D5 says scans run on
+  the local machine. `daily` runs the full run and the cleanup, and
+  `schedule` writes a launchd agent and a cron line for it, which you
+  install yourself; nothing is installed automatically (see "Daily run and
+  schedule"). The command is built to be called that way: no prompts,
   clear exit codes, new credentials every run, one run at a time, and
   recovery after an interrupted run.
 - **Separate from the root site.** The DDEV site at the repository root
@@ -31,12 +32,63 @@ node scripts/drupal-test.mjs run --latest
 | `test-account` | Creates or updates the account `observatory-test`, with the administrator role and a new random password (see "Test account"). | INFRASTRUCTURE_ERROR |
 | `site-check` | Records the PHP version and expects HTTP 200 from `/user/login`. Checks that the installation is at the pinned commit and that no tracked file differs from it (Composer scaffolding could change one). | INFRASTRUCTURE_ERROR; a changed tracked file turns a pass into INCONCLUSIVE |
 | `smoke` | `npm run test:smoke` with `DRUPAL_BASE_URL` set to the installation's site and `DRUPAL_SOURCE_DIR` set to the pinned checkout. | the suite's own status |
-| `evidence` | `node tests/playwright/scripts/evidence.mjs run --provenance-record <the checkout's record>` ([observability README](../observability/README.md)). The manifest's `target.source.provenance_record` names the copy in the evidence folder. | the manifest's status |
+| `evidence` | `node tests/playwright/scripts/evidence.mjs run --provenance-record <the checkout's record>` ([observability README](../observability/README.md)). The manifest's `target.source.provenance_record` names the copy in the evidence folder. With `--lighthouse`, the evidence runner also runs Lighthouse (desktop, lab values only) after the tests, as `--lighthouse desktop`. | the manifest's status; a Lighthouse step that is not PASS makes a PASS INCONCLUSIVE |
+| `crawl` | Only with `--crawl`. The multi-page axe crawl (`evidence.mjs run --tests tests/crawl`) against the installation's site, installed profile only. Upstream has no Drush, so the crawl reads the site's themes with `.observatory/site-state.php` (`DRUPAL_SITE_STATE_SCRIPT`) and changes nothing. It compares with `tests/playwright/baselines/axe/crawl-installed.<source>.json` (`CRAWL_BASELINE_TARGET`), not with the fork's `crawl-installed.json`. The run summary lists every planned page with its status, HTTP status and violation count, and the reason for any page not scanned (`suites.crawl.pages` in `run.json`). | the manifest's status: violations not in that baseline FAIL |
+| `site-log` | `ddev exec php .observatory/site-log.php <time the suites started>`: Drupal log entries of warning severity and above logged during the suites, grouped by message, from the Database Logging module. Written to `site-log.json`. | never a test result (owner decision of 2026-12-22): counted and listed; a log that cannot be read is a warning |
 | `ddev-stop` | `ddev stop <project>`. The database volume stays for the next run. | a note only |
 
 After that, the run lists the upstream changes since the previous scanned
 commit, as `sources updates --since` does. It measures the disk the run
 used and writes the run record.
+
+## Comparison and daily summary
+
+Last, the run compares itself with the previous comparable run and writes
+a short summary, `summary.md`, next to `run.json`
+([`scripts/lib/run-compare.mjs`](../../scripts/lib/run-compare.mjs)). The
+comparison is information only: the run's status stays as the tests set it.
+
+- **Which run.** The latest earlier run of the same source with the same
+  `--crawl` and `--lighthouse` options whose smoke suite ran. Runs with
+  other options have other suites and pages, so they are not compared.
+- **Suite statuses** that changed, including Lighthouse.
+- **Smoke tests** that fail now and did not before, and those that failed
+  before and passed now (a skipped or missing test is not counted as
+  passing), from the two `playwright-results.json` copies.
+- **Axe findings** of the evidence suite and of the crawl, through the
+  evidence comparison (`tests/playwright/lib/evidence/compare.mjs`): new
+  and resolved findings, violations and needs-review results alike,
+  grouped by rule, page and result. Findings of a page that did not run
+  this time are counted as not checked. Only the previous run is compared
+  with, so a finding that comes back after it was resolved counts as new.
+  When the two manifests are not comparable (another axe-core or browser
+  version, say), the findings are counted as not comparable and the
+  reason is noted.
+- **Lab metrics** (Lighthouse timings, transfer bytes and request counts)
+  that moved by at least 20% and by at least a floor for their unit: 50 ms,
+  2 KB, 2 requests, or 0.02 for layout shift. Lab values from one machine
+  are noisy; these thresholds are starting points (`METRIC_NOISE`).
+  Modelled emissions follow from transfer bytes and are not compared again.
+  Only comparable manifests are compared.
+- **Drupal log messages** not in the previous run's list, with numbers
+  ignored so that `/node/4` and `/node/5` count as one message, and the
+  change in the error count. New messages are listed, never a failure.
+  Each run's log summary keeps at most 25 groups, so on a busy log a
+  message the previous run had but did not list can show as new.
+- **Upstream commits** since the previous scanned commit, up to 10 listed.
+
+A file one of the runs no longer has (its evidence manifest, say) becomes a
+note in the comparison, not an error. The summary lists up to 10 finding
+groups per suite and 20 metric changes; `comparison` in `run.json` has
+them all.
+
+**Cold and warm sites.** A run of a new commit installs a new site, whose
+caches start empty; later runs of that commit reuse it. On 2026-12-23 the
+Lighthouse speed index of `/user/login` was 676 ms on the first run of a
+new installation and 290 ms on a later run of the same commit. A metric
+change between a fresh and a reused installation may be this, not the
+code: the summary states whether each run created or reused its
+installation.
 
 ## Options, statuses and exit codes
 
@@ -46,6 +98,8 @@ used and writes the run record.
 | `--ref <commit>` | Pin this commit instead. A commit missing from the local store must be the full 40-character SHA. |
 | `--since <commit>` | List upstream changes since this commit. Without it, the run uses the commit of the newest earlier run whose smoke suite exercised a site (PASS, FAIL or INCONCLUSIVE). |
 | `--offline` | Pin from the local store without fetching. The record then says the commit is not known to be the latest. |
+| `--crawl` | Also run the multi-page axe crawl against the installation's site (stage `crawl`). |
+| `--lighthouse` | Also run Lighthouse after the evidence suite. Needs the `lighthouse` package: `npm --prefix tests/playwright ci --ignore-scripts`. |
 | `--json` | Print the run record as JSON. |
 | `<source>` | A git source from `config/sources.yml`. The default is `drupal-core`. |
 
@@ -81,10 +135,14 @@ nothing.
 
 | Path | What it is |
 | --- | --- |
-| `workspaces/installations/<source>/<commit>/` | The installation: the code at the pinned commit, `.ddev/`, `vendor/`, `sites/default/settings*.php`, and `.observatory/` (the test account script, the fixture recipe and `state.json`). One per commit, reused by later runs. |
-| `workspaces/runs/<source>/<run-id>/run.json` | The run record: source and commit, installation, every stage with its status, duration and detail, both suite results, the upstream changes, disk use, and tool versions. |
+| `workspaces/installations/<source>/<commit>/` | The installation: the code at the pinned commit, `.ddev/`, `vendor/`, `sites/default/settings*.php`, and `.observatory/` (the test account, site state and site log scripts, the fixture recipe and `state.json`). One per commit, reused by later runs. |
+| `workspaces/runs/<source>/<run-id>/run.json` | The run record: source and commit, installation, every stage with its status, duration and detail, the suite results (smoke, evidence and, with `--crawl`, crawl), the Drupal log summary, the upstream changes, disk use, and tool versions. |
 | `workspaces/runs/<source>/<run-id>/*.log` | One log per command stage, and copies of `playwright-results.json` and `run-info.json`. |
+| `workspaces/runs/<source>/<run-id>/summary.md` | The daily summary: results, what changed since the previous comparable run, and the upstream commits. The comparison itself is `comparison` in `run.json`. |
+| `workspaces/runs/<source>/<run-id>/site-log.json` | The Drupal log summary for the run: counts per severity and the grouped messages, errors first: at most 25, and only as many as fit in 6000 bytes (`listed` of `groups`). Messages may hold paths inside the container. |
 | `workspaces/state/run.lock` | Present while a run is in progress. |
+| `workspaces/schedule/local.drupal-main-observatory.daily.plist` | The launchd agent `schedule` wrote, for you to copy into `~/Library/LaunchAgents/`. |
+| `workspaces/logs/daily.log` | Output of scheduled `daily` runs, appended. Not rotated. |
 | `tests/playwright/reports/evidence/<run-id>/` | The evidence manifest, report and `source-provenance.json`. |
 
 ## Safety
@@ -161,9 +219,12 @@ and to Playwright in its environment, and does not print it.
 
 - **The Standard profile.** Upstream's Standard no longer creates content
   types (drupal.org #3587118), and the smoke suite creates a Basic page.
-- **The `observatory_smoke` recipe.** It installs `node` and creates a
-  Basic page content type with a `createIfNotExists` config action. It has
-  no body field, because the smoke suite does not use one.
+- **The `observatory_smoke` recipe.** It installs `node` and creates the
+  Basic page and Article content types with `createIfNotExists` config
+  actions: the smoke suite uses Basic page, and the axe crawl scans both
+  add forms. They have no body or other fields. A reused site gets the
+  recipe again when its files changed (`fixtures_digest` in
+  `.observatory/state.json`).
 - **The runtime.** The run reads the PHP and Node.js versions from the
   pinned commit's `core/composer.json` and `core/package.json`, using each
   constraint's lower bound. The database is fixed at MariaDB 11.8 and the
@@ -171,30 +232,123 @@ and to Playwright in its environment, and does not print it.
 - **No tracing module.** Upstream has no `observatory_trace` module, so
   the evidence run records `server_tracing: disabled`.
 
-## Removing an installation
+## Pruning old installations
 
-Removal is not automatic. Run these from the repository root, replacing
-`<commit>` with the full SHA and `<project>` with `obs-drupal-core-` plus
-its first 12 characters:
+Each pinned commit gets its own installation and DDEV project, so they pile
+up: on 2026-12-23 one took about 1.9 GB of web server image and 950 MB of
+database image, plus its database volume and folder. `prune` removes all
+but the most recently used:
 
 ```bash
-ddev delete --omit-snapshot --yes <project>
+node scripts/drupal-test.mjs prune
 ```
 
 ```bash
-git --git-dir=workspaces/sources/drupal-core worktree remove --force workspaces/installations/drupal-core/<commit>
+node scripts/drupal-test.mjs prune --yes
 ```
 
-The first command removes the project's containers and database volume,
-and unregisters it. Name the project explicitly: that cannot reach the root
-site. The second command deletes the installation folder and its Git
-registration. Run records under `workspaces/runs/` are kept until you
-delete them. To remove the pinned checkout as well, see "Not covered yet"
-in [SOURCES.md](SOURCES.md).
+The first lists what it would keep and remove and changes nothing. The
+second removes. `--keep <n>` changes how many stay (default 7, the owner's
+choice of 2026-12-22). "Most recently used" is the latest run record naming
+the installation, or when its state file last changed if no record does.
+
+An installation is removed only when all of these hold: its folder is
+`workspaces/installations/<source>/<commit>/` itself, not a symbolic link;
+it is a Git worktree of `workspaces/sources/<source>` at that commit; and
+its `.ddev/config.yaml` names the project `obs-<source>-<sha12>`. For each
+one, in order:
+
+1. `ddev delete --omit-snapshot --yes <project>`, by name, so the root site
+   cannot be reached. It removes the containers, the database volume and the
+   registration. If DDEV has that name registered at another folder (a
+   worktree with its own copy of the same commit), nothing is done.
+2. `docker volume rm` of any `<project>-mariadb` or
+   `<project>_project_mutagen` volume left over, and `docker rmi` of any
+   `ddev/ddev-*:v<version>-<project>-built` image. With DDEV 1.25.5,
+   `ddev delete` already removed both volumes and both images (checked on
+   2026-12-23), so this step only catches what an older or interrupted
+   delete leaves.
+3. `git --git-dir workspaces/sources/<source> worktree remove --force` of
+   the folder.
+
+The first failure stops that installation's removal, so a folder is never
+deleted while its database may remain, and the command exits 4 (3 when
+`ddev`, `docker` or `git` is missing). If `ddev list` gives output it cannot
+read, nothing is removed. With `--yes`, `prune` holds the run lock, so it
+cannot remove a site a run is using and refuses to start while a run is in
+progress. A list takes no lock.
+
+Never touched: the root `drupal-core` project, other DDEV projects, run
+records and evidence. `obs-<source>-` projects registered outside this
+checkout's `workspaces/installations/` (in another worktree, say) are listed
+as "Not touched", for you to remove by hand when no longer needed. Folders
+that fail the checks above are listed with the reason.
+
+To remove one installation by hand, run the commands in steps 1 and 3 with
+the project and folder named. To remove the pinned checkout as well, see
+"Not covered yet" in [SOURCES.md](SOURCES.md).
+
+## Daily run and schedule
+
+`daily` is what a schedule runs:
+
+```bash
+node scripts/drupal-test.mjs daily
+```
+
+1. It checks that Docker answers (`docker info`, 30 seconds). If not, it
+   prints why and exits 4 without a run (3 if `docker` is not found), so a
+   morning when Docker Desktop is not running leaves one clear line in the
+   log. The first line of each run's output gives its start time.
+2. It runs `run --latest --crawl --lighthouse`: the full run against the
+   branch tip, with its comparison and `summary.md`.
+3. It runs `prune --yes --keep 7` (`--keep <n>` to change).
+
+The exit code is the run's. A prune failure (a run holding the lock, say)
+sets it only when the run itself passed. Log errors never fail it.
+
+`schedule` writes a launchd agent for 06:00 every day (`--at HH:MM` for
+another time) and prints the commands to install, check and remove it, and
+the same job as a cron line:
+
+```bash
+node scripts/drupal-test.mjs schedule
+```
+
+It installs nothing and runs no `launchctl` or `crontab` command: copying
+the file into `~/Library/LaunchAgents/` and running
+`launchctl bootstrap gui/<uid> <file>` is yours to do. To stop the job,
+`launchctl bootout gui/<uid>/local.drupal-main-observatory.daily` and delete
+the file. `bootstrap` refuses a job that is already loaded, so remove the
+old one before installing a new file.
+
+Things to know about the job:
+
+- **PATH.** launchd and cron start jobs with only the system folders on
+  `PATH`. `schedule` records the folders where it finds `node`, `ddev`,
+  `docker` and `git` now, and the absolute path of `node`. With nvm or
+  Homebrew, that path names one Node version: after changing versions, run
+  `schedule` again, remove the installed job and install the new file. It
+  exits 3 and names any tool it cannot find.
+- **Sleep.** If the Mac is asleep at 06:00, launchd runs the job when it
+  wakes. If it is off, that day is skipped. cron skips the day in both
+  cases.
+- **Docker Desktop** has to be running. `daily` does not start it.
+- **Log.** Output is appended to `workspaces/logs/daily.log`, which is not
+  rotated. Each run's own records are under `workspaces/runs/` as usual.
 
 ## Not covered yet
 
-- **No schedule.** That is Phase 10.
+- **Crawl baseline per source.** `crawl-installed.drupal-core.json` was
+  recorded on 2026-12-23 from upstream `c1024f1b532c` (17 keys on 5 pages,
+  none reviewed by a person). A run with `--crawl` and no
+  `crawl-installed.<source>.json` fails the crawl with "No baseline file".
+  Record one from a complete crawl with
+  `CRAWL_BASELINE_TARGET=<source> node tests/playwright/scripts/crawl-baseline.mjs tests/playwright/reports/evidence/<run id>`,
+  review it, and commit it.
+- **Errors outside Drupal's log.** The `site-log` stage reads the Database
+  Logging module only. A fatal error that stops Drupal before it can log,
+  and browser console errors, are not recorded yet.
 - **Fixed scope.** There are no profiles, no other recipe sets and no
   database snapshots per commit, lock digest and recipe set. Those are the
   rest of Phase 3.

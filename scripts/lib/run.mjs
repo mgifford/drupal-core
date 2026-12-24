@@ -24,19 +24,24 @@
  * other ddev command runs there.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { newRunId } from '../../tests/playwright/lib/evidence/ids.mjs';
 import { EXIT } from './exit-codes.mjs';
+import { compareRecords, formatDailySummary, previousComparable } from './run-compare.mjs';
 import { SourceError, checkoutSource, sourceUpdates } from './sources.mjs';
 
 export const TEST_USER = 'observatory-test';
 export const INSTALL_PROFILE = 'standard';
 export const FIXTURE_RECIPE = 'observatory_smoke';
 export const DATABASE = { type: 'mariadb', version: '11.8' };
+/** Helper scripts copied into each installation (scripts/observatory/). */
+export const SITE_STATE_SCRIPT = '.observatory/site-state.php';
+export const SITE_LOG_SCRIPT = '.observatory/site-log.php';
+const LOG_SEVERITIES = ['emergency', 'alert', 'critical', 'error', 'warning'];
 
 /** Smoke statuses that mean the suite actually exercised the site. */
 const SCANNED = new Set(['PASS', 'FAIL', 'INCONCLUSIVE']);
@@ -152,6 +157,66 @@ export function overallStatus(stages, { servedCodeChanged = false } = {}) {
   return status;
 }
 
+/**
+ * Reads the JSON line site-log.php prints (the last line of the command's
+ * output, after any DDEV messages). Returns null for anything else.
+ */
+export function parseSiteLog(output) {
+  const line = String(output ?? '').trim().split('\n').pop();
+  let data;
+  try {
+    data = JSON.parse(line);
+  }
+  catch {
+    return null;
+  }
+  if (typeof data?.available !== 'boolean' || !data.counts || typeof data.counts !== 'object' || !Array.isArray(data.entries)) {
+    return null;
+  }
+  const counts = Object.fromEntries(LOG_SEVERITIES.map((name) => [name, Number(data.counts[name]) || 0]));
+  const entries = data.entries
+    .filter((item) => item && typeof item.severity === 'string' && typeof item.type === 'string' && typeof item.message === 'string')
+    .map((item) => ({ severity: item.severity, type: item.type, message: item.message, count: Number(item.count) || 0, last: Number(item.last) || null }));
+  return {
+    available: data.available,
+    since: Number(data.since) || null,
+    counts,
+    errors: counts.emergency + counts.alert + counts.critical + counts.error,
+    warnings: counts.warning,
+    groups: Number(data.groups) || entries.length,
+    listed: Number(data.listed) || entries.length,
+    entries,
+  };
+}
+
+/** One line for a site log summary. */
+export function describeSiteLog(summary) {
+  if (!summary.available) {
+    return 'not recorded: the Database Logging module is not installed';
+  }
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  return `${plural(summary.errors, 'error')} and ${plural(summary.warnings, 'warning')} logged during the suites` +
+    (summary.groups ? ` (${plural(summary.groups, 'distinct message')})` : '');
+}
+
+/** SHA-256 over a directory's files, by relative path and content. */
+export function directoryDigest(dir) {
+  const hash = createHash('sha256');
+  const walk = (rel) => {
+    for (const name of fs.readdirSync(path.join(dir, rel)).sort()) {
+      const file = path.join(rel, name);
+      if (fs.statSync(path.join(dir, file)).isDirectory()) {
+        walk(file);
+      }
+      else {
+        hash.update(`${file}\0`).update(fs.readFileSync(path.join(dir, file))).update('\0');
+      }
+    }
+  };
+  walk('');
+  return hash.digest('hex');
+}
+
 /** Exit code for a run status; an infrastructure error keeps its own code. */
 export function exitCodeForRun(status, errorCode = null) {
   if (status === 'PASS') {
@@ -189,8 +254,31 @@ export function formatRunSummary(record) {
   for (const stage of record.stages) {
     lines.push(`    ${stage.name.padEnd(16)} ${String(stage.status).padEnd(20)} ${seconds(stage.duration_ms).padStart(7)}${stage.detail ? `  ${stage.detail}` : ''}`);
   }
+  const crawlPages = record.suites?.crawl?.pages ?? [];
+  if (crawlPages.length) {
+    lines.push('  crawl pages:');
+    const width = Math.max(...crawlPages.map((page) => page.path.length));
+    for (const page of crawlPages) {
+      const result = page.status === 'scanned'
+        ? `${page.violations} violation(s)${page.new ? `, ${page.new} not in the baseline` : ''}`
+        : String(page.reason ?? '').split('. ')[0];
+      lines.push(`    ${page.path.padEnd(width)}  ${page.status.padEnd(12)} ${String(page.http_status ?? '-').padEnd(4)} ${result}`);
+    }
+  }
+  for (const item of record.site_log?.entries?.slice(0, 5) ?? []) {
+    lines.push(`  log:           ${item.severity} ${item.type}: ${item.message.slice(0, 120)}${item.count > 1 ? ` (x${item.count})` : ''}`);
+  }
   if (record.disk) {
     lines.push(`  disk:          installation ${megabytes(record.disk.installation_kb)}, checkout ${megabytes(record.disk.checkout_kb)}, source store ${megabytes(record.disk.source_store_kb)} (Docker volumes not counted)`);
+  }
+  const c = record.comparison;
+  if (c) {
+    const count = (kind) => Object.values(c.findings).reduce((sum, f) => sum + (f.counts[kind] ?? 0), 0);
+    lines.push(`  compared with: ${c.previous_run_id}: ${c.suites.length} suite status change(s), ${c.smoke?.new_failures.length ?? 'unknown'} new test failure(s), ` +
+      `${count('new')} new and ${count('resolved')} resolved finding(s), ${c.metrics.length} metric change(s), ${c.log?.new_messages.length ?? 'unknown'} new log message(s)`);
+  }
+  if (record.summary) {
+    lines.push(`  summary:       ${record.summary}`);
   }
   lines.push(`  total time:    ${seconds(record.duration_ms)}`);
   lines.push(`  record:        ${record.record}`);
@@ -485,6 +573,8 @@ function prepareInstallation(root, sourceId, pinned) {
   const copy = (from, to) => fs.cpSync(path.join(root, from), path.join(dir, to), { recursive: true });
   copy('.agents/scripts/site-install.php', '.agents/scripts/site-install.php');
   copy('scripts/observatory/test-account.php', '.observatory/test-account.php');
+  copy('scripts/observatory/site-state.php', SITE_STATE_SCRIPT);
+  copy('scripts/observatory/site-log.php', SITE_LOG_SCRIPT);
   copy(`fixtures/recipes/${FIXTURE_RECIPE}`, `.observatory/recipes/${FIXTURE_RECIPE}`);
 
   return {
@@ -615,7 +705,7 @@ export async function runObservatory(options, deps = {}) {
 
 /** The stages of one run; see runObservatory. */
 async function performRun(options, deps, record, runDir) {
-  const { root, config, sourceId, ref = null, offline = false, since: givenSince = null } = options;
+  const { root, config, sourceId, ref = null, offline = false, since: givenSince = null, crawl = false, lighthouse = false } = options;
   const exec = deps.exec ?? execLogged;
   const capture = deps.capture ?? captureSync;
   const say = deps.log ?? ((line) => process.stderr.write(`${line}\n`));
@@ -657,6 +747,8 @@ async function performRun(options, deps, record, runDir) {
       entry.duration_ms = Date.now() - t0;
     }
   };
+
+  record.options = { crawl, lighthouse };
 
   // 1. Pin the upstream commit.
   const pinned = await stage('pin', (entry) => {
@@ -754,6 +846,7 @@ async function performRun(options, deps, record, runDir) {
     }
     // A new install has none of the earlier fixtures.
     delete state.fixtures;
+    delete state.fixtures_digest;
     state.site_install_started_at = new Date().toISOString();
     writeJson(inst.statePath, state);
     const r = await exec('ddev', ['exec', 'php', '.agents/scripts/site-install.php'], { cwd: inst.dir, env: ddevEnv, logFile: logFile('site-install') });
@@ -769,7 +862,9 @@ async function performRun(options, deps, record, runDir) {
   });
 
   await stage('fixtures', async (entry) => {
-    if (state.fixtures?.includes(FIXTURE_RECIPE)) {
+    // Applied again when the recipe changed since; it only creates what is missing.
+    const digest = directoryDigest(path.join(inst.dir, '.observatory', 'recipes', FIXTURE_RECIPE));
+    if (state.fixtures?.includes(FIXTURE_RECIPE) && state.fixtures_digest === digest) {
       entry.status = 'reused';
       entry.detail = FIXTURE_RECIPE;
       return;
@@ -778,9 +873,11 @@ async function performRun(options, deps, record, runDir) {
     if (r.code !== 0) {
       throw commandFailed(`applying the ${FIXTURE_RECIPE} recipe`, r);
     }
+    const changed = state.fixtures?.includes(FIXTURE_RECIPE);
     state.fixtures = [FIXTURE_RECIPE];
+    state.fixtures_digest = digest;
     writeJson(inst.statePath, state);
-    entry.detail = FIXTURE_RECIPE;
+    entry.detail = `${FIXTURE_RECIPE}${changed ? ' (applied again: the recipe changed)' : ''}`;
   });
 
   // A new random password every run, passed on stdin and in the test
@@ -834,6 +931,9 @@ async function performRun(options, deps, record, runDir) {
     DRUPAL_TEST_PASS: password,
   };
   const reports = path.join(root, 'tests', 'playwright', 'reports');
+  // Log entries from this second on belong to the suites; a few seconds of
+  // slack cover a container clock slightly behind the host's.
+  const suitesSince = Math.floor(Date.now() / 1000) - 5;
   await stage('smoke', async (entry) => {
     // Remove the previous run's results first, so whatever exists afterwards
     // was written by this run. (File times are too coarse to tell: Linux can
@@ -859,7 +959,9 @@ async function performRun(options, deps, record, runDir) {
       : result.reason;
   }, { suite: true });
 
-  await stage('evidence', async (entry) => {
+  // One evidence runner invocation (tests/playwright/scripts/evidence.mjs run)
+  // and what it wrote. Used by the evidence suite and the axe crawl.
+  const evidenceRun = async (name, { args = [], env = {} } = {}) => {
     const evidenceRoot = path.join(reports, 'evidence');
     const before = new Set(runDirs(evidenceRoot));
     const r = await exec(process.execPath, [
@@ -867,32 +969,111 @@ async function performRun(options, deps, record, runDir) {
       '--install-profile', INSTALL_PROFILE,
       '--recipes', FIXTURE_RECIPE,
       '--provenance-record', inst.provenanceFile,
-    ], { cwd: root, env: testEnv, logFile: logFile('evidence') });
+      ...args,
+    ], { cwd: root, env: { ...testEnv, ...env }, logFile: logFile(name) });
     const created = runDirs(evidenceRoot).filter((d) => !before.has(d));
-    const manifestFile = created.length === 1 ? path.join(evidenceRoot, created[0], 'manifest.json') : null;
-    const manifest = manifestFile ? readJson(manifestFile) : null;
+    const evidenceDir = created.length === 1 ? path.join(evidenceRoot, created[0]) : null;
+    const manifest = evidenceDir ? readJson(path.join(evidenceDir, 'manifest.json')) : null;
     let status = manifest?.run?.status ?? 'INFRASTRUCTURE_ERROR';
     let reason = manifest ? null : 'the evidence runner wrote no manifest';
     if (status === 'PASS' && r.code !== 0) {
       status = 'INCONCLUSIVE';
       reason = `the evidence runner exited ${r.code ?? 'abnormally'} for a PASS manifest`;
     }
-    record.suites.evidence = {
+    return {
       status,
       reason,
-      run_id: manifest?.run?.run_id ?? null,
-      manifest: manifest ? path.relative(root, manifestFile) : null,
-      provenance_record: manifest?.target?.source?.provenance_record ?? null,
+      evidenceDir,
+      result: {
+        status,
+        reason,
+        run_id: manifest?.run?.run_id ?? null,
+        manifest: manifest ? path.relative(root, path.join(evidenceDir, 'manifest.json')) : null,
+        provenance_record: manifest?.target?.source?.provenance_record ?? null,
+      },
     };
-    entry.status = status;
-    entry.detail = manifest ? `${record.suites.evidence.manifest}${reason ? ` (${reason})` : ''}` : reason;
+  };
+
+  await stage('evidence', async (entry) => {
+    const e = await evidenceRun('evidence', { args: lighthouse ? ['--lighthouse', 'desktop'] : [] });
+    record.suites.evidence = e.result;
+    if (lighthouse) {
+      const results = e.evidenceDir ? readJson(path.join(e.evidenceDir, 'lighthouse', 'results.json')) : null;
+      record.suites.evidence.lighthouse = results
+        ? { status: results.status, reason: results.reason, pages: results.pages.length, runs_per_page: results.runs_per_page }
+        : { status: 'INFRASTRUCTURE_ERROR', reason: 'the evidence runner wrote no Lighthouse results', pages: 0, runs_per_page: null };
+    }
+    entry.status = e.status;
+    const lh = record.suites.evidence.lighthouse;
+    entry.detail = [e.result.manifest ?? e.reason, e.result.manifest && e.reason ? `(${e.reason})` : null, lh ? `Lighthouse ${lh.status}` : null].filter(Boolean).join(' ');
   }, { suite: true });
+
+  if (crawl) {
+    await stage('crawl', async (entry) => {
+      // The installed profile only: the upstream site has no Drush, so the
+      // crawl reads its themes with the state script and changes nothing.
+      const e = await evidenceRun('crawl', {
+        args: ['--tests', 'tests/crawl'],
+        env: { DRUPAL_SITE_DIR: inst.dir, DRUPAL_SITE_STATE_SCRIPT: SITE_STATE_SCRIPT, CRAWL_BASELINE_TARGET: sourceId, CRAWL_THEME: '' },
+      });
+      const coverage = e.evidenceDir ? readJson(path.join(e.evidenceDir, 'crawl-coverage.json')) : null;
+      record.suites.crawl = {
+        ...e.result,
+        baseline_target: sourceId,
+        totals: coverage?.totals ?? null,
+        // Which pages were scanned, and why any were not.
+        pages: coverage?.pages?.map((page) => ({
+          path: page.path,
+          status: page.status,
+          http_status: page.http_status ?? null,
+          violations: page.violation_keys?.length ?? 0,
+          new: page.new?.length ?? 0,
+          reason: page.reason ?? null,
+        })) ?? null,
+      };
+      entry.status = e.status;
+      const t = coverage?.totals;
+      entry.detail = t
+        ? `${t.scanned} of ${t.planned} pages scanned, ${t.violations} violation(s), ${t.new} not in the baseline, ${t.resolved} resolved${e.reason ? ` (${e.reason})` : ''}`
+        : (e.result.manifest ?? e.reason);
+    }, { suite: true });
+  }
+
+  // Drupal's own log since the suites started. Recorded, never a test
+  // result (owner decision of 2026-12-22): a failure here is a warning.
+  await stage('site-log', async (entry) => {
+    const unreadable = (why) => {
+      delete record.site_log;
+      entry.status = 'warning';
+      entry.detail = `the log could not be read (${why}); see site-log.log`;
+      record.notes.push('Drupal\'s log could not be read for this run; errors logged during the suites are not counted.');
+    };
+    try {
+      const r = await exec('ddev', ['exec', 'php', SITE_LOG_SCRIPT, String(suitesSince)], { cwd: inst.dir, env: ddevEnv, logFile: logFile('site-log') });
+      const summary = r.code === 0 ? parseSiteLog(r.output) : null;
+      if (!summary) {
+        unreadable(r.code === 0 ? 'unexpected output' : `exit ${r.code ?? 'abnormal'}`);
+        return;
+      }
+      record.site_log = { ...summary, file: path.join(runRel, 'site-log.json') };
+      writeJson(path.join(runDir, 'site-log.json'), summary);
+      entry.detail = describeSiteLog(summary);
+    }
+    catch (error) {
+      // Never a test result or an infrastructure error.
+      unreadable(error.message.split('\n')[0]);
+    }
+  });
 
   // The password must not stay in this run's logs or copied reports.
   const reportFiles = [path.join(reports, 'playwright-results.json'), path.join(reports, 'run-info.json')];
   const redacted = redactFiles([...fs.readdirSync(runDir).map((f) => path.join(runDir, f)), ...reportFiles], password);
   if (redacted.length) {
     record.notes.push(`The test password appeared in ${redacted.map((f) => path.relative(root, f)).join(', ')} and was replaced with [REDACTED].`);
+  }
+  // run.json is written from the record: take the log summary from the redacted file.
+  if (record.site_log && redacted.some((f) => path.basename(f) === 'site-log.json')) {
+    record.site_log = { ...readJson(path.join(runDir, 'site-log.json')), file: record.site_log.file };
   }
   const testedCommit = record.suites.smoke?.tested_commit;
   const testedOther = Boolean(testedCommit && pinned && testedCommit !== pinned.resolved_commit);
@@ -946,6 +1127,31 @@ async function performRun(options, deps, record, runDir) {
   record.exit_code = exitCodeForRun(record.status, failure?.code);
   record.completed_at = new Date().toISOString();
   record.duration_ms = Date.now() - startedAt;
+
+  // 8. What changed since the previous comparable run, and the daily
+  // summary. Information only: the status above stays as the tests set it.
+  try {
+    const earlier = previousComparable(readRunRecords(root, sourceId), record);
+    record.comparison = earlier ? compareRecords(earlier, record, root) : null;
+  }
+  catch (error) {
+    record.comparison = null;
+    record.notes.push(`The comparison with the previous run failed: ${error.message.split('\n')[0]}`);
+  }
+  record.summary = path.join(runRel, 'summary.md');
   writeJson(path.join(runDir, 'run.json'), record);
+  try {
+    fs.writeFileSync(path.join(runDir, 'summary.md'), formatDailySummary(record));
+  }
+  catch (error) {
+    record.summary = null;
+    record.notes.push(`The daily summary could not be written: ${error.message.split('\n')[0]}`);
+    try {
+      writeJson(path.join(runDir, 'run.json'), record);
+    }
+    catch {
+      // run.json was written above; only this note is lost.
+    }
+  }
   return record;
 }

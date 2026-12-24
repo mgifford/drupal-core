@@ -16,6 +16,10 @@ This directory holds proposal and reference patches related to Default Admin acc
   - Scope: informational guidance for possible future `contrast-color()` integration points.
   - Intent: document opportunities, not apply runtime behavior yet.
 
+- `default-admin-redundant-landmark-roles.patch`
+  - Scope: removes 21 redundant `role` attributes from Default Admin templates and updates the two `header[role="banner"]` selectors (maintenance page CSS, `js/mobile.install.js`).
+  - Intent: candidate upstream patch against Drupal `main`; notes, evidence and detection options in `default-admin-redundant-landmark-roles.md`.
+
 ## Usage
 
 These patches are currently proposal artifacts for review and discussion.

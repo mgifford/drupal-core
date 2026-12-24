@@ -252,6 +252,10 @@ Use NIGHTLY-PIPELINE.md as the design input. Its scripts never existed.
 Scheduling is opt-in only and documented for launchd and cron. It is never
 installed automatically.
 
+For the upstream run this is done: `drupal-test.mjs daily` and `schedule`
+(see [RUN.md](../testing/RUN.md), "Daily run and schedule"). `schedule`
+writes the launchd agent and cron line; the owner installs them.
+
 ## Drupal Core Lab boundary
 
 | Belongs in this repository | Belongs in Drupal Core Lab |

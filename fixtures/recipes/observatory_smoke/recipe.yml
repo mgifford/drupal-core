@@ -1,9 +1,11 @@
-# Test fixture for the Observatory smoke suite (docs/testing/RUN.md).
+# Test fixture for the Observatory smoke suite and axe crawl (docs/testing/RUN.md).
 # Upstream's Standard profile no longer creates content types
-# (drupal.org #3587118), and the smoke suite creates, edits and deletes a
-# Basic page. `drupal-test.mjs run` applies this after installing Standard.
+# (drupal.org #3587118). The smoke suite creates, edits and deletes a
+# Basic page, and the axe crawl scans /node/add/page and /node/add/article
+# (tests/playwright/lib/pages.ts). `drupal-test.mjs run` applies this after
+# installing Standard.
 name: 'Observatory smoke fixtures'
-description: 'Adds the Basic page content type that the Observatory smoke suite uses.'
+description: 'Adds the Basic page and Article content types that the Observatory smoke suite and axe crawl use.'
 type: 'Testing'
 install:
   - node
@@ -13,3 +15,7 @@ config:
       createIfNotExists:
         name: 'Basic page'
         description: 'Test content type for the Observatory smoke suite.'
+    node.type.article:
+      createIfNotExists:
+        name: 'Article'
+        description: 'Test content type for the Observatory axe crawl.'

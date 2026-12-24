@@ -47,8 +47,20 @@ export function crawlScenarioId(profileId, pageId) {
   return assertScenarioId(`crawl-${profileId}-${pageId}`);
 }
 
-export function baselineFileName(profileId) {
-  return `crawl-${profileId}.json`;
+/**
+ * The baseline file for a profile. A target names the site the baseline was
+ * recorded on when that is not this repository's own site, for example
+ * `drupal-core` for the upstream installation `drupal-test.mjs run` builds:
+ * crawl-installed.drupal-core.json. Set with CRAWL_BASELINE_TARGET.
+ */
+export function baselineFileName(profileId, target = null) {
+  if (target === null || target === '') {
+    return `crawl-${profileId}.json`;
+  }
+  if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(target)) {
+    throw new Error(`crawl: invalid baseline target ${JSON.stringify(target)}: use lowercase letters, digits and hyphens`);
+  }
+  return `crawl-${profileId}.${target}.json`;
 }
 
 /**

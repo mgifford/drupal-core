@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  baselineFileName,
   CRAWL_TAGS, INSTALLED_PROFILE, REDUNDANT_ROLE_CHECK, baselineFor, baselineFromCoverage, classifyRoleNodes, contextSelectors,
   crawlScenarioId, expectedStatusFor, resolveProfile, restoreCommands, skipReason, statusProblem, strictOnlyRoleNodes,
   summarizeCoverage, switchCommands, testProfile,
@@ -296,4 +297,13 @@ test('site state commands refuse values that are not machine names', () => {
   const original = { defaultTheme: 'default_admin', adminTheme: 'default_admin', installedThemes: ['default_admin'], darkMode: 'auto' };
   assert.throws(() => restoreCommands({ ...original, defaultTheme: '$(id)' }, ['default_admin']), /unexpected theme name/);
   assert.throws(() => restoreCommands({ ...original, darkMode: 'a b' }, ['default_admin']), /enable_dark_mode value/);
+});
+
+test('baselineFileName names a target site\'s baseline apart from this repository\'s', () => {
+  assert.equal(baselineFileName('installed'), 'crawl-installed.json');
+  assert.equal(baselineFileName('installed', null), 'crawl-installed.json');
+  assert.equal(baselineFileName('installed', ''), 'crawl-installed.json');
+  assert.equal(baselineFileName('installed', 'drupal-core'), 'crawl-installed.drupal-core.json');
+  assert.throws(() => baselineFileName('installed', '../escape'), /invalid baseline target/);
+  assert.throws(() => baselineFileName('installed', 'Drupal Core'), /invalid baseline target/);
 });
