@@ -103,6 +103,9 @@ npm run a11y:coverage    # reports/accessibility-coverage.json + docs/testing/AC
 | `SKIP_ADMIN_LOGIN=1` | skips that global admin login. `test:smoke` and `test:a11y` set it, so they never depend on the admin password. | off |
 | `DRUPAL_SOURCE_DIR` | run record, evidence manifest; the folder the axe crawl runs `ddev exec dr` in | repository root |
 | `CRAWL_THEME` | axe crawl profile: a theme config id from `lib/theme-configs.ts` | none: the site's installed themes, unchanged |
+| `DRUPAL_SITE_DIR` | the folder the axe crawl runs `ddev` in, when it differs from `DRUPAL_SOURCE_DIR` (an installation built by `drupal-test.mjs run`) | `DRUPAL_SOURCE_DIR` |
+| `DRUPAL_SITE_STATE_SCRIPT` | for a site without Drush: a PHP script, relative to the site folder, that prints its themes as JSON. The crawl then only reads the site: theme profiles are refused | none: read with `dr config:get` |
+| `CRAWL_BASELINE_TARGET` | names the site a crawl baseline belongs to: `baselines/axe/crawl-<profile>.<target>.json`. Also read by `crawl-baseline.mjs` | none: `crawl-<profile>.json` |
 | `VOICEOVER=1` | enables the real VoiceOver project | off |
 
 Use a dedicated test account for `DRUPAL_TEST_USER`, not user 1. It needs

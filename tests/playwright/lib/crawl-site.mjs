@@ -18,10 +18,23 @@ import { restoreCommands, switchCommands } from './crawl.mjs';
  * @param {object} options
  * @param {string} options.siteDir    checkout the DDEV site runs from
  * @param {string} options.stateFile  where the captured state is kept
+ * @param {string|null} [options.stateScript]  a PHP script, relative to
+ *   siteDir, that prints the theme state as JSON (scripts/observatory/site-state.php).
+ *   For sites without Drush, such as an upstream installation built by
+ *   `drupal-test.mjs run`. Such a site is only read: theme profiles are
+ *   refused, and a state file, which belongs to another site, is left alone.
  */
-export function crawlSite({ siteDir, stateFile }) {
+export function crawlSite({ siteDir, stateFile, stateScript = null }) {
   /** Runs one `dr` command. Values are checked by crawl.mjs before they get here. */
-  const dr = (args) => execFileSync('ddev', ['exec', 'dr', ...args], { cwd: siteDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const dr = (args) => {
+    if (stateScript) {
+      throw new Error(`crawl: theme profiles need Drush (dr config:set), which the site in ${siteDir} does not have; crawl it with the installed profile`);
+    }
+    return execFileSync('ddev', ['exec', 'dr', ...args], { cwd: siteDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  };
+
+  /** The JSON the state script prints. */
+  const scriptState = () => JSON.parse(execFileSync('ddev', ['exec', 'php', stateScript], { cwd: siteDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
 
   /** `dr config:get` has no plain-string format, so read the JSON form. */
   const configValue = (name, key) => {
@@ -79,6 +92,9 @@ export function crawlSite({ siteDir, stateFile }) {
    * this run: a worker restarted after a failed test must not restore.
    */
   function restoreStale(runId) {
+    if (stateScript) {
+      return null;
+    }
     const saved = savedRunId();
     return saved === undefined || saved === runId ? null : restore();
   }
@@ -89,13 +105,14 @@ export function crawlSite({ siteDir, stateFile }) {
    * running in another terminal.
    */
   function restoreOwn(runId) {
-    return runId && savedRunId() === runId ? restore() : null;
+    return !stateScript && runId && savedRunId() === runId ? restore() : null;
   }
 
   /** The site's current default and admin themes. */
   function readThemes() {
+    const state = stateScript ? scriptState() : null;
     const value = (key) => {
-      const theme = configValue('system.theme', key);
+      const theme = state ? (state[key] ? String(state[key]) : null) : configValue('system.theme', key);
       if (!theme) {
         throw new Error(`system.theme ${key} is empty`);
       }
@@ -114,6 +131,9 @@ export function crawlSite({ siteDir, stateFile }) {
      * what it restored from an interrupted run first, if anything.
      */
     capture(runId) {
+      if (stateScript) {
+        dr([]);
+      }
       const restored = restoreStale(runId);
       if (fs.existsSync(stateFile)) {
         return restored;

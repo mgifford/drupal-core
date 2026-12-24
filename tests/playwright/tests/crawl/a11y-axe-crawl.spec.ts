@@ -50,8 +50,9 @@ import { sanitizeOrigin, sanitizePath } from '../../lib/evidence/sanitize.mjs';
 const USER = process.env.DRUPAL_TEST_USER;
 const PASS = process.env.DRUPAL_TEST_PASS;
 const PROFILE = resolveProfile(process.env.CRAWL_THEME, THEME_CONFIGS);
-const BASELINE_FILE = path.join(__dirname, '../../baselines/axe', baselineFileName(PROFILE.id));
-const REPRODUCE = `${PROFILE.themeConfig ? `CRAWL_THEME=${PROFILE.id} ` : ''}npm --prefix tests/playwright run test:crawl`;
+const BASELINE_TARGET = process.env.CRAWL_BASELINE_TARGET || null;
+const BASELINE_FILE = path.join(__dirname, '../../baselines/axe', baselineFileName(PROFILE.id, BASELINE_TARGET));
+const REPRODUCE = `${PROFILE.themeConfig ? `CRAWL_THEME=${PROFILE.id} ` : ''}${BASELINE_TARGET ? `CRAWL_BASELINE_TARGET=${BASELINE_TARGET} ` : ''}npm --prefix tests/playwright run test:crawl`;
 
 type Themes = { default: string; admin: string };
 type CrawlRecord = {

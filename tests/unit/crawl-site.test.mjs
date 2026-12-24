@@ -23,6 +23,7 @@ if (cmd === 'config:set') (site.config[args[0]] = site.config[args[0]] || {})[ar
 if (cmd === 'ex:list') process.stdout.write(JSON.stringify(Object.fromEntries(site.themes.map((t) => [t, {}]))));
 if (cmd === 'ex:install') site.themes.push(...args[0].split(','));
 if (cmd === 'ex:uninstall') site.themes = site.themes.filter((t) => !args[0].split(',').includes(t));
+if (cmd && cmd.endsWith('site-state.php')) process.stdout.write(JSON.stringify({ default: site.config['system.theme'].default, admin: site.config['system.theme'].admin, installed: site.themes }));
 fs.writeFileSync(process.env.FAKE_DDEV_STATE, JSON.stringify(site));
 `;
 
@@ -134,4 +135,27 @@ test('an unreadable state file is reported, not guessed at', (t) => {
   fs.writeFileSync(stateFile, JSON.stringify({ run_id: 'run-a', defaultTheme: '', adminTheme: 'default_admin', installedThemes: [], darkMode: null }));
   assert.throws(() => site.restore(), /could not restore[\s\S]*check it by hand/);
   assert.equal(fs.existsSync(stateFile), true);
+});
+
+test('a site read with a state script is only read, and another site\'s state file is left alone', (t) => {
+  const { stateFile, now } = fakeSite(t);
+  const dir = path.dirname(path.dirname(stateFile));
+  const site = crawlSite({ siteDir: dir, stateFile, stateScript: '.observatory/site-state.php' });
+  assert.deepEqual(site.readThemes(), { default: 'default_admin', admin: 'default_admin' });
+
+  // A state file left by an interrupted crawl of another site (the root
+  // site, say) must not be restored onto this one.
+  fs.mkdirSync(path.dirname(stateFile), { recursive: true });
+  const other = { run_id: 'run-other', defaultTheme: 'olivero', adminTheme: 'claro', installedThemes: ['olivero', 'claro'], darkMode: null };
+  fs.writeFileSync(stateFile, JSON.stringify(other));
+  assert.equal(site.restoreStale('run-mine'), null);
+  assert.equal(site.restoreOwn('run-other'), null);
+  assert.deepEqual(JSON.parse(fs.readFileSync(stateFile, 'utf8')), other);
+
+  // Theme profiles need Drush, which such a site does not have.
+  assert.throws(() => site.capture('run-mine'), /need Drush/);
+  assert.throws(() => site.apply(DARK), /need Drush/);
+  assert.deepEqual(now(), ORIGINAL);
+  const log = fs.readFileSync(process.env.FAKE_DDEV_LOG, 'utf8').trim().split('\n');
+  assert.ok(log.every((line) => line.endsWith('site-state.php')), log.join('\n'));
 });

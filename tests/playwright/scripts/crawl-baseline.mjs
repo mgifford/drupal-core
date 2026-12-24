@@ -6,7 +6,9 @@
  *
  * Reads <run dir>/crawl-coverage.json and <run dir>/run-info.json, both
  * written by `npm --prefix tests/playwright run test:crawl`, and writes
- * tests/playwright/baselines/axe/crawl-<profile>.json. Refuses a run in
+ * tests/playwright/baselines/axe/crawl-<profile>.json, or
+ * crawl-<profile>.<target>.json with CRAWL_BASELINE_TARGET set (the crawl of
+ * an upstream installation, docs/testing/RUN.md). Refuses a run in
  * which any planned page was not scanned. Review the diff before committing.
  *
  * Exit codes: 0 written, 1 refused or unreadable input, 2 usage error.
@@ -32,7 +34,7 @@ try {
     drupalCommit: runInfo?.source?.resolved_commit ?? null,
     recordedAt: new Date().toISOString(),
   });
-  const file = path.join(BASELINE_DIR, baselineFileName(coverage.profile));
+  const file = path.join(BASELINE_DIR, baselineFileName(coverage.profile, process.env.CRAWL_BASELINE_TARGET || null));
   fs.writeFileSync(file, JSON.stringify(baseline, null, 2) + '\n');
   const keys = Object.values(baseline.pages).reduce((sum, page) => sum + page.accepted.length, 0);
   console.log(`Wrote ${path.relative(process.cwd(), file)}: ${Object.keys(baseline.pages).length} pages, ${keys} key(s).`);
