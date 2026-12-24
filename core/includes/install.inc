@@ -205,9 +205,7 @@ function drupal_install_system($install_state): void {
   $kernel->boot();
   $kernel->preHandle($request);
   // Ensure our request includes the session if appropriate.
-  if (PHP_SAPI !== 'cli') {
-    $request->setSession($kernel->getContainer()->get('session'));
-  }
+  $request->setSession($kernel->getContainer()->get('session'));
 
   // Install base system configuration.
   \Drupal::service('config.installer')->installDefaultConfig('core', 'core');
@@ -606,6 +604,13 @@ function drupal_check_module($module) {
   if (is_file($file)) {
     require_once $file;
   }
+
+  // We need to include the install file for all installed modules so
+  // module handler does not fail when getting hook implementations.
+  foreach (\Drupal::moduleHandler()->getModuleList() as $already_installed_module => $already_installed_extension) {
+    \Drupal::moduleHandler()->loadInclude($already_installed_module, 'install');
+  }
+
   // Check requirements.
   $requirements = install_check_class_requirements($extension);
   if (empty($requirements)) {

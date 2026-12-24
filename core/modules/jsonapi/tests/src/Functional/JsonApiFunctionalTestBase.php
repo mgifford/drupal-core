@@ -78,7 +78,7 @@ abstract class JsonApiFunctionalTestBase extends BrowserTestBase {
   /**
    * Test nodes.
    *
-   * @var \Drupal\node\Entity\Node[]
+   * @var \Drupal\node\NodeInterface[]
    */
   protected $nodes = [];
 
@@ -108,6 +108,11 @@ abstract class JsonApiFunctionalTestBase extends BrowserTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
+
+    // Enable JSON:API debug output so that responses list resources omitted
+    // for access reasons in 'meta.omitted', which these tests assert on.
+    $this->setContainerParameter('jsonapi.debug', TRUE);
+    $this->rebuildContainer();
 
     // Set up a HTTP client that accepts relative URLs.
     $this->httpClient = $this->container->get('http_client_factory')

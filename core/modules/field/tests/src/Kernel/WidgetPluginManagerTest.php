@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\field\Kernel;
 
 use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\TestTools\Attribute\ShareEnvironment;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('field')]
 #[RunTestsInSeparateProcesses]
+#[ShareEnvironment(FALSE)]
 class WidgetPluginManagerTest extends FieldKernelTestBase {
 
   /**
@@ -58,6 +60,26 @@ class WidgetPluginManagerTest extends FieldKernelTestBase {
     // Instance should be default widget.
     $this->assertNotSame('test_field_widget_multiple', $instance->getPluginId());
     $this->assertEquals('test_field_widget', $instance->getPluginId());
+  }
+
+  /**
+   * Tests a field type without a default widget.
+   */
+  public function testFieldTypeWithoutDefaultWidget(): void {
+    /** @var \Drupal\Core\Field\WidgetPluginManager $widget_plugin_manager */
+    $widget_plugin_manager = \Drupal::service('plugin.manager.field.widget');
+
+    // The 'shape' field type has no default widget.
+    $configuration = $widget_plugin_manager->prepareConfiguration('shape', []);
+    $this->assertNull($configuration['type']);
+    $this->assertSame([], $configuration['settings']);
+
+    $instance = $widget_plugin_manager->getInstance([
+      'field_definition' => BaseFieldDefinition::create('shape')->setName('field_shape'),
+      'form_mode' => 'default',
+      'configuration' => [],
+    ]);
+    $this->assertFalse($instance);
   }
 
 }

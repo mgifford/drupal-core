@@ -386,7 +386,7 @@ class DateTimePlus implements \Stringable {
    */
   protected function prepareTimezone($timezone) {
     // If the input timezone is a valid timezone object, use it.
-    if ($timezone instanceof \DateTimezone) {
+    if ($timezone instanceof \DateTimeZone) {
       $timezone_adjusted = $timezone;
     }
 
@@ -397,7 +397,7 @@ class DateTimePlus implements \Stringable {
 
     // Default to the system timezone when not explicitly provided.
     // If the system timezone is missing, use 'UTC'.
-    if (empty($timezone_adjusted) || !$timezone_adjusted instanceof \DateTimezone) {
+    if (empty($timezone_adjusted) || !$timezone_adjusted instanceof \DateTimeZone) {
       $system_timezone = date_default_timezone_get();
       $timezone_name = !empty($system_timezone) ? $system_timezone : 'UTC';
       $timezone_adjusted = new \DateTimeZone($timezone_name);
@@ -414,6 +414,8 @@ class DateTimePlus implements \Stringable {
    * considers an error, and also a warning that the date was invalid.
    * PHP creates a valid date from invalid data with only a warning,
    * 2011-02-30 becomes 2011-03-03, for instance, but we don't want that.
+   *
+   * @return void
    *
    * @see http://php.net/manual/time.getlasterrors.php
    */
@@ -645,6 +647,8 @@ class DateTimePlus implements \Stringable {
    * The default time for a date without time can be anything, so long as it is
    * consistently applied. If we use noon, dates in most timezones will have the
    * same value for in both the local timezone and UTC.
+   *
+   * @return void
    */
   public function setDefaultDateTime() {
     $this->dateTimeObject->setTime(12, 0, 0);

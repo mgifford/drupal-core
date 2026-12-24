@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\field\Kernel;
 
 use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\TestTools\Attribute\ShareEnvironment;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('field')]
 #[RunTestsInSeparateProcesses]
+#[ShareEnvironment(FALSE)]
 class FormatterPluginManagerTest extends FieldKernelTestBase {
 
   /**
@@ -46,6 +48,26 @@ class FormatterPluginManagerTest extends FieldKernelTestBase {
     // Instance should be default widget.
     $this->assertNotSame('field_test_applicable', $instance->getPluginId());
     $this->assertEquals('field_test_default', $instance->getPluginId());
+  }
+
+  /**
+   * Tests a field type without a default formatter.
+   */
+  public function testFieldTypeWithoutDefaultFormatter(): void {
+    /** @var \Drupal\Core\Field\FormatterPluginManager $formatter_plugin_manager */
+    $formatter_plugin_manager = \Drupal::service('plugin.manager.field.formatter');
+
+    // The 'shape' field type has no default formatter.
+    $configuration = $formatter_plugin_manager->prepareConfiguration('shape', []);
+    $this->assertNull($configuration['type']);
+    $this->assertSame([], $configuration['settings']);
+
+    $instance = $formatter_plugin_manager->getInstance([
+      'field_definition' => BaseFieldDefinition::create('shape')->setName('field_shape'),
+      'view_mode' => 'default',
+      'configuration' => [],
+    ]);
+    $this->assertFalse($instance);
   }
 
 }

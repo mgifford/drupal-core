@@ -22,7 +22,7 @@ class AnnotatedClassDiscovery implements DiscoveryInterface {
   /**
    * The doctrine annotation reader.
    *
-   * @var \Doctrine\Common\Annotations\Reader
+   * @var \Drupal\Component\Annotation\Doctrine\SimpleAnnotationReader
    */
   protected $annotationReader;
 
@@ -58,7 +58,7 @@ class AnnotatedClassDiscovery implements DiscoveryInterface {
   /**
    * Gets the used doctrine annotation reader.
    *
-   * @return \Doctrine\Common\Annotations\Reader
+   * @return \Drupal\Component\Annotation\Doctrine\SimpleAnnotationReader
    *   The annotation reader.
    */
   protected function getAnnotationReader() {
@@ -149,6 +149,8 @@ class AnnotatedClassDiscovery implements DiscoveryInterface {
    *   The annotation derived from the plugin.
    * @param string $class
    *   The class used for the plugin.
+   *
+   * @return void
    */
   protected function prepareAnnotationDefinition(AnnotationInterface $annotation, $class) {
     $annotation->setClass($class);
