@@ -215,6 +215,34 @@ the checkout the site runs from.
   `baselines/axe/crawl-<profile>.json`. Baseline keys that no longer occur
   are reported as resolved. Incomplete results ("needs review") are recorded
   but do not fail the test.
+- Redundant roles, such as `<nav role="navigation">`, in a second axe pass.
+  axe's `aria-allowed-role` check accepts a role that repeats the element's
+  implicit role by default (`allowImplicit: true`), so the main scan never
+  reports one. The second pass runs that rule alone with `allowImplicit:
+  false` and keeps only what the main scan did not report. It ignores `ul`
+  and `ol`, where core sets `role="list"` on purpose. It has two limits. It
+  counts only elements exposed to assistive technology: axe returns a hidden
+  element as "needs review", which the pass does not read, so a role inside a
+  closed menu or a collapsed `details` is missed. And axe 4.14 lists some
+  implicit roles among the element's allowed roles, such as `role="form"` on
+  `form`, and those are never reported. W3C ARIA in HTML says
+  setting implicit roles is NOT RECOMMENDED, but they change nothing for
+  assistive technology. So the findings are recorded only in the scenario and
+  `crawl-coverage.json`: they never fail the test and are not manifest
+  findings or baseline keys. Each finding has a kind:
+  - `redundant`: the role repeats the element's own role.
+  - `context-override`: a `header` or `footer` inside `article`, `aside`,
+    `main`, `nav` or `section`, or an element with the matching role
+    (`region` for `section`), was given `banner` or `contentinfo`. There it
+    is not a landmark, so the role changes it. This is a wrong role, not a
+    redundant one.
+  - `context-unchecked`: a `header` or `footer` whose context the crawl could
+    not check, for example inside an iframe.
+  - `axe-implicit-only`: a role axe treats as the element's own where ARIA in
+    HTML gives the element none. So far this is only `role="button"` on
+    `summary`. ARIA in HTML allows no role on the `summary` of a `details`
+    element, and core sets `role="button"` on `summary` in several templates
+    on purpose. These are counted apart and are not called redundant.
 
 **What it keeps** (in `tests/playwright/reports/evidence/<run id>/`, which is
 gitignored):
@@ -227,7 +255,11 @@ gitignored):
   manifest>` classes them as new, recurring, resolved or unverified.
 - `crawl-coverage.json`: every planned page with its status: `scanned`,
   `skipped` (with the reason, for example no test credentials), `not-scanned`
-  (with the error) or `not-run` (filtered out, or the run stopped).
+  (with the error) or `not-run` (filtered out, or the run stopped). Each page
+  also has `redundant_roles`: a list of role findings, or `null` when the
+  check did not run (the page was not scanned) or failed
+  (`redundant_roles_error` then says why). The totals
+  count them by kind.
 
 **The baseline** is different from the login form's. It is recorded from one
 complete run with `npm run crawl:baseline -- reports/evidence/<run id>`,

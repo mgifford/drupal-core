@@ -162,6 +162,101 @@ export function baselineFor(baseline, pageId, current) {
   return { accepted: entry.accepted, problems, warnings };
 }
 
+// ---------------------------------------------------------------- redundant roles
+
+/**
+ * A second axe pass finds roles that repeat an element's implicit role, such
+ * as <nav role="navigation">. axe's aria-allowed-role check accepts those by
+ * default (allowImplicit: true), so the main scan never reports them. W3C ARIA
+ * in HTML (section 4) says setting them is NOT RECOMMENDED. They change
+ * nothing for assistive technology, so they are recorded, not failed and not
+ * part of the baseline.
+ *
+ * ul and ol are ignored: core sets role="list" on them on purpose, so Safari
+ * keeps list semantics when list-style is none.
+ */
+export const REDUNDANT_ROLE_RULE = 'aria-allowed-role';
+export const REDUNDANT_ROLE_CHECK = { id: 'aria-allowed-role', options: { allowImplicit: false, ignoredTags: ['ul', 'ol'] } };
+
+/**
+ * Elements axe 4.14 counts as landmarks wherever they are. Inside article,
+ * aside, main, nav or section they are not landmarks, so an explicit role
+ * there changes the element instead of repeating it.
+ */
+const CONTEXT_LANDMARKS = { header: 'banner', footer: 'contentinfo' };
+
+/**
+ * Roles axe 4.14 takes as an element's own where W3C ARIA in HTML gives the
+ * element no corresponding role. summary is one: ARIA in HTML allows no role
+ * on the summary of a details element, but axe treats it as a button. Core
+ * sets role="button" on summary in several templates on purpose, so these
+ * are reported apart, not as redundant.
+ */
+const AXE_ONLY_IMPLICIT = { summary: 'button' };
+
+function ruleNodes(results, ruleId) {
+  return (results?.violations ?? []).filter((rule) => rule.id === ruleId).flatMap((rule) => rule.nodes);
+}
+
+/**
+ * Nodes the strict pass reports and the default pass does not. The only
+ * difference between the passes is allowImplicit, so each of these sets the
+ * role axe takes to be the element's own.
+ *
+ * @param {object} defaultResults  axe results of the main scan
+ * @param {object} strictResults   axe results with REDUNDANT_ROLE_CHECK
+ * @returns {Array<{target: unknown, element: string|null, roles: string[]}>}
+ */
+export function strictOnlyRoleNodes(defaultResults, strictResults) {
+  const known = new Set(ruleNodes(defaultResults, REDUNDANT_ROLE_RULE).map((node) => JSON.stringify(node.target)));
+  const found = new Map();
+  for (const node of ruleNodes(strictResults, REDUNDANT_ROLE_RULE)) {
+    const key = JSON.stringify(node.target);
+    if (known.has(key) || found.has(key)) continue;
+    const check = [...(node.any ?? []), ...(node.all ?? []), ...(node.none ?? [])].find((item) => item.id === REDUNDANT_ROLE_RULE);
+    found.set(key, {
+      target: node.target,
+      element: /^<([a-z][a-z0-9-]*)/i.exec(node.html ?? '')?.[1].toLowerCase() ?? null,
+      roles: Array.isArray(check?.data) ? check.data : [],
+    });
+  }
+  return [...found.values()];
+}
+
+/** CSS selectors of the header and footer nodes whose context has to be checked in the page. */
+export function contextSelectors(nodes) {
+  return nodes
+    .filter((node) => node.element in CONTEXT_LANDMARKS && node.target?.length === 1 && typeof node.target[0] === 'string')
+    .map((node) => node.target[0]);
+}
+
+/**
+ * @param {ReturnType<typeof strictOnlyRoleNodes>} nodes
+ * @param {Record<string, boolean|null>} scoped  per selector from contextSelectors:
+ *   true when the element is inside article, aside, main, nav or section (or
+ *   an element with the matching role), false when it is not, null when the
+ *   selector found nothing
+ * @returns {Array<{kind: 'redundant'|'context-override'|'context-unchecked'|'axe-implicit-only', role: string, element: string|null, target: unknown}>}
+ *   redundant: the role repeats the element's implicit role;
+ *   context-override: a scoped header or footer made a banner or contentinfo
+ *   landmark, which changes its role (a wrong role, not a redundant one);
+ *   context-unchecked: a header or footer whose context could not be checked;
+ *   axe-implicit-only: axe takes the role as the element's own, ARIA in HTML
+ *   does not (AXE_ONLY_IMPLICIT).
+ */
+export function classifyRoleNodes(nodes, scoped) {
+  const kindOf = (node) => {
+    if (node.roles.includes(AXE_ONLY_IMPLICIT[node.element])) return 'axe-implicit-only';
+    const landmark = CONTEXT_LANDMARKS[node.element];
+    if (!landmark || !node.roles.includes(landmark)) return 'redundant';
+    const inside = node.target?.length === 1 ? scoped[node.target[0]] : undefined;
+    return inside === true ? 'context-override' : inside === false ? 'redundant' : 'context-unchecked';
+  };
+  return nodes
+    .map((node) => ({ kind: kindOf(node), role: node.roles.join(' '), element: node.element, target: node.target }))
+    .sort((a, b) => JSON.stringify(a.target).localeCompare(JSON.stringify(b.target)));
+}
+
 /**
  * Builds the coverage summary: every planned page with what happened to it.
  *
@@ -192,6 +287,7 @@ export function summarizeCoverage({ runId, profile, pages, records }) {
         page_id: page.id, path: page.path, scenario_id: crawlScenarioId(profile.id, page.id),
         status: 'not-run', reason: 'No result was recorded: the test was filtered out or the run stopped first.',
         http_status: null, violation_keys: [], incomplete: 0, new: [], resolved: [],
+        redundant_roles: null, redundant_roles_error: null,
       };
     }
     const { crawl } = found.record;
@@ -206,9 +302,13 @@ export function summarizeCoverage({ runId, profile, pages, records }) {
       incomplete: crawl.incomplete,
       new: crawl.baseline?.added ?? [],
       resolved: crawl.baseline?.resolved ?? [],
+      // null: not checked (page not scanned, check failed, or a record from before the check existed).
+      redundant_roles: crawl.redundant_roles ?? null,
+      redundant_roles_error: crawl.redundant_roles_error ?? null,
     };
   });
   const count = (status) => rows.filter((row) => row.status === status).length;
+  const roles = (kind) => rows.reduce((sum, row) => sum + (row.redundant_roles ?? []).filter((finding) => finding.kind === kind).length, 0);
   return {
     artifact_type: 'axe-crawl-coverage',
     schema_version: 1,
@@ -228,6 +328,11 @@ export function summarizeCoverage({ runId, profile, pages, records }) {
       violations: rows.reduce((sum, row) => sum + row.violation_keys.length, 0),
       new: rows.reduce((sum, row) => sum + row.new.length, 0),
       resolved: rows.reduce((sum, row) => sum + row.resolved.length, 0),
+      redundant_roles: roles('redundant'),
+      role_context_overrides: roles('context-override'),
+      role_context_unchecked: roles('context-unchecked'),
+      role_axe_implicit_only: roles('axe-implicit-only'),
+      role_check_errors: rows.filter((row) => row.redundant_roles_error).length,
     },
   };
 }

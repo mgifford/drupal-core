@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   baselineFileName,
-  CRAWL_TAGS, INSTALLED_PROFILE, baselineFor, baselineFromCoverage, crawlScenarioId, expectedStatusFor, resolveProfile,
-  restoreCommands, skipReason, statusProblem, summarizeCoverage, switchCommands, testProfile,
+  CRAWL_TAGS, INSTALLED_PROFILE, REDUNDANT_ROLE_CHECK, baselineFor, baselineFromCoverage, classifyRoleNodes, contextSelectors,
+  crawlScenarioId, expectedStatusFor, resolveProfile, restoreCommands, skipReason, statusProblem, strictOnlyRoleNodes,
+  summarizeCoverage, switchCommands, testProfile,
 } from '../playwright/lib/crawl.mjs';
 
 const CONFIGS = [
@@ -125,7 +126,12 @@ test('summarizeCoverage lists every planned page, including ones with no result'
   assert.equal(coverage.pages[1].reason, 'no credentials');
   assert.match(coverage.pages[3].reason, /filtered out or the run stopped/);
   assert.equal(coverage.pages[3].scenario_id, 'crawl-installed-d');
-  assert.deepEqual(coverage.totals, { planned: 4, scanned: 1, skipped: 1, not_scanned: 1, not_run: 1, violations: 2, new: 1, resolved: 1 });
+  assert.deepEqual(coverage.totals, {
+    planned: 4, scanned: 1, skipped: 1, not_scanned: 1, not_run: 1, violations: 2, new: 1, resolved: 1,
+    redundant_roles: 0, role_context_overrides: 0, role_context_unchecked: 0, role_axe_implicit_only: 0, role_check_errors: 0,
+  });
+  assert.equal(coverage.pages[0].redundant_roles, null, 'a record from before the check existed is not checked');
+  assert.equal(coverage.pages[3].redundant_roles, null);
   assert.deepEqual(coverage.themes, THEMES);
   assert.equal(coverage.axe_core, '4.12.1');
 });
@@ -173,6 +179,90 @@ test('baselineFromCoverage records every scanned page and refuses incomplete run
 
   const partial = summarizeCoverage({ runId: 'run-y', profile: { id: 'installed' }, pages: PAGES.slice(0, 2), records: [record('a', 'scanned', 't1')] });
   assert.throws(() => baselineFromCoverage(partial, { drupalCommit: null, recordedAt: 'now' }), /incomplete run\. Not scanned: b \(not-run\)/);
+});
+
+// ---------------------------------------------------------------- redundant roles
+
+/** One aria-allowed-role node as axe reports it. */
+function roleNode(target, html, roles) {
+  return { target, html, any: [{ id: 'aria-allowed-role', data: roles, message: 'ARIA role is not allowed' }], all: [], none: [] };
+}
+const roleResults = (...nodes) => ({ violations: [{ id: 'aria-allowed-role', nodes }, { id: 'region', nodes: [roleNode(['#other'], '<div id="other">', [])] }] });
+
+test('the redundant-role check reports implicit roles but leaves core\'s role="list" alone', () => {
+  assert.equal(REDUNDANT_ROLE_CHECK.id, 'aria-allowed-role');
+  assert.deepEqual(REDUNDANT_ROLE_CHECK.options, { allowImplicit: false, ignoredTags: ['ul', 'ol'] });
+});
+
+test('strictOnlyRoleNodes keeps only what the default pass did not report', () => {
+  const wrongRole = roleNode(['div.card'], '<div class="card" role="banner">', ['banner']);
+  const defaults = roleResults(wrongRole);
+  const strict = roleResults(
+    wrongRole,
+    roleNode(['.pager'], '<nav class="pager" role="navigation" aria-labelledby="h">', ['navigation']),
+    roleNode(['.pager'], '<nav class="pager" role="navigation" aria-labelledby="h">', ['navigation']),
+    roleNode(['body > header'], '<HEADER role="banner">', ['banner']),
+  );
+  assert.deepEqual(strictOnlyRoleNodes(defaults, strict), [
+    { target: ['.pager'], element: 'nav', roles: ['navigation'] },
+    { target: ['body > header'], element: 'header', roles: ['banner'] },
+  ]);
+  assert.deepEqual(strictOnlyRoleNodes(null, { violations: [] }), []);
+  assert.deepEqual(strictOnlyRoleNodes(defaults, null), []);
+});
+
+test('contextSelectors asks the page only about headers and footers it can find from the main frame', () => {
+  const nodes = [
+    { target: ['main'], element: 'main', roles: ['main'] },
+    { target: ['article > header'], element: 'header', roles: ['banner'] },
+    { target: ['iframe', 'footer'], element: 'footer', roles: ['contentinfo'] },
+  ];
+  assert.deepEqual(contextSelectors(nodes), ['article > header']);
+});
+
+test('classifyRoleNodes separates repeated roles from header and footer landmarks set inside a section', () => {
+  const nodes = [
+    { target: ['main'], element: 'main', roles: ['main'] },
+    { target: ['details > summary'], element: 'summary', roles: ['button'] },
+    { target: ['.layout-container > header'], element: 'header', roles: ['banner'] },
+    { target: ['article > header'], element: 'header', roles: ['banner'] },
+    { target: ['#gone'], element: 'footer', roles: ['contentinfo'] },
+    { target: ['iframe', 'footer'], element: 'footer', roles: ['contentinfo'] },
+  ];
+  const scoped = { '.layout-container > header': false, 'article > header': true, '#gone': null };
+  assert.deepEqual(classifyRoleNodes(nodes, scoped), [
+    { kind: 'redundant', role: 'banner', element: 'header', target: ['.layout-container > header'] },
+    { kind: 'context-unchecked', role: 'contentinfo', element: 'footer', target: ['#gone'] },
+    { kind: 'context-override', role: 'banner', element: 'header', target: ['article > header'] },
+    // ARIA in HTML gives summary no implicit role; axe calls it a button.
+    { kind: 'axe-implicit-only', role: 'button', element: 'summary', target: ['details > summary'] },
+    { kind: 'context-unchecked', role: 'contentinfo', element: 'footer', target: ['iframe', 'footer'] },
+    { kind: 'redundant', role: 'main', element: 'main', target: ['main'] },
+  ]);
+});
+
+test('summarizeCoverage counts role findings by kind and pages where the check failed', () => {
+  const coverage = summarizeCoverage({
+    runId: 'run-x', profile: { id: 'installed' }, pages: PAGES.slice(0, 3),
+    records: [
+      record('a', 'scanned', 't1', { redundant_roles: [
+        { kind: 'redundant', role: 'navigation', element: 'nav', target: ['.pager'] },
+        { kind: 'redundant', role: 'main', element: 'main', target: ['main'] },
+        { kind: 'context-override', role: 'banner', element: 'header', target: ['article > header'] },
+        { kind: 'axe-implicit-only', role: 'button', element: 'summary', target: ['summary'] },
+      ] }),
+      record('b', 'scanned', 't2', { redundant_roles: null, redundant_roles_error: 'Script Timeout' }),
+      record('c', 'scanned', 't3', { redundant_roles: [] }),
+    ],
+  });
+  assert.equal(coverage.pages[0].redundant_roles.length, 4);
+  assert.equal(coverage.pages[1].redundant_roles_error, 'Script Timeout');
+  assert.deepEqual(coverage.pages[2].redundant_roles, []);
+  const { redundant_roles, role_context_overrides, role_context_unchecked, role_axe_implicit_only, role_check_errors } = coverage.totals;
+  assert.deepEqual({ redundant_roles, role_context_overrides, role_context_unchecked, role_axe_implicit_only, role_check_errors },
+    { redundant_roles: 2, role_context_overrides: 1, role_context_unchecked: 0, role_axe_implicit_only: 1, role_check_errors: 1 });
+  // Role findings never become baseline keys.
+  assert.deepEqual(baselineFromCoverage(coverage, { drupalCommit: null, recordedAt: 'now' }).pages.a.accepted, []);
 });
 
 // ---------------------------------------------------------------- site state

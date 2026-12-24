@@ -15,7 +15,11 @@
  *   and `evidence.mjs compare` can classify them across runs;
  * - fails on violations that are not in baselines/axe/crawl-<profile>.json.
  *   The baseline never hides a finding: every violation stays in the raw
- *   results, the manifest and crawl-coverage.json.
+ *   results, the manifest and crawl-coverage.json;
+ * - runs a second axe pass for roles that repeat the element's implicit role
+ *   (lib/crawl.mjs REDUNDANT_ROLE_CHECK). These are recorded in the scenario
+ *   and crawl-coverage.json only: they never fail the test and are not
+ *   manifest findings or baseline keys.
  *
  * Profiles (one per run, docs/testing/PLAYWRIGHT.md):
  * - installed (default): the site's themes as they are. Nothing is changed.
@@ -33,13 +37,15 @@
  */
 import { test as base, expect, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import type { AxeResults } from 'axe-core';
 import * as fs from 'fs';
 import * as path from 'path';
 import { adminPages, anonymousPages, type PageEntry } from '../../lib/pages';
 import { THEME_CONFIGS } from '../../lib/theme-configs';
 import { compareWithBaseline, violationKeys } from '../../lib/axe-baseline.mjs';
 import {
-  CRAWL_TAGS, baselineFileName, baselineFor, crawlScenarioId, expectedStatusFor, resolveProfile, skipReason, statusProblem, testProfile,
+  CRAWL_TAGS, REDUNDANT_ROLE_CHECK, REDUNDANT_ROLE_RULE, baselineFileName, baselineFor, classifyRoleNodes, contextSelectors,
+  crawlScenarioId, expectedStatusFor, resolveProfile, skipReason, statusProblem, strictOnlyRoleNodes, testProfile,
 } from '../../lib/crawl.mjs';
 import { site } from '../../lib/crawl-finalize';
 import { describeRestore } from '../../lib/crawl-site.mjs';
@@ -61,7 +67,18 @@ type CrawlRecord = {
   status: 'scanned' | 'skipped' | 'not-scanned'; reason: string | null; http_status: number | null;
   violation_keys: string[]; incomplete: number;
   baseline: { file: string; problems: string[]; warnings: string[]; added: string[]; resolved: string[] } | null;
+  redundant_roles: ReturnType<typeof classifyRoleNodes> | null; redundant_roles_error: string | null;
 };
+
+/**
+ * axe-core source for the redundant-role pass: the copy @axe-core/playwright
+ * loads itself (so both passes use one version), configured with
+ * REDUNDANT_ROLE_CHECK. AxeBuilder evaluates it in every frame it scans.
+ */
+const STRICT_AXE_SOURCE = (() => {
+  const axePath = require.resolve('axe-core', { paths: [path.dirname(require.resolve('@axe-core/playwright'))] });
+  return `${require(axePath).source};axe.configure(${JSON.stringify({ checks: [REDUNDANT_ROLE_CHECK] })});`;
+})();
 
 // Set once per worker.
 let themes: Themes | null = null;
@@ -163,6 +180,22 @@ function firstLine(error: unknown): string {
   return (error instanceof Error ? error.message : String(error)).split('\n')[0];
 }
 
+/**
+ * Runs aria-allowed-role again with implicit roles reported, keeps what the
+ * main scan did not report, and checks in the page whether each header or
+ * footer found is inside a sectioning element (where it is not a landmark).
+ */
+async function redundantRoles(page: Page, results: AxeResults): Promise<ReturnType<typeof classifyRoleNodes>> {
+  const strict = await new AxeBuilder({ page, axeSource: STRICT_AXE_SOURCE }).withRules(REDUNDANT_ROLE_RULE).analyze();
+  const nodes = strictOnlyRoleNodes(results, strict);
+  const scoped = await page.evaluate((selectors) => Object.fromEntries(selectors.map((selector) => {
+    const element = document.querySelector(selector);
+    const scope = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+    return [selector, element ? Boolean(element.parentElement?.closest(scope)) : null];
+  })), contextSelectors(nodes));
+  return classifyRoleNodes(nodes, scoped);
+}
+
 /** Scans one page and records it. Returns a skip reason, or null when the page was attempted. */
 async function crawlPage(page: Page, testInfo: TestInfo, entry: PageEntry): Promise<string | null> {
   const scenarioId = crawlScenarioId(PROFILE.id, entry.id);
@@ -175,6 +208,7 @@ async function crawlPage(page: Page, testInfo: TestInfo, entry: PageEntry): Prom
     page_id: entry.id, path: entry.path, requires_auth: entry.requiresAuth, profile: PROFILE.id, themes,
     color_scheme: PROFILE.colorScheme, tags: CRAWL_TAGS, axe_core: null,
     status: 'not-scanned', reason: null, http_status: null, violation_keys: [], incomplete: 0, baseline: null,
+    redundant_roles: null, redundant_roles_error: null,
   };
   const skip = setupError ? null : skipReason(entry, { themeConfig: PROFILE.themeConfig, hasCredentials: Boolean(USER && PASS) });
   // Problems with the site or the test account, not with the page.
@@ -220,6 +254,14 @@ async function crawlPage(page: Page, testInfo: TestInfo, entry: PageEntry): Prom
     crawl.axe_core = results.testEngine.version;
     crawl.violation_keys = violationKeys(results.violations);
     crawl.incomplete = results.incomplete.reduce((sum, rule) => sum + rule.nodes.length, 0);
+    // Informational: a failure here is recorded, and the page keeps its result.
+    try {
+      crawl.redundant_roles = await recorder.step('Check for redundant roles', () => redundantRoles(page, results));
+    }
+    catch (error) {
+      crawl.redundant_roles_error = firstLine(error);
+      testInfo.annotations.push({ type: 'redundant-roles', description: `Check failed: ${crawl.redundant_roles_error}` });
+    }
     const known = baselineFor(fs.existsSync(BASELINE_FILE) ? JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8')) : null, entry.id, {
       themes: themes!, colorScheme: PROFILE.colorScheme, tags: CRAWL_TAGS, axeVersion: crawl.axe_core,
     });
@@ -233,7 +275,8 @@ async function crawlPage(page: Page, testInfo: TestInfo, entry: PageEntry): Prom
       testInfo.annotations.push({ type: 'baseline-resolved', description: `No longer found, remove from ${path.basename(BASELINE_FILE)}: ${resolved.join('; ')}` });
     }
     console.log(`crawl ${scenarioId}: ${crawl.violation_keys.length} violation(s), ${added.length} new, ` +
-      `${resolved.length} resolved, ${crawl.incomplete} need review`);
+      `${resolved.length} resolved, ${crawl.incomplete} need review, ` +
+      `${crawl.redundant_roles ? `${crawl.redundant_roles.length} role finding(s)` : 'role check failed'}`);
     expect(added, `axe violations not in ${path.basename(BASELINE_FILE)}${known.problems.length ? ` (${known.problems.join(' ')})` : ''}`).toEqual([]);
     return null;
   }
