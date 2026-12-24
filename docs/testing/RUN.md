@@ -229,26 +229,61 @@ and to Playwright in its environment, and does not print it.
 - **No tracing module.** Upstream has no `observatory_trace` module, so
   the evidence run records `server_tracing: disabled`.
 
-## Removing an installation
+## Pruning old installations
 
-Removal is not automatic. Run these from the repository root, replacing
-`<commit>` with the full SHA and `<project>` with `obs-drupal-core-` plus
-its first 12 characters:
+Each pinned commit gets its own installation and DDEV project, so they pile
+up: on 2026-12-23 one took about 1.9 GB of web server image and 950 MB of
+database image, plus its database volume and folder. `prune` removes all
+but the most recently used:
 
 ```bash
-ddev delete --omit-snapshot --yes <project>
+node scripts/drupal-test.mjs prune
 ```
 
 ```bash
-git --git-dir=workspaces/sources/drupal-core worktree remove --force workspaces/installations/drupal-core/<commit>
+node scripts/drupal-test.mjs prune --yes
 ```
 
-The first command removes the project's containers and database volume,
-and unregisters it. Name the project explicitly: that cannot reach the root
-site. The second command deletes the installation folder and its Git
-registration. Run records under `workspaces/runs/` are kept until you
-delete them. To remove the pinned checkout as well, see "Not covered yet"
-in [SOURCES.md](SOURCES.md).
+The first lists what it would keep and remove and changes nothing. The
+second removes. `--keep <n>` changes how many stay (default 7, the owner's
+choice of 2026-12-22). "Most recently used" is the latest run record naming
+the installation, or when its state file last changed if no record does.
+
+An installation is removed only when all of these hold: its folder is
+`workspaces/installations/<source>/<commit>/` itself, not a symbolic link;
+it is a Git worktree of `workspaces/sources/<source>` at that commit; and
+its `.ddev/config.yaml` names the project `obs-<source>-<sha12>`. For each
+one, in order:
+
+1. `ddev delete --omit-snapshot --yes <project>`, by name, so the root site
+   cannot be reached. It removes the containers, the database volume and the
+   registration. If DDEV has that name registered at another folder (a
+   worktree with its own copy of the same commit), nothing is done.
+2. `docker volume rm` of any `<project>-mariadb` or
+   `<project>_project_mutagen` volume left over, and `docker rmi` of any
+   `ddev/ddev-*:v<version>-<project>-built` image. With DDEV 1.25.5,
+   `ddev delete` already removed both volumes and both images (checked on
+   2026-12-23), so this step only catches what an older or interrupted
+   delete leaves.
+3. `git --git-dir workspaces/sources/<source> worktree remove --force` of
+   the folder.
+
+The first failure stops that installation's removal, so a folder is never
+deleted while its database may remain, and the command exits 4 (3 when
+`ddev`, `docker` or `git` is missing). If `ddev list` gives output it cannot
+read, nothing is removed. With `--yes`, `prune` holds the run lock, so it
+cannot remove a site a run is using and refuses to start while a run is in
+progress. A list takes no lock.
+
+Never touched: the root `drupal-core` project, other DDEV projects, run
+records and evidence. `obs-<source>-` projects registered outside this
+checkout's `workspaces/installations/` (in another worktree, say) are listed
+as "Not touched", for you to remove by hand when no longer needed. Folders
+that fail the checks above are listed with the reason.
+
+To remove one installation by hand, run the commands in steps 1 and 3 with
+the project and folder named. To remove the pinned checkout as well, see
+"Not covered yet" in [SOURCES.md](SOURCES.md).
 
 ## Not covered yet
 

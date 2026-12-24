@@ -17,6 +17,7 @@ import {
   sourceUpdates,
 } from './lib/sources.mjs';
 import { formatRunSummary, runObservatory } from './lib/run.mjs';
+import { DEFAULT_KEEP, formatPrune, pruneInstallations } from './lib/retention.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -29,6 +30,8 @@ Commands:
                            (list, fetch, checkout, status, updates).
   run [--latest]           Pin upstream, build a disposable DDEV site of
                            that commit and run the smoke suite against it.
+  prune [--keep <n>]       List, or with --yes remove, run installations
+                           beyond the most recently used.
 
 Options:
   -h, --help               Show help for the tool or a command.
@@ -76,6 +79,24 @@ Subcommands:
       checkout) and the last fetched tip.
 
 <source> defaults to defaults.source in config/sources.yml.
+`;
+
+const PRUNE_USAGE = `Usage: node scripts/drupal-test.mjs prune [<source>] [--keep <n>] [--yes] [--json]
+
+Lists the installations \`run\` made under workspaces/installations/<source>/
+and which would be removed: all but the <n> most recently used (default
+${DEFAULT_KEEP}). With --yes it removes them: \`ddev delete\` of each project by name
+(containers, database volume, registration), volumes and built images left
+with that project's exact name, then the folder and its Git worktree entry.
+Only real folders that are worktrees of the source store at their commit,
+with the matching obs-<source>-<sha12> DDEV project, are touched. The root
+DDEV project and obs- projects elsewhere are never touched; the latter are
+listed. Run records and evidence are kept. With --yes it holds the run lock.
+See docs/testing/RUN.md.
+
+  --keep <n>   How many installations to keep, at least 1 (default ${DEFAULT_KEEP}).
+  --yes        Remove them. Without it, nothing is changed.
+  --json       Print the result as JSON.
 `;
 
 const RUN_USAGE = `Usage: node scripts/drupal-test.mjs run [<source>] [--latest | --ref <commit>]
@@ -317,6 +338,23 @@ async function run(args) {
   return record.exit_code;
 }
 
+function prune(args) {
+  if (args.includes('-h') || args.includes('--help')) {
+    process.stdout.write(PRUNE_USAGE);
+    return EXIT.OK;
+  }
+  const { options, source } = parseArgs(args, { flags: ['--json', '--yes'], values: ['--keep'] });
+  const keep = options.keep === undefined ? DEFAULT_KEEP : (/^\d+$/.test(options.keep) ? Number(options.keep) : NaN);
+  const config = loadConfig(ROOT);
+  const id = source ?? config.defaults?.source;
+  if (config.sources[id]?.type !== 'git') {
+    throw new SourceError(`unknown or non-git source "${id}"; see \`sources list\``, EXIT.CONFIG);
+  }
+  const result = pruneInstallations({ root: ROOT, config, sourceId: id, keep, yes: Boolean(options.yes) });
+  process.stdout.write((options.json ? JSON.stringify(result, null, 2) : formatPrune(result)) + '\n');
+  return result.exit_code;
+}
+
 const [command, ...args] = process.argv.slice(2);
 try {
   if (command === '-h' || command === '--help' || command === 'help') {
@@ -331,6 +369,9 @@ try {
   }
   else if (command === 'run') {
     process.exitCode = await run(args);
+  }
+  else if (command === 'prune') {
+    process.exitCode = prune(args);
   }
   else {
     process.stderr.write(`${command ? `Unknown command: ${command}\n\n` : ''}${USAGE}`);
