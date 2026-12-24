@@ -1,0 +1,11 @@
+Chromium 149.0.7827.55
+SAME  breadcrumb  nodes=7  landmarks: navigation|Text
+SAME  install-page  nodes=8  landmarks: banner|, complementary|, main|, complementary|, contentinfo|
+SAME  maintenance-page  nodes=8  landmarks: banner|, complementary|, main|, contentinfo|
+SAME  maintenance-page--front  nodes=8  landmarks: banner|, complementary|, main|, contentinfo|
+SAME  page  nodes=17  landmarks: banner|, navigation|Text, banner|, main|
+SAME  page--layout-builder  nodes=2  landmarks: main|
+SAME  pager  nodes=21  landmarks: navigation|Text
+SAME  toolbar  nodes=6  landmarks: navigation|, navigation|x, navigation|
+SAME  views-mini-pager  nodes=12  landmarks: navigation|Text
+exit=0

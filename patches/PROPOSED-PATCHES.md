@@ -100,6 +100,18 @@ All patches have been created and are ready for testing. They address accessibil
 - **Scope:** `/admin/modules` page only
 - **Fix:** Add aria-label to module details summary elements
 
+### Markup conformance (no user-facing change)
+
+#### DEFAULT-ADMIN-ROLES: Redundant landmark roles in Default Admin
+- **Standard:** W3C ARIA in HTML, section 4 (setting an implicit role is NOT RECOMMENDED). Not a WCAG failure.
+- **Status:** Candidate patch against upstream `main` `c1024f1b532c`, not submitted. Issue draft in `docs/testing/DRUPAL-CORE-DRAFTS.md`.
+- **File:** `default-admin-redundant-landmark-roles.patch`. Notes: `default-admin-redundant-landmark-roles.md`
+- **Impact:** None on the accessibility tree (Chromium 149 tree identical before and after). Cleaner markup, and Default Admin matches the rest of core after #2655794.
+- **Scope:** 21 role attributes in 9 Default Admin templates, plus the `header[role="banner"]` selector in the maintenance page CSS and `mobile.install.js`
+- **Fix:** Remove `role` from `nav`, `main`, `aside`, `header` and `footer`; select `header` instead of `header[role="banner"]`
+- **Tests:** No core test asserts these attributes.
+- **Not detected by axe defaults:** `aria-allowed-role` uses `allowImplicit: true`. See the notes file for detection options.
+
 ## Issues Requiring Further Investigation
 
 ### DRUPAL-A11Y-010 — Heading order (admin module details)
