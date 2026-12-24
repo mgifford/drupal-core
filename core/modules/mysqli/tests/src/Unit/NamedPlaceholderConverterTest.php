@@ -25,8 +25,18 @@ class NamedPlaceholderConverterTest extends UnitTestCase {
    * @see ::getConvertedParameters
    */
   #[DataProvider('statementsWithParametersProvider')]
-  public function testParse(string $sql, array $parameters, string $expectedSql, array $expectedParameters): void {
-    $converter = new NamedPlaceholderConverter();
+  public function testParse(
+    string $sql,
+    array $parameters,
+    string $expectedSql,
+    array $expectedParameters,
+    bool $noBackslashEscapes = FALSE,
+    ?string $expectedExceptionMessage = NULL,
+  ): void {
+    if ($expectedExceptionMessage) {
+      $this->expectExceptionMessageIs($expectedExceptionMessage);
+    }
+    $converter = new NamedPlaceholderConverter($noBackslashEscapes);
     $converter->parse($sql, $parameters);
     $this->assertSame($expectedSql, $converter->getConvertedSQL());
     $this->assertSame($expectedParameters, $converter->getConvertedParameters());
@@ -317,7 +327,7 @@ SQL,
       ['qux', 'git'],
     ];
 
-    yield '? placeholders inside comments' => [
+    yield 'Positional placeholders inside comments' => [
       <<<'SQL'
 /*
  * test placeholder ?
@@ -365,6 +375,113 @@ SELECT dummy as "dummy?"
    AND dummy = ?
 SQL,
       ['baz'],
+    ];
+
+    yield 'Double minus stops being a comment at the end of the line' => [
+      <<<'SQL'
+SELECT * FROM foo
+ WHERE bar = 1--2
+   AND baz = :a_param
+SQL,
+      [':a_param' => 'qux'],
+      <<<'SQL'
+SELECT * FROM foo
+ WHERE bar = 1--2
+   AND baz = ?
+SQL,
+      ['qux'],
+    ];
+
+    yield 'Placeholder after a double minus on the same line' => [
+      'SELECT * FROM foo WHERE bar = 1--2 AND baz = :a_param',
+      [':a_param' => 'qux'],
+      'SELECT * FROM foo WHERE bar = 1--2 AND baz = ?',
+      ['qux'],
+    ];
+
+    yield 'Comment with nothing between the dashes and the newline' => [
+      <<<'SQL'
+SELECT * FROM foo WHERE bar = 1 --
+   AND baz = :a_param
+SQL,
+      [':a_param' => 'qux'],
+      <<<'SQL'
+SELECT * FROM foo WHERE bar = 1 --
+   AND baz = ?
+SQL,
+      ['qux'],
+    ];
+
+    yield 'Statement ending with the dashes of a comment' => [
+      'SELECT * FROM foo WHERE bar = :a_param --',
+      [':a_param' => 'qux'],
+      'SELECT * FROM foo WHERE bar = ? --',
+      ['qux'],
+    ];
+
+    yield 'Double minus inside quoted strings' => [
+      <<<'SQL'
+SELECT * FROM foo
+ WHERE bar = 'a -- :not_a_param1' AND baz = :a_param1
+   AND bar = "b -- :not_a_param2" AND baz = :a_param2
+   AND bar = 'c--d' AND baz = :a_param3
+   AND bar = '--' AND baz = :a_param4
+   AND `e -- f` = :a_param5
+SQL,
+      [':a_param1' => 'qux', ':a_param2' => 'git', ':a_param3' => 'foo', ':a_param4' => 'bar', ':a_param5' => 'baz'],
+      <<<'SQL'
+SELECT * FROM foo
+ WHERE bar = 'a -- :not_a_param1' AND baz = ?
+   AND bar = "b -- :not_a_param2" AND baz = ?
+   AND bar = 'c--d' AND baz = ?
+   AND bar = '--' AND baz = ?
+   AND `e -- f` = ?
+SQL,
+      ['qux', 'git', 'foo', 'bar', 'baz'],
+    ];
+
+    yield 'Backtick escaped by doubling inside backtick quoted identifier' => [
+      "SELECT `it``s :not_a_param ?`, :a_param",
+      [':a_param' => 'qux'],
+      "SELECT `it``s :not_a_param ?`, ?",
+      ['qux'],
+    ];
+
+    yield 'Backslash at the end of a backtick quoted identifier' => [
+      'SELECT `a\`, :a_param FROM `t`',
+      [':a_param' => 'qux'],
+      'SELECT `a\`, ? FROM `t`',
+      ['qux'],
+    ];
+
+    yield 'Single quote escaped by backslash inside single quoted literal' => [
+      "SELECT 'it\'s :not_a_param ?', :a_param",
+      [':a_param' => 'qux'],
+      "SELECT 'it\'s :not_a_param ?', ?",
+      ['qux'],
+    ];
+
+    yield 'Double quote escaped by backslash inside double quoted literal that includes a string part equal to a named parameter' => [
+      'SELECT "a\", :a_param, ", b, :a_param',
+      [':a_param' => 'qux'],
+      'SELECT "a\", :a_param, ", b, ?',
+      ['qux'],
+    ];
+
+    yield 'Double quote escaped by backslash inside double quoted literal' => [
+      'SELECT "say \" :not_a_param ?", :a_param',
+      [':a_param' => 'qux'],
+      'SELECT "say \" :not_a_param ?", ?',
+      ['qux'],
+    ];
+
+    yield 'Double quote escaped by backslash with SQL mode NO_BACKSLASH_ESCAPES set' => [
+      'SELECT "say \" :not_a_param ?", :a_param',
+      [':a_param' => 'qux'],
+      'SELECT "say \" :not_a_param ?", ?',
+      ['qux'],
+      'noBackslashEscapes' => TRUE,
+      'expectedExceptionMessage' => 'Missing Named Parameter not_a_param',
     ];
 
     yield 'Escaped question' => [

@@ -110,13 +110,11 @@ delayable
 deletedline
 delsp
 demi
-denormalizable
 denormalizer
 denormalizers
 derivedfrom
 desaturate
 desaturated
-desaturates
 desaturating
 destructable
 deviantart
@@ -217,6 +215,7 @@ kinberg
 kolkata
 lamoids
 libc
+libgd
 lified
 linkability
 linkback
@@ -369,11 +368,13 @@ singlebyte
 slatkin
 smacss
 smalldatetime
-smartdate
 smtps
 squaresmall
 squiz
 ssess
+sslkey
+sslmode
+sslrootcert
 starterkit
 statuscode
 stddev
@@ -421,7 +422,6 @@ tabledrag
 tableheader
 tableinfo
 tableresponsive
-tablesaw
 tableselect
 tablesort
 tablesorts

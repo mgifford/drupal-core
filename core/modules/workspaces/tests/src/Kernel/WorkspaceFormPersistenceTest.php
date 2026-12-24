@@ -10,6 +10,7 @@ use Drupal\Core\Form\FormBuilderInterface;
 use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Tests\user\Traits\UserCreationTrait;
+use Drupal\TestTools\Attribute\ShareEnvironment;
 use Drupal\workspaces\Entity\Workspace;
 use Drupal\workspaces_test\Form\ActiveWorkspaceTestForm;
 use PHPUnit\Framework\Attributes\Group;
@@ -21,6 +22,7 @@ use Symfony\Component\HttpFoundation\Request;
  */
 #[Group('workspaces')]
 #[RunTestsInSeparateProcesses]
+#[ShareEnvironment(FALSE)]
 class WorkspaceFormPersistenceTest extends KernelTestBase {
 
   use UserCreationTrait;
@@ -89,11 +91,11 @@ class WorkspaceFormPersistenceTest extends KernelTestBase {
 
     // Submit the second form and check the workspace in which it was submitted.
     $this->formBuilder->submitForm($form_arg, $form_state_2);
-    $this->assertSame('cheese', $this->keyValue->get('ws_test')->get('form_test_active_workspace'));
+    $this->assertSame('cheese', $this->container->get('keyvalue')->get('ws_test')->get('form_test_active_workspace'));
 
     // Submit the first form and check the workspace in which it was submitted.
     $this->formBuilder->submitForm($form_arg, $form_state_1);
-    $this->assertSame('ham', $this->keyValue->get('ws_test')->get('form_test_active_workspace'));
+    $this->assertSame('ham', $this->container->get('keyvalue')->get('ws_test')->get('form_test_active_workspace'));
 
     // Reset the workspace manager service to simulate a new request and check
     // that the second workspace is still active.
@@ -110,14 +112,15 @@ class WorkspaceFormPersistenceTest extends KernelTestBase {
         MainContentViewSubscriber::WRAPPER_FORMAT => 'drupal_ajax',
       ] + $form_1['test']['#attached']['drupalSettings']['ajax'][$form_1['test']['#id']]['submit'],
     );
-    \Drupal::service('http_kernel')->handle($request);
+    \Drupal::requestStack()->push($request);
+    \Drupal::service('http_kernel.basic')->handle($request);
 
     $form_state_1->setTriggeringElement($form_1['test']);
     \Drupal::service('form_ajax_response_builder')->buildResponse($request, $form_1, $form_state_1, []);
 
     // Check that the AJAX callback is executed in the initial workspace of its
     // parent form.
-    $this->assertSame('ham', $this->keyValue->get('ws_test')->get('ajax_test_active_workspace'));
+    $this->assertSame('ham', $this->container->get('keyvalue')->get('ws_test')->get('ajax_test_active_workspace'));
 
     // Reset the workspace manager service again and check that the AJAX request
     // didn't change the persisted workspace.

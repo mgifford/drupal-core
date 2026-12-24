@@ -8,6 +8,7 @@ use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\package_manager\PathExcluder\SiteConfigurationExcluder;
 use Drupal\package_manager\PathLocator;
 use Drupal\Tests\package_manager\Kernel\PackageManagerKernelTestBase;
+use Drupal\TestTools\Attribute\ShareEnvironment;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -21,6 +22,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[Group('#slow')]
 #[CoversClass(SiteConfigurationExcluder::class)]
 #[RunTestsInSeparateProcesses]
+#[ShareEnvironment(FALSE)]
 class SiteConfigurationExcluderTest extends PackageManagerKernelTestBase {
 
   /**
@@ -49,6 +51,8 @@ class SiteConfigurationExcluderTest extends PackageManagerKernelTestBase {
 
     // Update the event subscribers' dependencies.
     $site_configuration_excluder = $this->container->get(SiteConfigurationExcluder::class);
+    // In this test we want to use a non-default site path, so we need to override it.
+    // @phpstan-ignore property.protected
     $site_configuration_excluder->sitePath = $site_path;
 
     $stage = $this->createStage();

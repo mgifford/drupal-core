@@ -12,6 +12,7 @@ use Drupal\Core\Entity\ContentEntityType;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\TestTools\Attribute\ShareEnvironment;
 use Drupal\views\EntityViewsData;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[CoversClass(EntityViewsData::class)]
 #[Group('views')]
 #[RunTestsInSeparateProcesses]
+#[ShareEnvironment]
 class EntityViewsDataTest extends KernelTestBase {
 
   /**
@@ -436,6 +438,28 @@ class EntityViewsDataTest extends KernelTestBase {
     $this->commonBaseFields['name']->setRequired(TRUE);
     $data = $this->entityTypeManager->getHandler('entity_test', 'views_data')->getViewsData();
     $this->assertArrayNotHasKey('allow empty', $data['entity_test']['name']['filter']);
+  }
+
+  /**
+   * Tests decimal and float fields on the base table.
+   */
+  public function testBaseTableDecimalFields(): void {
+    $this->commonBaseFields['decimal'] = BaseFieldDefinition::create('decimal')
+      ->setLabel('Decimal');
+    $this->commonBaseFields['float'] = BaseFieldDefinition::create('float')
+      ->setLabel('Float');
+    $this->setUpEntityType($this->baseEntityType, $this->commonBaseFields);
+
+    $data = $this->entityTypeManager->getHandler('entity_test', 'views_data')->getViewsData();
+
+    foreach (['decimal', 'float'] as $field_name) {
+      $this->assertNumericField($data['entity_test'][$field_name]);
+      // Decimal values are flagged so that the numeric field handler, used
+      // when aggregation is enabled, offers precision and decimal point
+      // settings.
+      $this->assertTrue($data['entity_test'][$field_name]['field']['float']);
+    }
+    $this->assertArrayNotHasKey('float', $data['entity_test']['id']['field']);
   }
 
   /**

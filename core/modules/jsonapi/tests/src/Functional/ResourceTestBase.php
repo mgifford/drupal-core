@@ -225,10 +225,25 @@ abstract class ResourceTestBase extends BrowserTestBase {
   protected $serializer;
 
   /**
+   * Whether config entities of which only the label is viewable are listed.
+   *
+   * Set by ::getExpectedCollectionResponse() for
+   * ::getExpectedCollectionCacheability().
+   *
+   * @var bool
+   */
+  protected static bool $labelOnlyConfigEntitiesListed = TRUE;
+
+  /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
     parent::setUp();
+
+    // Enable JSON:API debug output so that responses list resources omitted
+    // for access reasons in 'meta.omitted', which these tests assert on.
+    $this->setContainerParameter('jsonapi.debug', TRUE);
+    $this->rebuildContainer();
 
     $this->serializer = $this->container->get('jsonapi.serializer');
 
@@ -573,7 +588,9 @@ abstract class ResourceTestBase extends BrowserTestBase {
   protected static function getExpectedCollectionCacheability(AccountInterface $account, array $collection, ?array $sparse_fieldset = NULL, $filtered = FALSE) {
     $cacheability = array_reduce($collection, function (CacheableMetadata $cacheability, EntityInterface $entity) use ($sparse_fieldset, $account): CacheableMetadata {
       $access_result = static::entityAccess($entity, 'view', $account);
-      if (!$access_result->isAllowed()) {
+      // @see ::getExpectedCollectionResponse()
+      $label_only_listed = !$entity instanceof ConfigEntityInterface || static::$labelOnlyConfigEntitiesListed;
+      if (!$access_result->isAllowed() && $label_only_listed) {
         $access_result = static::entityAccess($entity, 'view label', $account)->addCacheableDependency($access_result);
       }
       $cacheability->addCacheableDependency($access_result);
@@ -811,6 +828,29 @@ abstract class ResourceTestBase extends BrowserTestBase {
     foreach ($expected_document as $member_name => $expected_member) {
       $actual_member = $actual_document[$member_name];
       $this->assertEqualsCanonicalizing($expected_member, $actual_member, "The '$member_name' member was not as expected.");
+    }
+  }
+
+  /**
+   * Gets the expected error message for a request body that cannot be decoded.
+   *
+   * The wording of the decoder's error message is provided by PHP and can
+   * differ between PHP versions, so it is derived from the runtime here rather
+   * than being hard-coded.
+   *
+   * @param string $body
+   *   The request body that cannot be decoded.
+   *
+   * @return string
+   *   The expected error message.
+   */
+  protected function getExpectedNotParseableRequestBodyErrorMessage(string $body): string {
+    try {
+      json_decode($body, flags: JSON_THROW_ON_ERROR);
+      $this->fail('The request body was expected to be undecodable.');
+    }
+    catch (\JsonException $e) {
+      return $e->getMessage();
     }
   }
 
@@ -1305,16 +1345,55 @@ abstract class ResourceTestBase extends BrowserTestBase {
    * @see \GuzzleHttp\ClientInterface::request()
    */
   protected function getExpectedCollectionResponse(array $collection, $self_link, array $request_options, ?array $included_paths = NULL, $filtered = FALSE) {
-    $resource_identifiers = array_map([static::class, 'toResourceIdentifier'], $collection);
-    $individual_responses = static::toResourceResponses($this->getResponses(static::getResourceLinks($resource_identifiers), $request_options));
-    $merged_response = static::toCollectionResourceResponse($individual_responses, $self_link, TRUE);
+    // Inaccessible config entities are excluded from the query, so they are
+    // not listed in 'meta.omitted'. Label-only entities are also excluded when
+    // filtering or sorting on anything other than label or UUID. These tests
+    // always sort filtered collections by ID, so they are only listed with no
+    // filter or sort.
+    // Reload the entities, as access may have changed since they were loaded.
+    // @see \Drupal\jsonapi\Access\TemporaryQueryGuard::applyAccessControls()
+    parse_str((string) parse_url($self_link, PHP_URL_QUERY), $query);
+    static::$labelOnlyConfigEntitiesListed = !isset($query['filter']) && !isset($query['sort']);
+    $listed = $this->entity instanceof ConfigEntityInterface
+      ? array_filter(
+        $this->entityStorage->loadMultiple(array_map(fn (EntityInterface $entity) => $entity->id(), $collection)),
+        fn (EntityInterface $entity) => static::entityAccess($entity, 'view', $this->account)->isAllowed()
+          || (static::$labelOnlyConfigEntitiesListed && static::entityAccess($entity, 'view label', $this->account)->isAllowed())
+      )
+      : $collection;
+    if ($listed) {
+      $resource_identifiers = array_map([static::class, 'toResourceIdentifier'], $listed);
+      $individual_responses = static::toResourceResponses($this->getResponses(static::getResourceLinks($resource_identifiers), $request_options));
+      $merged_response = static::toCollectionResourceResponse($individual_responses, $self_link, TRUE);
+    }
+    else {
+      $merged_response = new CacheableResourceResponse([
+        'data' => [],
+        'jsonapi' => [
+          'meta' => [
+            'links' => [
+              'self' => ['href' => JsonApiSpec::SUPPORTED_SPECIFICATION_PERMALINK],
+            ],
+          ],
+          'version' => JsonApiSpec::SUPPORTED_SPECIFICATION_VERSION,
+        ],
+        'links' => [
+          'self' => ['href' => $self_link],
+        ],
+      ]);
+    }
 
     $merged_document = $merged_response->getResponseData();
     if (!isset($merged_document['data'])) {
       $merged_document['data'] = [];
     }
 
-    $cacheability = static::getExpectedCollectionCacheability($this->account, $collection, NULL, $filtered);
+    try {
+      $cacheability = static::getExpectedCollectionCacheability($this->account, $collection, NULL, $filtered);
+    }
+    finally {
+      static::$labelOnlyConfigEntitiesListed = TRUE;
+    }
     $cacheability->setCacheMaxAge($merged_response->getCacheableMetadata()->getCacheMaxAge());
 
     $collection_response = new CacheableResourceResponse($merged_document);
@@ -1506,7 +1585,7 @@ abstract class ResourceTestBase extends BrowserTestBase {
     /** @var \Drupal\Core\Access\AccessResultReasonInterface $update_access */
     $update_access = static::entityAccess($resource, 'update', $this->account)
       ->andIf(static::entityFieldAccess($resource, $relationship_field_name, 'edit', $this->account));
-    $url = Url::fromRoute(sprintf("jsonapi.{$resource_identifier['type']}.{$relationship_field_name}.relationship.patch"), [
+    $url = Url::fromRoute("jsonapi.{$resource_identifier['type']}.{$relationship_field_name}.relationship.patch", [
       'entity' => $resource->uuid(),
     ]);
 
@@ -2088,7 +2167,7 @@ abstract class ResourceTestBase extends BrowserTestBase {
 
     // DX: 400 when un-parseable request body.
     $response = $this->request('POST', $url, $request_options);
-    $this->assertResourceErrorResponse(400, 'Syntax error', $url, $response, FALSE);
+    $this->assertResourceErrorResponse(400, $this->getExpectedNotParseableRequestBodyErrorMessage($not_parseable_request_body), $url, $response, FALSE);
 
     $request_options[RequestOptions::BODY] = $parseable_invalid_request_body_missing_type;
 
@@ -2316,7 +2395,7 @@ abstract class ResourceTestBase extends BrowserTestBase {
 
     // DX: 400 when un-parseable request body.
     $response = $this->request('PATCH', $url, $request_options);
-    $this->assertResourceErrorResponse(400, 'Syntax error', $url, $response, FALSE);
+    $this->assertResourceErrorResponse(400, $this->getExpectedNotParseableRequestBodyErrorMessage($not_parseable_request_body), $url, $response, FALSE);
 
     // DX: 422 when invalid entity: multiple values sent for single-value field.
     if ($this->entity->getEntityType()->hasKey('label')) {

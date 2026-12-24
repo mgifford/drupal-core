@@ -10,6 +10,7 @@ use Drupal\Core\Theme\Icon\IconDefinitionInterface;
 use Drupal\Core\Theme\Icon\Plugin\IconPackManager;
 use Drupal\Core\Theme\Icon\Plugin\IconPackManagerInterface;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\TestTools\Attribute\ShareEnvironment;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[CoversClass(IconPackManager::class)]
 #[Group('icon')]
 #[RunTestsInSeparateProcesses]
+#[ShareEnvironment]
 class IconPackManagerKernelTest extends KernelTestBase {
 
   /**
@@ -298,6 +300,7 @@ class IconPackManagerKernelTest extends KernelTestBase {
       'label' => 'Foo',
       'provider' => 'icon_test',
       'extractor' => 'test',
+      'template' => '',
     ];
 
     $this->pluginManagerIconPack->processDefinition($definition, 'foo');
@@ -372,7 +375,6 @@ class IconPackManagerKernelTest extends KernelTestBase {
       'id' => 'foo',
       'provider' => 'icon_test',
     ];
-    $this->pluginManagerIconPack->setValidator();
     $this->expectException(IconPackConfigErrorException::class);
     $this->expectExceptionMessageIs('icon_test:foo Error in definition `foo`:[extractor] The property extractor is required, [template] The property template is required');
     $this->pluginManagerIconPack->processDefinition($definition, 'foo');

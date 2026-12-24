@@ -1520,19 +1520,29 @@ class SystemRequirementsHooks {
         }
       }
 
-      if (!\Drupal::moduleHandler()->moduleExists('text_with_summary')) {
+      if (!$module_extension_list->exists('text_with_summary')) {
         $config_storage = \Drupal::service('config.storage');
         foreach ($config_storage->listAll('field.storage.') as $config_name) {
           $config = $config_storage->read($config_name);
           if (($config['type'] ?? NULL) === 'text_with_summary') {
             $requirements['text_with_summary'] = [
               'title' => $this->t('Missing text_with_summary field type'),
-              'description' => $this->t("The text_with_summary field type has been moved to a contributed module. Install it before updating by running 'composer require drupal/text_with_summary' and then enable the text_with_summary module."),
+              'description' => $this->t("The text_with_summary field type has been moved to a contributed module. Add it with 'composer require drupal/text_with_summary' and reload this page. The module will be enabled during the database update."),
               'severity' => RequirementSeverity::Error,
             ];
             break;
           }
         }
+      }
+      // Add a warning if a site is updating from version prior to 11.5.0.
+      $update_registry = \Drupal::service('update.update_hook_registry');
+      $system_version = $update_registry->getInstalledVersion('system');
+      if ($system_version < 11501) {
+        $requirements['system_older_11_version'] = [
+          'title' => $this->t('Updating from an older release of Drupal 11'),
+          'description' => $this->t('Updating to Drupal 12 from a release older than Drupal 11.5.0 is not recommended. For the most reliable upgrade path, update Drupal core and contributed projects to their latest supported Drupal 11 versions before you update to Drupal 12.'),
+          'severity' => RequirementSeverity::Warning,
+        ];
       }
     }
 

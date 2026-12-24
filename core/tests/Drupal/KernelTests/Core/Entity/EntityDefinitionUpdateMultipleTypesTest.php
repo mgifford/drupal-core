@@ -18,6 +18,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\entity_test\FieldStorageDefinition;
 use Drupal\entity_test_update\Entity\EntityTestUpdate;
 use Drupal\Tests\system\Functional\Entity\Traits\EntityDefinitionTestTrait;
+use Drupal\TestTools\Attribute\ShareEnvironment;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -29,6 +30,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[Group('Entity')]
 #[Group('#slow')]
 #[RunTestsInSeparateProcesses]
+#[ShareEnvironment(FALSE)]
 class EntityDefinitionUpdateMultipleTypesTest extends EntityKernelTestBase {
 
   use EntityDefinitionTestTrait;
@@ -587,7 +589,7 @@ class EntityDefinitionUpdateMultipleTypesTest extends EntityKernelTestBase {
     $this->entityTypeManager->getStorage('entity_test_update')->create(['new_base_field' => $this->randomString()])->save();
 
     // Save an entity with the base field not populated.
-    /** @var \Drupal\entity_test\Entity\EntityTestUpdate $entity */
+    /** @var \Drupal\entity_test_update\Entity\EntityTestUpdate $entity */
     $entity = $this->entityTypeManager->getStorage('entity_test_update')->create();
     $entity->save();
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\KernelTests\Core\Image;
 
 use Drupal\system\Plugin\ImageToolkit\GDToolkit;
+use Drupal\TestTools\Attribute\ShareEnvironment;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
@@ -17,6 +18,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[Group('Image')]
 #[RequiresPhpExtension('gd')]
 #[RunTestsInSeparateProcesses]
+#[ShareEnvironment(FALSE)]
 class GdToolkitGifImageManipulationTest extends GdToolkitImageManipulationTestBase {
 
   /**
@@ -31,7 +33,10 @@ class GdToolkitGifImageManipulationTest extends GdToolkitImageManipulationTestBa
     $ret = parent::providerOperationTestCases();
 
     if (array_key_exists('rotate_transparent_5', $ret)) {
-      $ret['rotate_transparent_5'][3]['corners'][0] = [255, 93, 0, 46];
+      // On PHP 8.6+ the enlarged rotation canvas puts the corner sample on
+      // the transparent background, black in the GIF palette.
+      // @todo Remove the PHP_VERSION_ID check when PHP 8.6 is minimum.
+      $ret['rotate_transparent_5'][3]['corners'][0] = PHP_VERSION_ID >= 80600 ? [0, 0, 0, 127] : [255, 93, 0, 46];
     }
 
     return $ret;

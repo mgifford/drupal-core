@@ -27,6 +27,7 @@ use Drupal\taxonomy\Entity\Vocabulary;
 use Drupal\Tests\image\Kernel\ImageFieldCreationTrait;
 use Drupal\Tests\jsonapi\Kernel\JsonapiKernelTestBase;
 use Drupal\Tests\jsonapi\Traits\JsonApiJsonSchemaTestTrait;
+use Drupal\TestTools\Attribute\ShareEnvironment;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
 use Drupal\user\RoleInterface;
@@ -45,6 +46,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[CoversClass(JsonApiDocumentTopLevelNormalizer::class)]
 #[Group('jsonapi')]
 #[RunTestsInSeparateProcesses]
+#[ShareEnvironment(FALSE)]
 class JsonApiTopLevelResourceNormalizerTest extends JsonapiKernelTestBase {
 
   use ImageFieldCreationTrait;
@@ -495,7 +497,7 @@ class JsonApiTopLevelResourceNormalizerTest extends JsonapiKernelTestBase {
 
     /** @var \Drupal\jsonapi\Normalizer\Value\CacheableNormalization $jsonapi_doc_object */
     $jsonapi_doc_object = $this
-      ->getNormalizer()
+      ->getNormalizer(TRUE)
       ->normalize(
         new JsonApiDocumentTopLevel(new ResourceObjectData([$resource_object, $resource_object_user], 2), $includes, new LinkCollection([])),
         'api_json',
@@ -828,8 +830,10 @@ class JsonApiTopLevelResourceNormalizerTest extends JsonapiKernelTestBase {
   /**
    * Helper to load the normalizer.
    */
-  protected function getNormalizer(): JsonApiDocumentTopLevelNormalizer {
-    $normalizer_service = $this->container->get('jsonapi_test_normalizers_kernel.jsonapi_document_toplevel');
+  protected function getNormalizer(bool $debug = FALSE): JsonApiDocumentTopLevelNormalizer {
+    $normalizer_service = $debug
+      ? new JsonApiDocumentTopLevelNormalizer($this->container->get('entity_type.manager'), $this->resourceTypeRepository, TRUE)
+      : $this->container->get('jsonapi_test_normalizers_kernel.jsonapi_document_toplevel');
     // Simulate what happens when this normalizer service is used via the
     // serializer service, as it is meant to be used.
     $normalizer_service->setSerializer($this->container->get('jsonapi.serializer'));

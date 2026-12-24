@@ -39,8 +39,14 @@ trait AssertContentTrait {
 
   /**
    * Gets the current raw content.
+   *
+   * @throws \LogicException
+   *   When the raw content has not been initialized.
    */
   protected function getRawContent(): string {
+    if (!isset($this->content)) {
+      throw new \LogicException('The content property has not been initialized. Ensure that a request has been performed before making content assertions.');
+    }
     return $this->content;
   }
 
@@ -93,8 +99,14 @@ trait AssertContentTrait {
    * Gets the value of drupalSettings for the currently-loaded page.
    *
    * Variable drupalSettings refers to the drupalSettings JavaScript variable.
+   *
+   * @throws \LogicException
+   *   When the Drupal settings have not been initialized.
    */
   protected function getDrupalSettings(): array {
+    if (!isset($this->drupalSettings)) {
+      throw new \LogicException('The Drupal settings have not been initialized. Ensure that a request has been performed before accessing Drupal settings.');
+    }
     return $this->drupalSettings;
   }
 
@@ -261,7 +273,7 @@ trait AssertContentTrait {
    * @param \SimpleXMLElement $element
    *   The element for which to get the options.
    *
-   * @return \SimpleXmlElement[]
+   * @return \SimpleXMLElement[]
    *   Option elements in select.
    */
   protected function getAllOptions(\SimpleXMLElement $element): array {
@@ -600,7 +612,7 @@ trait AssertContentTrait {
   /**
    * Asserts that a field exists in the current page with a given Xpath result.
    *
-   * @param \SimpleXmlElement[] $fields
+   * @param \SimpleXMLElement[] $fields
    *   Xml elements.
    * @param string $value
    *   (optional) Value of the field to assert. You may pass in NULL (default)
