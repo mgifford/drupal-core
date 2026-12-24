@@ -20,6 +20,7 @@ import {
 import { formatRunSummary, runObservatory } from './lib/run.mjs';
 import { DEFAULT_KEEP, formatPrune, pruneInstallations } from './lib/retention.mjs';
 import { DEFAULT_TIME, formatSchedule, runDaily, writeSchedule } from './lib/daily.mjs';
+import { formatStaticReport, writeReport } from './lib/results-report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -35,7 +36,10 @@ Commands:
   prune [--keep <n>]       List, or with --yes remove, run installations
                            beyond the most recently used.
   daily                    Check Docker, run --latest --crawl --lighthouse,
-                           then prune --yes. What the schedule runs.
+                           prune --yes, then write the report. What the
+                           schedule runs.
+  report                   Write the static HTML report and JSON index of
+                           all runs under workspaces/report/.
   schedule [--at HH:MM]    Write a launchd agent file and a cron line for
                            daily runs. Installs nothing.
 
@@ -109,11 +113,24 @@ const DAILY_USAGE = `Usage: node scripts/drupal-test.mjs daily [<source>] [--kee
 
 What the daily schedule runs. Checks that Docker answers (exit 4 without a
 run if not, 3 if docker is not found), then runs \`run --latest --crawl --lighthouse\`, then
-\`prune --yes --keep <n>\` (default ${DEFAULT_KEEP}). The exit code is the run's; a prune
-failure sets it only when the run passed. Each run writes its own run.json
-and summary.md. See docs/testing/RUN.md.
+\`prune --yes --keep <n>\` (default ${DEFAULT_KEEP}), then writes the static report
+(see \`report\`). The exit code is the run's; a prune failure sets it only
+when the run passed, and a report failure never does. Each run writes its
+own run.json and summary.md. See docs/testing/RUN.md.
 
   --keep <n>   Installations to keep after the run (default ${DEFAULT_KEEP}).
+  --json       Print the result as JSON.
+`;
+
+const REPORT_USAGE = `Usage: node scripts/drupal-test.mjs report [<source>] [--json]
+
+Writes the static report of every run of <source> from its run records and
+evidence manifests: workspaces/report/<source>/index.html (all runs),
+runs.json (the same list, machine-readable), and runs/<run>.html and
+runs/<run>.json for each run. Axe HTML snippets and selectors are left out.
+Nothing outside workspaces/report/<source>/ is changed. \`daily\` runs it after
+each run. See docs/testing/RUN.md.
+
   --json       Print the result as JSON.
 `;
 
@@ -436,9 +453,30 @@ async function daily(args) {
   if (result.prune_error) {
     out.push('', `Prune did not run: ${result.prune_error.message}`);
   }
+  if (result.report) {
+    out.push('', formatStaticReport(result.report));
+  }
+  if (result.report_error) {
+    out.push('', `The static report was not written: ${result.report_error.message}`);
+    if (result.report_error.stack) {
+      out.push(result.report_error.stack);
+    }
+  }
   out.push('', `Daily run finished ${new Date().toISOString()}, exit ${result.exit_code}`, '');
   process.stdout.write(out.join('\n') + '\n');
   return result.exit_code;
+}
+
+function report(args) {
+  if (args.includes('-h') || args.includes('--help')) {
+    process.stdout.write(REPORT_USAGE);
+    return EXIT.OK;
+  }
+  const { options, source } = parseArgs(args, { flags: ['--json'], values: [] });
+  const { id } = gitSourceId(source);
+  const result = writeReport(ROOT, id);
+  process.stdout.write((options.json ? JSON.stringify(result, null, 2) : formatStaticReport(result)) + '\n');
+  return EXIT.OK;
 }
 
 /** The first executable called `name` on PATH, or null. */
@@ -500,6 +538,9 @@ try {
   }
   else if (command === 'schedule') {
     process.exitCode = schedule(args);
+  }
+  else if (command === 'report') {
+    process.exitCode = report(args);
   }
   else {
     process.stderr.write(`${command ? `Unknown command: ${command}\n\n` : ''}${USAGE}`);
