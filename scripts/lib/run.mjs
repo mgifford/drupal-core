@@ -31,6 +31,7 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { newRunId } from '../../tests/playwright/lib/evidence/ids.mjs';
 import { EXIT } from './exit-codes.mjs';
+import { compareRecords, formatDailySummary, previousComparable } from './run-compare.mjs';
 import { SourceError, checkoutSource, sourceUpdates } from './sources.mjs';
 
 export const TEST_USER = 'observatory-test';
@@ -269,6 +270,15 @@ export function formatRunSummary(record) {
   }
   if (record.disk) {
     lines.push(`  disk:          installation ${megabytes(record.disk.installation_kb)}, checkout ${megabytes(record.disk.checkout_kb)}, source store ${megabytes(record.disk.source_store_kb)} (Docker volumes not counted)`);
+  }
+  const c = record.comparison;
+  if (c) {
+    const count = (kind) => Object.values(c.findings).reduce((sum, f) => sum + (f.counts[kind] ?? 0), 0);
+    lines.push(`  compared with: ${c.previous_run_id}: ${c.suites.length} suite status change(s), ${c.smoke?.new_failures.length ?? 'unknown'} new test failure(s), ` +
+      `${count('new')} new and ${count('resolved')} resolved finding(s), ${c.metrics.length} metric change(s), ${c.log?.new_messages.length ?? 'unknown'} new log message(s)`);
+  }
+  if (record.summary) {
+    lines.push(`  summary:       ${record.summary}`);
   }
   lines.push(`  total time:    ${seconds(record.duration_ms)}`);
   lines.push(`  record:        ${record.record}`);
@@ -1117,6 +1127,31 @@ async function performRun(options, deps, record, runDir) {
   record.exit_code = exitCodeForRun(record.status, failure?.code);
   record.completed_at = new Date().toISOString();
   record.duration_ms = Date.now() - startedAt;
+
+  // 8. What changed since the previous comparable run, and the daily
+  // summary. Information only: the status above stays as the tests set it.
+  try {
+    const earlier = previousComparable(readRunRecords(root, sourceId), record);
+    record.comparison = earlier ? compareRecords(earlier, record, root) : null;
+  }
+  catch (error) {
+    record.comparison = null;
+    record.notes.push(`The comparison with the previous run failed: ${error.message.split('\n')[0]}`);
+  }
+  record.summary = path.join(runRel, 'summary.md');
   writeJson(path.join(runDir, 'run.json'), record);
+  try {
+    fs.writeFileSync(path.join(runDir, 'summary.md'), formatDailySummary(record));
+  }
+  catch (error) {
+    record.summary = null;
+    record.notes.push(`The daily summary could not be written: ${error.message.split('\n')[0]}`);
+    try {
+      writeJson(path.join(runDir, 'run.json'), record);
+    }
+    catch {
+      // run.json was written above; only this note is lost.
+    }
+  }
   return record;
 }

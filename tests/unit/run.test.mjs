@@ -218,7 +218,12 @@ function fakes(root, { fail = null, outer = false, smoke = { expected: 5 }, ddev
       const dir = path.join(reports, 'evidence', `run-20990101T000000Z-${String(calls.length).padStart(8, '0')}`);
       fs.mkdirSync(dir, { recursive: true });
       const record = args[args.indexOf('--provenance-record') + 1];
-      fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ run: { run_id: path.basename(dir), status: 'PASS' }, target: { source: { provenance_record: fs.existsSync(record) ? 'source-provenance.json' : null } } }));
+      fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({
+        run: { run_id: path.basename(dir), status: 'PASS', mode: 'evidence', synthetic: false },
+        target: { source: { provenance_record: fs.existsSync(record) ? 'source-provenance.json' : null } },
+        instrumentation: { server_tracing: false }, environment: { browser: { name: 'chromium', version: '1' } }, tools: [],
+        scenarios: [], findings: [], measurements: [],
+      }));
       if (args.includes('tests/crawl')) {
         fs.writeFileSync(path.join(dir, 'crawl-coverage.json'), JSON.stringify({ profile: 'installed', totals: { not_scanned: 0, skipped: 0, not_run: 0, ...crawlTotals }, pages: [
           { page_id: 'admin-content', path: '/admin/content', status: 'scanned', reason: null, http_status: 200, violation_keys: ['empty-table-header [".x"]', 'label-title-only [".y"]'], new: ['label-title-only [".y"]'], resolved: [] },
@@ -338,6 +343,10 @@ test('a run pins, builds, tests and records; a second run reuses the installatio
     assert.match(record.notes.join(' '), /No earlier scanned run/);
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(runDir, 'run.json'), 'utf8')).run_id, record.run_id);
     assert.match(formatRunSummary(record), /: PASS \(exit 0\)/);
+    // The first run has nothing to compare with; its summary says so.
+    assert.equal(record.comparison, null);
+    assert.equal(record.summary, path.join('workspaces/runs/core', record.run_id, 'summary.md'));
+    assert.match(fs.readFileSync(path.join(runDir, 'summary.md'), 'utf8'), /No earlier run with the same options to compare with/);
 
     // A second run of the same commit reuses the installation and the site,
     // rotates the password, and lists upstream changes since the first run.
@@ -352,6 +361,12 @@ test('a run pins, builds, tests and records; a second run reuses the installatio
     assert.equal(again.since.commit, commit);
     assert.match(again.since.from, new RegExp(record.run_id));
     assert.equal(again.updates.commit_count, 0);
+    // The second compares with the first, and changes nothing about its status.
+    assert.equal(again.comparison.previous_run_id, record.run_id);
+    assert.deepEqual(again.comparison.suites, []);
+    assert.deepEqual(again.comparison.smoke, { new_failures: [], fixed: [] });
+    assert.match(formatRunSummary(again), new RegExp(`compared with: ${record.run_id}: 0 suite status change\\(s\\), 0 new test failure\\(s\\)`));
+    assert.match(fs.readFileSync(path.join(root, again.summary), 'utf8'), /No changes beyond the noise threshold/);
 
     // A changed fixture recipe is applied again to the reused site.
     fs.appendFileSync(path.join(root, 'fixtures/recipes/observatory_smoke/recipe.yml'), '# changed\n');
@@ -794,6 +809,29 @@ test('a test password in Drupal\'s log is redacted in site-log.json and run.json
       assert.ok(!fs.readFileSync(path.join(runDir, file), 'utf8').includes(password), file);
     }
     assert.match(record.notes.join(' '), /site-log\.json/);
+  }
+  finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('a comparison that throws becomes a note and changes neither status nor exit code', async () => {
+  const { tmp, root, config } = fixture();
+  try {
+    // An earlier record whose log summary is malformed.
+    const earlier = path.join(root, 'workspaces/runs/core/run-20000101T000000Z-00000000');
+    fs.mkdirSync(earlier, { recursive: true });
+    fs.writeFileSync(path.join(earlier, 'run.json'), JSON.stringify({
+      run_id: 'run-20000101T000000Z-00000000', started_at: '2000-01-01T00:00:00.000Z', source: { id: 'core', commit: 'a'.repeat(40) },
+      options: { crawl: false, lighthouse: false }, suites: { smoke: { status: 'PASS' } }, site_log: { available: true, entries: 'not a list' },
+    }));
+    const { deps } = fakes(root);
+    const record = await runObservatory({ root, config, sourceId: 'core' }, deps);
+    assert.equal(record.status, 'PASS', JSON.stringify(record.notes));
+    assert.equal(record.exit_code, 0);
+    assert.equal(record.comparison, null);
+    assert.match(record.notes.join(' '), /The comparison with the previous run failed/);
+    assert.ok(fs.existsSync(path.join(root, record.summary)));
   }
   finally {
     fs.rmSync(tmp, { recursive: true, force: true });
