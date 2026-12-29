@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_obs_co2e
+    - node.type.observatory_page
+id: node.observatory_page.field_obs_co2e
+field_name: field_obs_co2e
+entity_type: node
+bundle: observatory_page
+label: CO2e (modelled)
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ' g'
+field_type: float

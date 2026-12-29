@@ -1,0 +1,28 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+    - options
+id: node.field_obs_impact
+field_name: field_obs_impact
+entity_type: node
+type: list_string
+settings:
+  allowed_values:
+    - value: critical
+      label: Critical
+    - value: serious
+      label: Serious
+    - value: moderate
+      label: Moderate
+    - value: minor
+      label: Minor
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: false
+indexes: {}
+persist_with_no_fields: false
+custom_storage: false

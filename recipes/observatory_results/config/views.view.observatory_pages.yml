@@ -1,0 +1,363 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_obs_co2e
+    - field.storage.node.field_obs_http_status
+    - field.storage.node.field_obs_lh_lcp
+    - field.storage.node.field_obs_needs_review
+    - field.storage.node.field_obs_not_in_baseline
+    - field.storage.node.field_obs_path
+    - field.storage.node.field_obs_requests
+    - field.storage.node.field_obs_transfer_bytes
+    - field.storage.node.field_obs_violations
+    - node.type.observatory_page
+  module:
+    - node
+    - user
+id: observatory_pages
+label: Observatory pages of a run
+module: views
+description: The pages one run scanned; shown on the run.
+tag: observatory
+base_table: node_field_data
+base_field: nid
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    position: 0
+    display_options:
+      access:
+        type: perm
+        options:
+          perm: access content
+      cache:
+        type: tag
+        options: {}
+      query:
+        type: views_query
+        options:
+          query_comment: ''
+          disable_sql_rewrite: false
+          distinct: false
+          replica: false
+          query_tags: []
+      exposed_form:
+        type: basic
+        options:
+          submit_button: Apply
+          reset_button: true
+          reset_button_label: Reset
+          exposed_sorts_label: Sort by
+          expose_sort_order: true
+          sort_asc_label: Asc
+          sort_desc_label: Desc
+      row:
+        type: fields
+        options: {}
+      relationships: {}
+      display_extenders: {}
+      title: Pages scanned in this run
+      fields:
+        title:
+          id: title
+          table: node_field_data
+          field: title
+          relationship: none
+          plugin_id: field
+          label: Page
+          entity_type: node
+          entity_field: title
+          type: string
+          settings:
+            link_to_entity: true
+        field_obs_path:
+          id: field_obs_path
+          table: node__field_obs_path
+          field: field_obs_path
+          relationship: none
+          plugin_id: field
+          label: Path
+          entity_type: node
+          entity_field: field_obs_path
+          type: string
+          settings:
+            link_to_entity: false
+        field_obs_http_status:
+          id: field_obs_http_status
+          table: node__field_obs_http_status
+          field: field_obs_http_status
+          relationship: none
+          plugin_id: field
+          label: HTTP
+          entity_type: node
+          entity_field: field_obs_http_status
+          type: number_integer
+          settings:
+            thousand_separator: ','
+            prefix_suffix: true
+        field_obs_violations:
+          id: field_obs_violations
+          table: node__field_obs_violations
+          field: field_obs_violations
+          relationship: none
+          plugin_id: field
+          label: Violations
+          entity_type: node
+          entity_field: field_obs_violations
+          type: number_integer
+          settings:
+            thousand_separator: ','
+            prefix_suffix: true
+        field_obs_not_in_baseline:
+          id: field_obs_not_in_baseline
+          table: node__field_obs_not_in_baseline
+          field: field_obs_not_in_baseline
+          relationship: none
+          plugin_id: field
+          label: Not in baseline
+          entity_type: node
+          entity_field: field_obs_not_in_baseline
+          type: number_integer
+          settings:
+            thousand_separator: ','
+            prefix_suffix: true
+        field_obs_needs_review:
+          id: field_obs_needs_review
+          table: node__field_obs_needs_review
+          field: field_obs_needs_review
+          relationship: none
+          plugin_id: field
+          label: Needs review
+          entity_type: node
+          entity_field: field_obs_needs_review
+          type: number_integer
+          settings:
+            thousand_separator: ','
+            prefix_suffix: true
+        field_obs_requests:
+          id: field_obs_requests
+          table: node__field_obs_requests
+          field: field_obs_requests
+          relationship: none
+          plugin_id: field
+          label: Requests
+          entity_type: node
+          entity_field: field_obs_requests
+          type: number_integer
+          settings:
+            thousand_separator: ','
+            prefix_suffix: true
+        field_obs_transfer_bytes:
+          id: field_obs_transfer_bytes
+          table: node__field_obs_transfer_bytes
+          field: field_obs_transfer_bytes
+          relationship: none
+          plugin_id: field
+          label: Transferred
+          entity_type: node
+          entity_field: field_obs_transfer_bytes
+          type: number_integer
+          settings:
+            thousand_separator: ','
+            prefix_suffix: true
+        field_obs_co2e:
+          id: field_obs_co2e
+          table: node__field_obs_co2e
+          field: field_obs_co2e
+          relationship: none
+          plugin_id: field
+          label: CO2e (modelled)
+          entity_type: node
+          entity_field: field_obs_co2e
+          type: number_decimal
+          settings:
+            thousand_separator: ','
+            decimal_separator: .
+            scale: 3
+            prefix_suffix: true
+        field_obs_lh_lcp:
+          id: field_obs_lh_lcp
+          table: node__field_obs_lh_lcp
+          field: field_obs_lh_lcp
+          relationship: none
+          plugin_id: field
+          label: Lighthouse LCP
+          entity_type: node
+          entity_field: field_obs_lh_lcp
+          type: number_integer
+          settings:
+            thousand_separator: ','
+            prefix_suffix: true
+      pager:
+        type: none
+        options:
+          offset: 0
+          items_per_page: 0
+      sorts:
+        field_obs_path_value:
+          id: field_obs_path_value
+          table: node__field_obs_path
+          field: field_obs_path_value
+          relationship: none
+          plugin_id: standard
+          order: ASC
+          exposed: false
+          entity_type: node
+          entity_field: field_obs_path
+      filters:
+        status:
+          id: status
+          table: node_field_data
+          field: status
+          plugin_id: boolean
+          value: '1'
+          group: 1
+          expose:
+            operator: ''
+          entity_type: node
+          entity_field: status
+        type:
+          id: type
+          table: node_field_data
+          field: type
+          plugin_id: bundle
+          entity_type: node
+          entity_field: type
+          value:
+            observatory_page: observatory_page
+      arguments:
+        field_obs_run_target_id:
+          id: field_obs_run_target_id
+          table: node__field_obs_run
+          field: field_obs_run_target_id
+          relationship: none
+          plugin_id: numeric
+          default_action: default
+          default_argument_type: node
+          default_argument_options: {}
+          exception:
+            value: all
+          summary_options: {}
+          specify_validation: true
+          validate:
+            type: none
+            fail: not found
+          entity_type: node
+          entity_field: field_obs_run
+      style:
+        type: table
+        options:
+          grouping: []
+          row_class: ''
+          default_row_class: true
+          override: true
+          sticky: false
+          caption: Pages scanned in this run
+          summary: ''
+          description: ''
+          columns:
+            title: title
+            field_obs_path: field_obs_path
+            field_obs_http_status: field_obs_http_status
+            field_obs_violations: field_obs_violations
+            field_obs_not_in_baseline: field_obs_not_in_baseline
+            field_obs_needs_review: field_obs_needs_review
+            field_obs_requests: field_obs_requests
+            field_obs_transfer_bytes: field_obs_transfer_bytes
+            field_obs_co2e: field_obs_co2e
+            field_obs_lh_lcp: field_obs_lh_lcp
+          info:
+            title:
+              sortable: true
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            field_obs_path:
+              sortable: true
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            field_obs_http_status:
+              sortable: true
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            field_obs_violations:
+              sortable: true
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            field_obs_not_in_baseline:
+              sortable: true
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            field_obs_needs_review:
+              sortable: true
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            field_obs_requests:
+              sortable: true
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            field_obs_transfer_bytes:
+              sortable: true
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            field_obs_co2e:
+              sortable: true
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            field_obs_lh_lcp:
+              sortable: true
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+          default: field_obs_path
+          empty_table: true
+          order: asc
+      empty:
+        area_text_custom:
+          id: area_text_custom
+          table: views
+          field: area_text_custom
+          relationship: none
+          plugin_id: text_custom
+          empty: true
+          content: This run has no scanned pages.
+          tokenize: false
+  run:
+    id: run
+    display_title: Pages of a run
+    display_plugin: block
+    position: 1
+    display_options:
+      block_description: 'Observatory: pages of this run'
+      display_extenders: {}

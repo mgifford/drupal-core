@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_obs_lh_fcp
+    - node.type.observatory_page
+id: node.observatory_page.field_obs_lh_fcp
+field_name: field_obs_lh_fcp
+entity_type: node
+bundle: observatory_page
+label: Lighthouse first contentful paint
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ' ms'
+field_type: integer

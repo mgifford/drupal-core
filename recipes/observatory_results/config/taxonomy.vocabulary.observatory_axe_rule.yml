@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {}
+name: Axe rules
+vid: observatory_axe_rule
+description: axe-core rules that Observatory runs reported. Each term lists the findings for its rule.
+weight: 0
+new_revision: false

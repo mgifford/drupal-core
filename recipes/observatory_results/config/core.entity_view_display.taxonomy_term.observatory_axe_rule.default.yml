@@ -1,0 +1,34 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.taxonomy_term.observatory_axe_rule.field_obs_rule_url
+    - taxonomy.vocabulary.observatory_axe_rule
+  module:
+    - link
+    - text
+id: taxonomy_term.observatory_axe_rule.default
+targetEntityType: taxonomy_term
+bundle: observatory_axe_rule
+mode: default
+content:
+  description:
+    type: text_default
+    label: hidden
+    settings: {}
+    third_party_settings: {}
+    weight: 0
+    region: content
+  field_obs_rule_url:
+    type: link
+    label: inline
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: ''
+      target: ''
+    third_party_settings: {}
+    weight: 1
+    region: content
+hidden: {}

@@ -1,0 +1,102 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.observatory_finding.field_obs_elements
+    - field.field.node.observatory_finding.field_obs_impact
+    - field.field.node.observatory_finding.field_obs_new
+    - field.field.node.observatory_finding.field_obs_page
+    - field.field.node.observatory_finding.field_obs_path
+    - field.field.node.observatory_finding.field_obs_result
+    - field.field.node.observatory_finding.field_obs_rule
+    - field.field.node.observatory_finding.field_obs_run
+    - field.field.node.observatory_finding.field_obs_suite
+    - field.field.node.observatory_finding.field_obs_wcag
+    - node.type.observatory_finding
+  module:
+    - options
+    - user
+id: node.observatory_finding.default
+targetEntityType: node
+bundle: observatory_finding
+mode: default
+content:
+  field_obs_run:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {}
+    weight: 0
+    region: content
+  field_obs_path:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {}
+    weight: 2
+    region: content
+  field_obs_page:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {}
+    weight: 1
+    region: content
+  field_obs_rule:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {}
+    weight: 3
+    region: content
+  field_obs_result:
+    type: list_default
+    label: inline
+    settings: {}
+    third_party_settings: {}
+    weight: 4
+    region: content
+  field_obs_impact:
+    type: list_default
+    label: inline
+    settings: {}
+    third_party_settings: {}
+    weight: 5
+    region: content
+  field_obs_wcag:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {}
+    weight: 6
+    region: content
+  field_obs_elements:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 7
+    region: content
+  field_obs_new:
+    type: list_default
+    label: inline
+    settings: {}
+    third_party_settings: {}
+    weight: 8
+    region: content
+  field_obs_suite:
+    type: list_default
+    label: inline
+    settings: {}
+    third_party_settings: {}
+    weight: 9
+    region: content
+hidden:
+  links: true

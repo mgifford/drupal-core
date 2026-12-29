@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_obs_suite
+    - node.type.observatory_finding
+  module:
+    - options
+id: node.observatory_finding.field_obs_suite
+field_name: field_obs_suite
+entity_type: node
+bundle: observatory_finding
+label: Suite
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings: {}
+field_type: list_string
