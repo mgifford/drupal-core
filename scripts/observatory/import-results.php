@@ -150,7 +150,9 @@ $values = [
   'field_obs_started' => $utc($model['started_at'] ?? NULL),
   'field_obs_duration' => isset($model['duration_ms']) ? $int($model['duration_ms'] / 1000) : NULL,
   'field_obs_commit' => $str($model['source']['commit'] ?? NULL, 64),
-  'field_obs_commit_url' => ($u = $https($model['source']['commit_url'] ?? NULL)) ? ['uri' => $u, 'title' => substr((string) $model['source']['commit'], 0, 12)] : NULL,
+  'field_obs_commit_url' => ($u = $https($model['source']['commit_url'] ?? NULL))
+    ? ['uri' => $u, 'title' => substr((string) $model['source']['commit'], 0, 12)]
+    : NULL,
   'field_obs_upstream_commits' => $int($upstream['commit_count'] ?? NULL),
   'field_obs_smoke_passed' => $int($suites['smoke']['counts']['passed'] ?? NULL),
   'field_obs_smoke_failed' => $int($suites['smoke']['counts']['failed'] ?? NULL),
@@ -279,4 +281,10 @@ foreach ($model['findings'] ?? [] as $f) {
   $findings++;
 }
 
-echo json_encode(['run_id' => $run_id, 'run_nid' => (int) $run->id(), 'pages' => count($pages), 'findings' => $findings, 'rules_created' => $rules_created]) . PHP_EOL;
+echo json_encode([
+  'run_id' => $run_id,
+  'run_nid' => (int) $run->id(),
+  'pages' => count($pages),
+  'findings' => $findings,
+  'rules_created' => $rules_created,
+]) . PHP_EOL;
