@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_obs_started
+    - node.type.observatory_run
+  module:
+    - datetime
+id: node.observatory_run.field_obs_started
+field_name: field_obs_started
+entity_type: node
+bundle: observatory_run
+label: Started
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings: {}
+field_type: datetime

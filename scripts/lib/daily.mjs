@@ -2,7 +2,8 @@
  * The daily Observatory run and its opt-in schedule (docs/testing/RUN.md,
  * "Daily run and schedule"). `daily` checks that Docker answers, runs the
  * full run against the branch tip (crawl and Lighthouse included), then
- * prunes old installations. `schedule` writes a launchd agent file and a
+ * prunes old installations, writes the static report and, once the results
+ * site exists, publishes the run to it. `schedule` writes a launchd agent file and a
  * cron line for the owner to install; it installs nothing (decision D5).
  */
 import fs from 'node:fs';
@@ -10,6 +11,7 @@ import path from 'node:path';
 import { EXIT } from './exit-codes.mjs';
 import { captureSync, runObservatory } from './run.mjs';
 import { writeReport } from './results-report.mjs';
+import { publishResults, resultsSiteReady } from './results-site.mjs';
 import { DEFAULT_KEEP, pruneInstallations } from './retention.mjs';
 import { SourceError } from './sources.mjs';
 
@@ -28,11 +30,11 @@ export function dockerAnswers(capture = captureSync) {
  * One daily run. The run's exit code wins; a prune failure only sets the
  * exit code when the run itself passed.
  */
-export async function runDaily({ root, config, sourceId, keep = DEFAULT_KEEP }, { capture = captureSync, run = runObservatory, prune = pruneInstallations, report = writeReport } = {}) {
+export async function runDaily({ root, config, sourceId, keep = DEFAULT_KEEP }, { capture = captureSync, run = runObservatory, prune = pruneInstallations, report = writeReport, publish = publishResults, siteReady = resultsSiteReady } = {}) {
   const started_at = new Date().toISOString();
   const docker = dockerAnswers(capture);
   if (!docker.ok) {
-    return { started_at, docker, record: null, prune: null, prune_error: null, report: null, report_error: null, exit_code: docker.detail.includes('command not found') ? EXIT.DEPENDENCY : EXIT.INFRASTRUCTURE };
+    return { started_at, docker, record: null, prune: null, prune_error: null, report: null, report_error: null, publish: null, publish_error: null, exit_code: docker.detail.includes('command not found') ? EXIT.DEPENDENCY : EXIT.INFRASTRUCTURE };
   }
   const record = await run({ root, config, sourceId, ref: null, offline: false, since: null, crawl: true, lighthouse: true });
   let pruned = null;
@@ -58,8 +60,20 @@ export async function runDaily({ root, config, sourceId, keep = DEFAULT_KEEP }, 
   catch (error) {
     report_error = { message: error.message, stack: typeof error.code === 'string' ? null : (error.stack ?? null) };
   }
+  // Import the new run into the results site, if there is one. Like the
+  // report, a failure is shown and never changes the exit code.
+  let published = null;
+  let publish_error = null;
+  if (siteReady(root)) {
+    try {
+      published = await publish({ root, sourceId });
+    }
+    catch (error) {
+      publish_error = { message: error.message, stack: typeof error.code === 'string' || error instanceof SourceError ? null : (error.stack ?? null) };
+    }
+  }
   const pruneCode = prune_error?.code ?? pruned?.exit_code ?? EXIT.OK;
-  return { started_at, docker, record, prune: pruned, prune_error, report: written, report_error, exit_code: record.exit_code !== EXIT.OK ? record.exit_code : pruneCode };
+  return { started_at, docker, record, prune: pruned, prune_error, report: written, report_error, publish: published, publish_error, exit_code: record.exit_code !== EXIT.OK ? record.exit_code : pruneCode };
 }
 
 /** Parses HH:MM (24-hour clock). */

@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {}
+name: Observatory page
+type: observatory_page
+description: One page the axe crawl scanned in one run, with its measurements. Written by the Observatory import.
+help: null
+new_revision: false
+preview_mode: 0
+display_submitted: false

@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {}
+name: Observatory finding
+type: observatory_finding
+description: One axe rule result on one page in one run, with how many elements matched. Written by the Observatory import.
+help: null
+new_revision: false
+preview_mode: 0
+display_submitted: false

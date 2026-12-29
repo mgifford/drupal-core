@@ -148,6 +148,7 @@ function fixture() {
     'scripts/observatory/test-account.php': '<?php\n',
     'scripts/observatory/site-state.php': '<?php\n',
     'scripts/observatory/site-log.php': '<?php\n',
+    'scripts/observatory/login-link.php': '<?php\n',
     'fixtures/recipes/observatory_smoke/recipe.yml': 'name: test\n',
   })) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -311,6 +312,7 @@ test('a run pins, builds, tests and records; a second run reuses the installatio
     ]);
     assert.ok(fs.existsSync(path.join(inst, '.observatory/site-state.php')));
     assert.ok(fs.existsSync(path.join(inst, '.observatory/site-log.php')));
+    assert.ok(fs.existsSync(path.join(inst, '.observatory/login-link.php')));
 
     // The password goes in on stdin and into the test environment only.
     const password = calls.find((c) => c.args.includes(TEST_USER)).input.trim();

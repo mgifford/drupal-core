@@ -1,0 +1,32 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - views.view.observatory_findings
+  module:
+    - node
+    - views
+  theme:
+    - default_admin
+id: default_admin_observatory_run_findings
+theme: default_admin
+region: content
+weight: 21
+provider: null
+plugin: views_block:observatory_findings-run
+settings:
+  id: views_block:observatory_findings-run
+  label: Axe findings in this run
+  label_display: visible
+  provider: views
+  context_mapping: {}
+  views_label: ''
+  items_per_page: null
+visibility:
+  entity_bundle:node:
+    id: entity_bundle:node
+    negate: false
+    context_mapping:
+      node: '@node.node_route_context:node'
+    bundles:
+      observatory_run: observatory_run

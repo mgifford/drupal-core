@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_obs_lh_cls
+    - node.type.observatory_page
+id: node.observatory_page.field_obs_lh_cls
+field_name: field_obs_lh_cls
+entity_type: node
+bundle: observatory_page
+label: Lighthouse cumulative layout shift
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: float

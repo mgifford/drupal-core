@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_obs_lighthouse
+    - node.type.observatory_run
+id: node.observatory_run.field_obs_lighthouse
+field_name: field_obs_lighthouse
+entity_type: node
+bundle: observatory_run
+label: Lighthouse
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings: {}
+field_type: string

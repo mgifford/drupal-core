@@ -1,0 +1,26 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_obs_page
+    - node.type.observatory_finding
+    - node.type.observatory_page
+id: node.observatory_finding.field_obs_page
+field_name: field_obs_page
+entity_type: node
+bundle: observatory_finding
+label: Page
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  handler: default:node
+  handler_settings:
+    target_bundles:
+      observatory_page: observatory_page
+    sort:
+      field: _none
+    auto_create: false
+field_type: entity_reference

@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_obs_transfer_bytes
+    - node.type.observatory_page
+id: node.observatory_page.field_obs_transfer_bytes
+field_name: field_obs_transfer_bytes
+entity_type: node
+bundle: observatory_page
+label: Transferred
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ' bytes'
+field_type: integer

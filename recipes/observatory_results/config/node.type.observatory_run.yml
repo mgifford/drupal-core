@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {}
+name: Observatory run
+type: observatory_run
+description: 'One Observatory run of Drupal main: status, commit, results and what changed since the previous run. Written by the Observatory import; edits are replaced on the next import.'
+help: null
+new_revision: false
+preview_mode: 0
+display_submitted: false

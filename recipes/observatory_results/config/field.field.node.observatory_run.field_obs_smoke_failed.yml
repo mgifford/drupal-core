@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_obs_smoke_failed
+    - node.type.observatory_run
+id: node.observatory_run.field_obs_smoke_failed
+field_name: field_obs_smoke_failed
+entity_type: node
+bundle: observatory_run
+label: Smoke tests failed
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

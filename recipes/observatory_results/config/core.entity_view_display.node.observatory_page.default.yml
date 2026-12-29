@@ -1,0 +1,165 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.observatory_page.field_obs_co2e
+    - field.field.node.observatory_page.field_obs_http_status
+    - field.field.node.observatory_page.field_obs_lh_cls
+    - field.field.node.observatory_page.field_obs_lh_fcp
+    - field.field.node.observatory_page.field_obs_lh_lcp
+    - field.field.node.observatory_page.field_obs_lh_speed_index
+    - field.field.node.observatory_page.field_obs_lh_tbt
+    - field.field.node.observatory_page.field_obs_needs_review
+    - field.field.node.observatory_page.field_obs_not_in_baseline
+    - field.field.node.observatory_page.field_obs_path
+    - field.field.node.observatory_page.field_obs_requests
+    - field.field.node.observatory_page.field_obs_run
+    - field.field.node.observatory_page.field_obs_scan_status
+    - field.field.node.observatory_page.field_obs_transfer_bytes
+    - field.field.node.observatory_page.field_obs_violations
+    - node.type.observatory_page
+  module:
+    - user
+id: node.observatory_page.default
+targetEntityType: node
+bundle: observatory_page
+mode: default
+content:
+  field_obs_violations:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 3
+    region: content
+  field_obs_not_in_baseline:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 4
+    region: content
+  field_obs_run:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {}
+    weight: 0
+    region: content
+  field_obs_path:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {}
+    weight: 1
+    region: content
+  field_obs_scan_status:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {}
+    weight: 2
+    region: content
+  field_obs_http_status:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 5
+    region: content
+  field_obs_needs_review:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 6
+    region: content
+  field_obs_requests:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 7
+    region: content
+  field_obs_transfer_bytes:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 8
+    region: content
+  field_obs_co2e:
+    type: number_decimal
+    label: inline
+    settings:
+      thousand_separator: ','
+      decimal_separator: .
+      scale: 3
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 9
+    region: content
+  field_obs_lh_fcp:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 10
+    region: content
+  field_obs_lh_lcp:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 11
+    region: content
+  field_obs_lh_tbt:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 12
+    region: content
+  field_obs_lh_speed_index:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 13
+    region: content
+  field_obs_lh_cls:
+    type: number_decimal
+    label: inline
+    settings:
+      thousand_separator: ','
+      decimal_separator: .
+      scale: 3
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 14
+    region: content
+hidden:
+  links: true

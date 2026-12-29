@@ -149,7 +149,7 @@ node scripts/drupal-test.mjs report
   the Drupal log entries and the stages.
 - `workspaces/report/<source>/runs.json` and `runs/<run-id>.json`: the same
   data, machine-readable. Each run's file is its results model
-  (`model_version` 1), the same model the Drupal results site will import.
+  (`model_version` 1), the same model the Drupal results site imports.
 
 The model leaves out axe HTML snippets and selectors (the manifests mark
 them private because they can contain form tokens), screenshots and traces.
@@ -169,6 +169,100 @@ focusable region. On 2026-12-24 axe-core 4.14 (WCAG 2.2 A and AA plus best
 practice) found no violations on the index and two run pages, in both
 colour schemes.
 
+## Results site
+
+The same results can be read in Drupal itself: a long-lived DDEV site of
+upstream Drupal, built from the Standard profile and the
+[`observatory_results`](../../recipes/observatory_results/recipe.yml) recipe
+([`scripts/lib/results-site.mjs`](../../scripts/lib/results-site.mjs)). It
+is separate from the run installations, so report content never changes what
+a scan measures, and `prune` never touches it: it lives at
+`workspaces/results-site`, outside `workspaces/installations/`, and its
+project is named `obs-results`.
+
+```bash
+node scripts/drupal-test.mjs results-site
+node scripts/drupal-test.mjs publish
+```
+
+`results-site` creates the site on the branch tip, or starts it: it
+registers and starts the DDEV project, runs Composer, installs Standard,
+applies the recipe and rebuilds the router (`core/scripts/drupal
+recipe:apply` does not, so new Views pages would answer 404). Whether to
+install goes by the database, not only `.observatory/state.json`: an empty
+database is installed, an unfinished install is emptied and installed again,
+and an installed site whose state file was lost is kept. It refuses to
+switch an existing site to another source. Ctrl-C stops the running ddev
+command and frees the run lock; a PHP step already running inside the
+container may still finish on its own. `publish` also checks the database
+and refuses when the site was lost. The site answers at <https://obs-results.ddev.site>. Log in at `/user/login` as
+admin / admin, the installer's local default; DDEV serves the site on this
+computer only. `ddev exec php .observatory/login-link.php` in that folder
+prints a one-time login link instead.
+
+`publish` imports each run's results model (see "Static report": no axe
+snippets, selectors or test account) through
+[`scripts/observatory/import-results.php`](../../scripts/observatory/import-results.php):
+
+- a run node per run (`observatory_run`), keyed by its run id, with the
+  status, commit link, counts, a summary and a link to the previous run;
+- a page node per scanned page (`observatory_page`), with HTTP status,
+  violations, requests, bytes, modelled CO2e and Lighthouse values;
+- a finding node per page, rule and result (`observatory_finding`), with
+  impact, WCAG criteria, element count and whether it is new;
+- an axe rule term per rule (vocabulary `observatory_axe_rule`) with its
+  documentation link.
+
+Each import replaces that run's pages and findings. A run already imported
+with the same model is skipped (digests in `.observatory/state.json`); a
+run is imported again when its model or the site's recipe changed, or when
+its previous run has since been imported, so the link to it is set.
+`--all` imports every run again. A failed import is listed, does not stop
+the others, and is tried again next time. `publish` refuses while
+`recipes/observatory_results` has changes the site does not have yet: run
+`results-site` first. `daily` publishes after the
+report once the results site exists; a publish failure is shown and never
+changes its exit code.
+
+The front page `/observatory` lists the runs, newest first.
+`/observatory/findings` lists all findings with filters for result, impact,
+new and suite. Each run shows its pages and findings in blocks, and each
+page its findings. The recipe names the site and turns off the login form
+Standard places in the content region.
+
+The recipe's 100 config files are written by
+[`scripts/observatory/results-recipe.mjs`](../../scripts/observatory/results-recipe.mjs)
+from one list of fields; change it and run it rather than editing the
+files. A unit test fails when the committed files are not what it writes.
+The recipe is not strict (Views store cache metadata they compute on save,
+which the files cannot hold), so applying it again only adds what is
+missing. When the recipe changes, `results-site` therefore also imports its
+changed files into the configuration the site has, through Drupal's
+ConfigImporter, keeping each item's uuid
+([`sync-recipe-config.php`](../../scripts/observatory/sync-recipe-config.php)).
+It deletes nothing: a field removed from the recipe stays on the site. It
+also puts back any file of the recipe that was changed on the site, so a
+View edited in the Drupal UI returns to the recipe's version the next time
+the recipe changes: make lasting changes in the generator. The
+site holds nothing that the run records do not: to start over, delete the
+project (`ddev delete --omit-snapshot obs-results`) and the worktree (`git
+--git-dir=workspaces/sources/drupal-core worktree remove --force
+workspaces/results-site`, from the repository root),
+then run `results-site` and `publish --all`.
+
+On 2026-12-29 `results-site` created the site on upstream `95f1a6204d4d`
+and the recipe applied cleanly; `publish` imported the 9 local runs (440
+nodes). axe-core 4.14 (WCAG 2.2 A and AA plus best practice) found no
+violations on the runs list, a run, a page, a finding, an axe rule term and
+the filtered findings list, in light and dark mode. On the unfiltered
+findings list it found one `heading-order` violation: the pager's hidden
+"Pagination" heading (`#pagination-heading`) follows the page title with no
+level in between. That markup comes from Drupal core, not from this recipe;
+it is a finding about Drupal, left as it is. axe could not decide the
+contrast of table cells (needs review). At 320 CSS pixels the runs list and
+a run page do not scroll sideways. Not checked: screen readers, keyboard
+order and zoom by hand. Core's Views table has no row headers.
+
 ## Where things live
 
 Everything is under gitignored folders, on the machine that ran the scan.
@@ -186,6 +280,7 @@ nothing.
 | `workspaces/state/run.lock` | Present while a run is in progress. |
 | `workspaces/schedule/local.drupal-main-observatory.daily.plist` | The launchd agent `schedule` wrote, for you to copy into `~/Library/LaunchAgents/`. |
 | `workspaces/logs/daily.log` | Output of scheduled `daily` runs, appended. Not rotated. |
+| `workspaces/results-site/` | The results site: a worktree of upstream Drupal with `.ddev/` (project `obs-results`), `vendor/`, and `.observatory/` (the import, cache rebuild, config sync and login link scripts, a copy of the recipe, `state.json` with the published runs, and `logs/`). Kept until you remove it. |
 | `workspaces/report/<source>/` | The static report: `index.html`, `runs.json`, and `runs/<run-id>.html` and `.json` for each run. Rewritten by `report` and `daily`. |
 | `tests/playwright/reports/evidence/<run-id>/` | The evidence manifest, report and `source-provenance.json`. |
 
@@ -348,10 +443,11 @@ node scripts/drupal-test.mjs daily
    branch tip, with its comparison and `summary.md`.
 3. It runs `prune --yes --keep 7` (`--keep <n>` to change).
 4. It writes the static report (`report`).
+5. Once the results site exists, it publishes new runs to it (`publish`).
 
 The exit code is the run's. A prune failure (a run holding the lock, say)
-sets it only when the run itself passed. A report that cannot be written is
-shown in the output and never changes it. Log errors never fail it.
+sets it only when the run itself passed. A report that cannot be written,
+or a publish that fails, is shown in the output and never changes it. Log errors never fail it.
 
 `schedule` writes a launchd agent for 06:00 every day (`--at HH:MM` for
 another time) and prints the commands to install, check and remove it, and

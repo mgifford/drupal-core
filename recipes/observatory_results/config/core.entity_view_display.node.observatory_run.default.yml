@@ -1,0 +1,203 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.observatory_run.field_obs_commit
+    - field.field.node.observatory_run.field_obs_commit_url
+    - field.field.node.observatory_run.field_obs_duration
+    - field.field.node.observatory_run.field_obs_exit_code
+    - field.field.node.observatory_run.field_obs_lighthouse
+    - field.field.node.observatory_run.field_obs_log_errors
+    - field.field.node.observatory_run.field_obs_log_warnings
+    - field.field.node.observatory_run.field_obs_metric_changes
+    - field.field.node.observatory_run.field_obs_not_in_baseline
+    - field.field.node.observatory_run.field_obs_pages_scanned
+    - field.field.node.observatory_run.field_obs_previous_run
+    - field.field.node.observatory_run.field_obs_run_id
+    - field.field.node.observatory_run.field_obs_smoke_failed
+    - field.field.node.observatory_run.field_obs_smoke_passed
+    - field.field.node.observatory_run.field_obs_started
+    - field.field.node.observatory_run.field_obs_status
+    - field.field.node.observatory_run.field_obs_summary
+    - field.field.node.observatory_run.field_obs_upstream_commits
+    - field.field.node.observatory_run.field_obs_violations
+    - node.type.observatory_run
+  module:
+    - datetime
+    - link
+    - text
+    - user
+id: node.observatory_run.default
+targetEntityType: node
+bundle: observatory_run
+mode: default
+content:
+  field_obs_run_id:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {}
+    weight: 90
+    region: content
+  field_obs_status:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {}
+    weight: 0
+    region: content
+  field_obs_started:
+    type: datetime_custom
+    label: inline
+    settings:
+      timezone_override: UTC
+      date_format: Y-m-d H:i:s T
+    third_party_settings: {}
+    weight: 1
+    region: content
+  field_obs_commit_url:
+    type: link
+    label: inline
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: ''
+      target: ''
+    third_party_settings: {}
+    weight: 2
+    region: content
+  field_obs_commit:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {}
+    weight: 91
+    region: content
+  field_obs_duration:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 3
+    region: content
+  field_obs_previous_run:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {}
+    weight: 4
+    region: content
+  field_obs_summary:
+    type: text_default
+    label: hidden
+    settings: {}
+    third_party_settings: {}
+    weight: 5
+    region: content
+  field_obs_pages_scanned:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 10
+    region: content
+  field_obs_violations:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 11
+    region: content
+  field_obs_not_in_baseline:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 12
+    region: content
+  field_obs_smoke_passed:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 13
+    region: content
+  field_obs_smoke_failed:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 14
+    region: content
+  field_obs_lighthouse:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {}
+    weight: 15
+    region: content
+  field_obs_log_errors:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 16
+    region: content
+  field_obs_log_warnings:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 17
+    region: content
+  field_obs_metric_changes:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 18
+    region: content
+  field_obs_upstream_commits:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 19
+    region: content
+  field_obs_exit_code:
+    type: number_integer
+    label: inline
+    settings:
+      thousand_separator: ','
+      prefix_suffix: true
+    third_party_settings: {}
+    weight: 20
+    region: content
+hidden:
+  links: true

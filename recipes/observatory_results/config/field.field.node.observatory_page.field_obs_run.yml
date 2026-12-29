@@ -1,0 +1,26 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_obs_run
+    - node.type.observatory_page
+    - node.type.observatory_run
+id: node.observatory_page.field_obs_run
+field_name: field_obs_run
+entity_type: node
+bundle: observatory_page
+label: Run
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings:
+  handler: default:node
+  handler_settings:
+    target_bundles:
+      observatory_run: observatory_run
+    sort:
+      field: _none
+    auto_create: false
+field_type: entity_reference

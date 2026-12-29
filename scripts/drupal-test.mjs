@@ -21,6 +21,7 @@ import { formatRunSummary, runObservatory } from './lib/run.mjs';
 import { DEFAULT_KEEP, formatPrune, pruneInstallations } from './lib/retention.mjs';
 import { DEFAULT_TIME, formatSchedule, runDaily, writeSchedule } from './lib/daily.mjs';
 import { formatStaticReport, writeReport } from './lib/results-report.mjs';
+import { createResultsSite, formatPublish, formatResultsSite, publishResults } from './lib/results-site.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -40,6 +41,9 @@ Commands:
                            schedule runs.
   report                   Write the static HTML report and JSON index of
                            all runs under workspaces/report/.
+  results-site             Create or start the Drupal results site
+                           (obs-results) with the observatory_results recipe.
+  publish [--all]          Import runs into the results site as content.
   schedule [--at HH:MM]    Write a launchd agent file and a cron line for
                            daily runs. Installs nothing.
 
@@ -114,8 +118,9 @@ const DAILY_USAGE = `Usage: node scripts/drupal-test.mjs daily [<source>] [--kee
 What the daily schedule runs. Checks that Docker answers (exit 4 without a
 run if not, 3 if docker is not found), then runs \`run --latest --crawl --lighthouse\`, then
 \`prune --yes --keep <n>\` (default ${DEFAULT_KEEP}), then writes the static report
-(see \`report\`). The exit code is the run's; a prune failure sets it only
-when the run passed, and a report failure never does. Each run writes its
+(see \`report\`), then, once the results site exists, \`publish\`. The exit
+code is the run's; a prune failure sets it only when the run passed, and a
+report or publish failure never does. Each run writes its
 own run.json and summary.md. See docs/testing/RUN.md.
 
   --keep <n>   Installations to keep after the run (default ${DEFAULT_KEEP}).
@@ -131,6 +136,35 @@ runs/<run>.json for each run. Axe HTML snippets and selectors are left out.
 Nothing outside workspaces/report/<source>/ is changed. \`daily\` runs it after
 each run. See docs/testing/RUN.md.
 
+  --json       Print the result as JSON.
+`;
+
+const RESULTS_SITE_USAGE = `Usage: node scripts/drupal-test.mjs results-site [<source>] [--offline] [--json]
+
+Creates the Drupal results site, or starts it: a long-lived DDEV site of
+upstream <source> at workspaces/results-site (project obs-results), with the
+Standard profile and recipes/observatory_results, which adds the Observatory
+run, page and finding content types, their Views at /observatory and
+/observatory/findings, and blocks on each run and page. It is separate from
+the run installations, so its content never changes what a scan measures,
+and \`prune\` never touches it. Log in as admin / admin, the installer's
+local default; DDEV serves the site on this computer only. Holds the run
+lock. See docs/testing/RUN.md.
+
+  --offline    Do not fetch upstream; use the last fetched branch tip.
+  --json       Print the result as JSON.
+`;
+
+const PUBLISH_USAGE = `Usage: node scripts/drupal-test.mjs publish [<source>] [--all] [--json]
+
+Imports each run of <source> into the results site as content: the results
+model the static report uses (snippets, selectors and the test account left
+out). Runs already imported with the same model are skipped; --all imports
+every run again. Each import replaces that run's pages and findings. A
+failed run does not stop the others. \`daily\` publishes after each run once
+the results site exists. Holds the run lock. See docs/testing/RUN.md.
+
+  --all        Import every run again.
   --json       Print the result as JSON.
 `;
 
@@ -462,6 +496,15 @@ async function daily(args) {
       out.push(result.report_error.stack);
     }
   }
+  if (result.publish) {
+    out.push('', formatPublish(result.publish));
+  }
+  if (result.publish_error) {
+    out.push('', `The run was not published to the results site: ${result.publish_error.message}`);
+    if (result.publish_error.stack) {
+      out.push(result.publish_error.stack);
+    }
+  }
   out.push('', `Daily run finished ${new Date().toISOString()}, exit ${result.exit_code}`, '');
   process.stdout.write(out.join('\n') + '\n');
   return result.exit_code;
@@ -477,6 +520,30 @@ function report(args) {
   const result = writeReport(ROOT, id);
   process.stdout.write((options.json ? JSON.stringify(result, null, 2) : formatStaticReport(result)) + '\n');
   return EXIT.OK;
+}
+
+async function resultsSiteCommand(args) {
+  if (args.includes('-h') || args.includes('--help')) {
+    process.stdout.write(RESULTS_SITE_USAGE);
+    return EXIT.OK;
+  }
+  const { options, source } = parseArgs(args, { flags: ['--json', '--offline'], values: [] });
+  const { config, id } = gitSourceId(source);
+  const result = await createResultsSite({ root: ROOT, config, sourceId: id, offline: Boolean(options.offline) });
+  process.stdout.write((options.json ? JSON.stringify(result, null, 2) : formatResultsSite(result)) + '\n');
+  return result.exit_code;
+}
+
+async function publish(args) {
+  if (args.includes('-h') || args.includes('--help')) {
+    process.stdout.write(PUBLISH_USAGE);
+    return EXIT.OK;
+  }
+  const { options, source } = parseArgs(args, { flags: ['--json', '--all'], values: [] });
+  const { id } = gitSourceId(source);
+  const result = await publishResults({ root: ROOT, sourceId: id, all: Boolean(options.all) });
+  process.stdout.write((options.json ? JSON.stringify(result, null, 2) : formatPublish(result)) + '\n');
+  return result.exit_code;
 }
 
 /** The first executable called `name` on PATH, or null. */
@@ -541,6 +608,12 @@ try {
   }
   else if (command === 'report') {
     process.exitCode = report(args);
+  }
+  else if (command === 'results-site') {
+    process.exitCode = await resultsSiteCommand(args);
+  }
+  else if (command === 'publish') {
+    process.exitCode = await publish(args);
   }
   else {
     process.stderr.write(`${command ? `Unknown command: ${command}\n\n` : ''}${USAGE}`);
