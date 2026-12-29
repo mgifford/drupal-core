@@ -126,6 +126,49 @@ Exit codes follow the other commands:
 | 3 | a missing dependency, such as `ddev` |
 | 4 | an infrastructure error, an interrupted run, or another run in progress |
 
+## Static report
+
+`report` writes a static report of every run of a source, from the run
+records and the evidence manifests they name
+([`scripts/lib/results-model.mjs`](../../scripts/lib/results-model.mjs),
+[`scripts/lib/results-report.mjs`](../../scripts/lib/results-report.mjs)):
+
+```bash
+node scripts/drupal-test.mjs report
+```
+
+- `workspaces/report/<source>/index.html`: all runs, newest first, with
+  status, commit, smoke counts, pages scanned, axe violations (and how many
+  are not in the baseline), Lighthouse status, Drupal log errors and
+  warnings, and the number of metric changes.
+- `workspaces/report/<source>/runs/<run-id>.html`: one run in full. It
+  shows the results, what changed since the previous run, the upstream
+  commits, each page the crawl scanned (HTTP status, violations,
+  needs-review elements, requests, bytes transferred, modelled CO2e), the
+  axe findings grouped by page, rule and result, the Lighthouse lab values,
+  the Drupal log entries and the stages.
+- `workspaces/report/<source>/runs.json` and `runs/<run-id>.json`: the same
+  data, machine-readable. Each run's file is its results model
+  (`model_version` 1), the same model the Drupal results site will import.
+
+The model leaves out axe HTML snippets and selectors (the manifests mark
+them private because they can contain form tokens), screenshots and traces.
+The test account's name becomes "[test account]" in stage details, notes and
+log messages, and one-time login and reset links lose their token. When two
+runs were not compared, or their findings were not comparable (another
+axe-core or browser version, say), the page says "not compared" and names
+the differences instead of listing no new findings. A run whose manifests
+are gone still gets a page, from its record, marked incomplete. A run
+whose `run.json` is missing, does not parse or cannot be turned into a page
+is skipped and listed on the index and in `runs.json`; pages of runs not
+written this time are removed. `daily` writes the report after each run.
+
+The pages use semantic HTML (landmarks, captioned tables with header cells,
+a skip link), work in light and dark mode, and scroll wide tables inside a
+focusable region. On 2026-12-24 axe-core 4.14 (WCAG 2.2 A and AA plus best
+practice) found no violations on the index and two run pages, in both
+colour schemes.
+
 ## Where things live
 
 Everything is under gitignored folders, on the machine that ran the scan.
@@ -143,6 +186,7 @@ nothing.
 | `workspaces/state/run.lock` | Present while a run is in progress. |
 | `workspaces/schedule/local.drupal-main-observatory.daily.plist` | The launchd agent `schedule` wrote, for you to copy into `~/Library/LaunchAgents/`. |
 | `workspaces/logs/daily.log` | Output of scheduled `daily` runs, appended. Not rotated. |
+| `workspaces/report/<source>/` | The static report: `index.html`, `runs.json`, and `runs/<run-id>.html` and `.json` for each run. Rewritten by `report` and `daily`. |
 | `tests/playwright/reports/evidence/<run-id>/` | The evidence manifest, report and `source-provenance.json`. |
 
 ## Safety
@@ -303,9 +347,11 @@ node scripts/drupal-test.mjs daily
 2. It runs `run --latest --crawl --lighthouse`: the full run against the
    branch tip, with its comparison and `summary.md`.
 3. It runs `prune --yes --keep 7` (`--keep <n>` to change).
+4. It writes the static report (`report`).
 
 The exit code is the run's. A prune failure (a run holding the lock, say)
-sets it only when the run itself passed. Log errors never fail it.
+sets it only when the run itself passed. A report that cannot be written is
+shown in the output and never changes it. Log errors never fail it.
 
 `schedule` writes a launchd agent for 06:00 every day (`--at HH:MM` for
 another time) and prints the commands to install, check and remove it, and

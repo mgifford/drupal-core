@@ -17,6 +17,7 @@ const CLI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..
 const dockerUp = () => ({ code: 0, stdout: '29.1.0\n', stderr: '', error: null });
 const dockerDown = () => ({ code: 1, stdout: '', stderr: 'Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?\n', error: null });
 const opts = { root: '/r', config: {}, sourceId: 'drupal-core', keep: 7 };
+const noReport = () => ({ dir: 'workspaces/report/drupal-core', index: 'workspaces/report/drupal-core/index.html', runs: 0 });
 
 test('daily runs the full run, then prune --yes with the keep count', async () => {
   const seen = [];
@@ -24,6 +25,7 @@ test('daily runs the full run, then prune --yes with the keep count', async () =
     capture: dockerUp,
     run: async (o) => { seen.push(['run', o]); return { exit_code: EXIT.OK }; },
     prune: (o) => { seen.push(['prune', o]); return { exit_code: EXIT.OK }; },
+    report: (root, sourceId) => { seen.push(['report', root, sourceId]); return noReport(); },
   });
   assert.equal(result.exit_code, EXIT.OK);
   assert.equal(seen[0][0], 'run');
@@ -31,6 +33,30 @@ test('daily runs the full run, then prune --yes with the keep count', async () =
   assert.equal(seen[0][1].lighthouse, true);
   assert.equal(seen[0][1].ref, null, 'the branch tip');
   assert.deepEqual([seen[1][0], seen[1][1].yes, seen[1][1].keep], ['prune', true, 7]);
+  assert.deepEqual(seen[2], ['report', '/r', 'drupal-core'], 'the report comes last, after prune');
+  assert.equal(result.report.runs, 0);
+});
+
+test('a report that cannot be written is shown and never changes the exit code', async () => {
+  for (const runCode of [EXIT.OK, EXIT.TEST_FAILURE]) {
+    const result = await runDaily(opts, {
+      capture: dockerUp,
+      run: async () => ({ exit_code: runCode }),
+      prune: () => ({ exit_code: EXIT.OK }),
+      report: () => { throw new Error('EACCES: permission denied'); },
+    });
+    assert.equal(result.exit_code, runCode);
+    assert.equal(result.report, null);
+    assert.match(result.report_error.message, /EACCES/);
+  }
+  const fsError = await runDaily(opts, { capture: dockerUp, run: async () => ({ exit_code: EXIT.OK }), prune: () => ({ exit_code: EXIT.OK }), report: () => { throw Object.assign(new Error('EACCES'), { code: 'EACCES' }); } });
+  assert.equal(fsError.report_error.stack, null, 'a file system error needs no stack');
+  const bug = await runDaily(opts, { capture: dockerUp, run: async () => ({ exit_code: EXIT.OK }), prune: () => ({ exit_code: EXIT.OK }), report: () => { throw new TypeError('x is not a function'); } });
+  assert.equal(bug.exit_code, EXIT.OK);
+  assert.match(bug.report_error.stack, /TypeError: x is not a function\n\s+at /, 'a bug keeps its stack');
+  let reported = false;
+  await runDaily(opts, { capture: dockerDown, report: () => { reported = true; } });
+  assert.equal(reported, false, 'no run, no report');
 });
 
 test('without Docker there is no run and no prune, and the exit code is infrastructure', async () => {
@@ -47,16 +73,17 @@ test('without Docker there is no run and no prune, and the exit code is infrastr
 test("the run's exit code wins; a prune failure counts only after a passing run", async () => {
   const failingRun = async () => ({ exit_code: EXIT.TEST_FAILURE });
   const failingPrune = () => ({ exit_code: EXIT.INFRASTRUCTURE });
-  assert.equal((await runDaily(opts, { capture: dockerUp, run: failingRun, prune: failingPrune })).exit_code, EXIT.TEST_FAILURE);
-  assert.equal((await runDaily(opts, { capture: dockerUp, run: async () => ({ exit_code: EXIT.OK }), prune: failingPrune })).exit_code, EXIT.INFRASTRUCTURE);
+  assert.equal((await runDaily(opts, { capture: dockerUp, run: failingRun, prune: failingPrune, report: noReport })).exit_code, EXIT.TEST_FAILURE);
+  assert.equal((await runDaily(opts, { capture: dockerUp, run: async () => ({ exit_code: EXIT.OK }), prune: failingPrune, report: noReport })).exit_code, EXIT.INFRASTRUCTURE);
   const busy = await runDaily(opts, {
     capture: dockerUp,
     run: async () => ({ exit_code: EXIT.OK }),
     prune: () => { throw new SourceError('another run is in progress', EXIT.INFRASTRUCTURE); },
+    report: noReport,
   });
   assert.equal(busy.exit_code, EXIT.INFRASTRUCTURE);
   assert.match(busy.prune_error.message, /another run is in progress/);
-  await assert.rejects(runDaily(opts, { capture: dockerUp, run: async () => ({ exit_code: EXIT.OK }), prune: () => { throw new TypeError('bug'); } }), TypeError, 'a programming error is not hidden');
+  await assert.rejects(runDaily(opts, { capture: dockerUp, run: async () => ({ exit_code: EXIT.OK }), prune: () => { throw new TypeError('bug'); }, report: noReport }), TypeError, 'a programming error is not hidden');
 });
 
 test('parseTime accepts a 24-hour HH:MM and nothing else', () => {

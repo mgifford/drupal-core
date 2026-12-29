@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { EXIT } from './exit-codes.mjs';
 import { captureSync, runObservatory } from './run.mjs';
+import { writeReport } from './results-report.mjs';
 import { DEFAULT_KEEP, pruneInstallations } from './retention.mjs';
 import { SourceError } from './sources.mjs';
 
@@ -27,11 +28,11 @@ export function dockerAnswers(capture = captureSync) {
  * One daily run. The run's exit code wins; a prune failure only sets the
  * exit code when the run itself passed.
  */
-export async function runDaily({ root, config, sourceId, keep = DEFAULT_KEEP }, { capture = captureSync, run = runObservatory, prune = pruneInstallations } = {}) {
+export async function runDaily({ root, config, sourceId, keep = DEFAULT_KEEP }, { capture = captureSync, run = runObservatory, prune = pruneInstallations, report = writeReport } = {}) {
   const started_at = new Date().toISOString();
   const docker = dockerAnswers(capture);
   if (!docker.ok) {
-    return { started_at, docker, record: null, prune: null, prune_error: null, exit_code: docker.detail.includes('command not found') ? EXIT.DEPENDENCY : EXIT.INFRASTRUCTURE };
+    return { started_at, docker, record: null, prune: null, prune_error: null, report: null, report_error: null, exit_code: docker.detail.includes('command not found') ? EXIT.DEPENDENCY : EXIT.INFRASTRUCTURE };
   }
   const record = await run({ root, config, sourceId, ref: null, offline: false, since: null, crawl: true, lighthouse: true });
   let pruned = null;
@@ -45,8 +46,20 @@ export async function runDaily({ root, config, sourceId, keep = DEFAULT_KEEP }, 
     }
     prune_error = { message: error.message, code: error.code };
   }
+  // The static report of every run, this one included. A report that
+  // cannot be written is shown, but never changes the exit code. A file
+  // system error (it has a code) needs only its message; anything else may
+  // be a bug, so its stack is kept to show where.
+  let written = null;
+  let report_error = null;
+  try {
+    written = report(root, sourceId);
+  }
+  catch (error) {
+    report_error = { message: error.message, stack: typeof error.code === 'string' ? null : (error.stack ?? null) };
+  }
   const pruneCode = prune_error?.code ?? pruned?.exit_code ?? EXIT.OK;
-  return { started_at, docker, record, prune: pruned, prune_error, exit_code: record.exit_code !== EXIT.OK ? record.exit_code : pruneCode };
+  return { started_at, docker, record, prune: pruned, prune_error, report: written, report_error, exit_code: record.exit_code !== EXIT.OK ? record.exit_code : pruneCode };
 }
 
 /** Parses HH:MM (24-hour clock). */
