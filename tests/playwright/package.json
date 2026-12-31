@@ -38,6 +38,6 @@
     "accessibility-checker": "^4.0.29",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
-    "lighthouse": "13.6.0"
+    "lighthouse": "13.9.1"
   }
 }
